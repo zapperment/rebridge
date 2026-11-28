@@ -198,6 +198,15 @@ Map	track6relaunch		Track 6 Relaunch
 Map	track7relaunch		Track 7 Relaunch
 Map	track8relaunch		Track 8 Relaunch
 
+Map	track1live		Track 1 Live
+Map	track2live		Track 2 Live
+Map	track3live		Track 3 Live
+Map	track4live		Track 4 Live
+Map	track5live		Track 5 Live
+Map	track6live		Track 6 Live
+Map	track7live		Track 7 Live
+Map	track8live		Track 8 Live
+
 Map	track1functionlight		Track 1 Function Light
 Map	track2functionlight		Track 2 Function Light
 Map	track3functionlight		Track 3 Function Light

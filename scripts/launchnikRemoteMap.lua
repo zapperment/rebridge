@@ -50,6 +50,7 @@ local function launchnikMap()
   trackGroup("mute", "Mute")
   trackGroup("solo", "Solo")
   trackGroup("relaunch", "Relaunch")
+  trackGroup("live", "Live")
   trackGroup("functionlight", "Function Light")
   gap()
   for scene = 1, 8 do

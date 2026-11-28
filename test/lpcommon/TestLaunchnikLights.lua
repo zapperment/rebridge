@@ -79,13 +79,12 @@ return function(device, suffix)
   end
 
   -- the events with which the function select buttons light up when a
-  -- Launchnik is mapped: dim white for mute and solo, vibrant red for stop,
-  -- which is the function a song opens with
+  -- Launchnik is mapped: all dim white in live function, which is the
+  -- function a song opens with
   local function functionSelect()
     local events = {}
-    for control, func in pairs(c.functionSelectButtons) do
-      local colour = func == launchnik.press.functionStop and colours.red.vibrant or colours.white.dim
-      events[control] = makeColourEvent(control, colour)
+    for control in pairs(c.functionSelectButtons) do
+      events[control] = makeColourEvent(control, colours.white.dim)
     end
     local ordered = {}
     for control = 1, 127 do
@@ -210,6 +209,8 @@ return function(device, suffix)
   end
 
   function TestLaunchnikLights:testTrackAndSceneButtonsDoNotPulse()
+    -- in stop function, whose function buttons are red
+    state["function"] = launchnik.press.functionStop
     report { track8functionlight = 2, scene1light = 5 }
     lu.assertItemsEquals(deliverLaunchnik(), {
       makeColourEvent(functionButton(8), colours.red.vibrant),
@@ -242,9 +243,32 @@ return function(device, suffix)
     lu.assertEquals(deliverLaunchnik(), {})
   end
 
-  -- the function buttons are in the row beneath the grid; in stop function,
-  -- which a song opens with, they are red
+  -- the function buttons are in the row beneath the grid; in live function,
+  -- which a song opens with, they are cyan
+  function TestLaunchnikLights:testFunctionLightsShowInCyanInLiveFunction()
+    report { track1functionlight = 1, track2functionlight = 2 }
+    lu.assertEquals(deliverLaunchnik(), {
+      makeColourEvent(functionButton(1), colours.cyan.dim),
+      makeColourEvent(functionButton(2), colours.cyan.vibrant),
+    })
+    lu.assertEquals(deliverLaunchnik(), {})
+  end
+
+  -- the codec keeps whether each track is live, to tell what a press of its
+  -- live button means
+  function TestLaunchnikLights:testTheCodecKeepsWhetherATrackIsLive()
+    report { track3live = 1 }
+    lu.assertTrue(state.live[3])
+    lu.assertFalse(state.live[4])
+    report { track3live = 0 }
+    lu.assertFalse(state.live[3])
+    deliverLaunchnik()
+  end
+
+  -- in stop function they are red
   function TestLaunchnikLights:testFunctionLightsShowInRedInStopFunction()
+    report { ["function"] = 0 }
+    deliverLaunchnik()
     report { track1functionlight = 1 }
     lu.assertEquals(deliverLaunchnik(), { makeColourEvent(functionButton(1), colours.red.dim) })
     report { track8functionlight = 2 }
@@ -260,12 +284,13 @@ return function(device, suffix)
   end
 
   function TestLaunchnikLights:testFunctionItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items["function"].min, items["function"].max }, { 0, 2 })
+    lu.assertEquals({ items["function"].min, items["function"].max }, { 0, 3 })
     for track = 1, 8 do
       local item = items["track" .. track .. "functionlight"]
       lu.assertEquals({ item.min, item.max }, { 0, 3 })
       lu.assertEquals({ items["track" .. track .. "mute"].min, items["track" .. track .. "mute"].max }, { 0, 1 })
       lu.assertEquals({ items["track" .. track .. "solo"].min, items["track" .. track .. "solo"].max }, { 0, 1 })
+      lu.assertEquals({ items["track" .. track .. "live"].min, items["track" .. track .. "live"].max }, { 0, 1 })
     end
   end
 
@@ -296,6 +321,8 @@ return function(device, suffix)
   -- the function select buttons are vibrant in the
   -- colour of their function while it is chosen, dim white otherwise
   function TestLaunchnikLights:testFunctionSelectButtonsShowTheFunction()
+    -- in stop function, whose function buttons are red
+    state["function"] = launchnik.press.functionStop
     report { setup = 0 }
     deliverLaunchnik()
     report { ["function"] = 2 }

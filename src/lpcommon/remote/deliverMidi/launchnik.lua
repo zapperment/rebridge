@@ -115,11 +115,13 @@ local palette = {
 }
 
 
--- the colour of each function: red for stop, yellow for mute, blue for solo
+-- the colour of each function: red for stop, yellow for mute, blue for solo,
+-- cyan for live
 local functionColours = {
   [launchnik.press.functionStop] = col.config.red,
   [launchnik.press.functionMute] = col.config.yellow,
   [launchnik.press.functionSolo] = col.config.blue,
+  [launchnik.press.functionLive] = col.config.cyan,
 }
 
 -- the scene buttons, to the right of the grid, send and take the control

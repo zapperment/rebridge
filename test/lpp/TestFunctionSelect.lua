@@ -89,6 +89,8 @@ function TestFunctionSelectLPP:testAFunctionSelectButtonIsLetGoOfAsOne()
 end
 
 function TestFunctionSelectLPP:testRowShowsTheFunctionSelectButtonsWhileShiftIsHeld()
+  -- in stop function, whose function buttons are red
+  state["function"] = press.functionStop
   surface.report { setup = 0, track1functionlight = 2, track3functionlight = 1 }
   local events = surface.deliver()
   lu.assertEquals({ events[1], events[2] }, {

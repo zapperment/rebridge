@@ -28,8 +28,8 @@ items.fillin = { input = "value", min = 0, max = 1 }
 -- 1..64 for a launch button, counted down track 1 first, while a show press
 -- of it is held down, 0 once it is let go
 items.show = { input = "value", min = 0, max = 64 }
--- what the function buttons do: 0 = stop, 1 = mute, 2 = solo
-items["function"] = { input = "value", output = "value", min = 0, max = 2, launchnik = { kind = "function" } }
+-- what the function buttons do: 0 = stop, 1 = mute, 2 = solo, 3 = live
+items["function"] = { input = "value", output = "value", min = 0, max = 3, launchnik = { kind = "function" } }
 
 -- the lights of the fill-in button and the forward button, encoded like the
 -- light of a launch button
@@ -65,6 +65,9 @@ for track = 1, 8 do
   -- 1 while the track's mute or solo button is held down, 0 once it is let go
   items["track" .. track .. "mute"] = { input = "value", min = 0, max = 1 }
   items["track" .. track .. "solo"] = { input = "value", min = 0, max = 1 }
+  -- 1 while the track is live, 0 otherwise; the codec reads it to tell what a
+  -- press of the track's live button means
+  items["track" .. track .. "live"] = { input = "value", output = "value", min = 0, max = 1, launchnik = { kind = "live", track = track } }
   -- 1 while a launch on the track is held down, 0 once it is let go
   items["track" .. track .. "relaunch"] = { input = "value", min = 0, max = 1 }
   -- 0 stops the track, 1 to 8 select the clip in that row
