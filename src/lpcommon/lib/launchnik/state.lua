@@ -15,8 +15,8 @@ function state.reset()
   -- 324..387 and 388..395 = destination picking
   state.setup = 0
   state.setupChanged = false
-  -- 0 = stop, 1 = mute, 2 = solo
-  state["function"] = 0
+  -- 0 = stop, 1 = mute, 2 = solo, 3 = live, which a song opens with
+  state["function"] = 3
   state.functionChanged = false
   -- the colours last delivered to the function select buttons, by their
   -- control, which are dark to begin with
@@ -88,6 +88,8 @@ function state.reset()
   state.cvModes = {}
   state.lights = {}
   state.changedLights = {}
+  -- whether each track is live, by track, 1..8
+  state.live = {}
   -- the lights of the function buttons, by track, 1..8
   state.functionLights = {}
   state.changedFunctionLights = {}
@@ -96,6 +98,7 @@ function state.reset()
   state.changedSceneLights = {}
   for track = 1, 8 do
     state.functionLights[track] = 0
+    state.live[track] = false
     state.cvModes[track] = {}
     for output = 1, outputCount do
       state.cvModes[track][output] = output == 1 and 2 or 1

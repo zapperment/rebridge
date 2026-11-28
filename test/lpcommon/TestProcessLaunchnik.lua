@@ -178,6 +178,7 @@ return function(device, suffix)
 
   -- the function buttons, in the row beneath the grid
   function TestProcessLaunchnik:testFunctionButtonStopsItsTrackInEveryMode()
+    state["function"] = press.functionStop
     state.present[press.buttonIndex(3, 1)] = true
     for _, setup in ipairs { press.setupLaunchMode, press.setupClipPicking, press.setupFirstClipEditing } do
       remote.clearMocks()
@@ -233,6 +234,45 @@ return function(device, suffix)
     local input = handledInput()
     lu.assertEquals(input.item, items.track5mute.index)
     lu.assertEquals(input.value, 0)
+  end
+
+  -- a new device, and a song that has just been opened, has the live function
+  function TestProcessLaunchnik:testLiveIsTheFunctionToBeginWith()
+    lu.assertEquals(state["function"], press.functionLive)
+    for track = 1, 8 do
+      lu.assertFalse(state.live[track])
+    end
+  end
+
+  -- in live function a function button switches its track live or not, also
+  -- without clips, and letting go of it does nothing
+  function TestProcessLaunchnik:testLiveButtonSwitchesItsTrackLive()
+    state["function"] = press.functionLive
+    lu.assertTrue(receive(controlChange, functionButton(6), 127))
+    local input = handledInput()
+    lu.assertEquals(input.item, items.track6live.index)
+    lu.assertEquals(input.value, 1)
+    remote.clearMocks()
+    lu.assertTrue(receive(controlChange, functionButton(6), 0))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    state.live[6] = true
+    lu.assertTrue(receive(controlChange, functionButton(6), 127))
+    input = handledInput()
+    lu.assertEquals(input.item, items.track6live.index)
+    lu.assertEquals(input.value, 0)
+  end
+
+  -- the function select button of the function already chosen chooses live
+  function TestProcessLaunchnik:testFunctionSelectButtonOfTheChosenFunctionChoosesLive()
+    for control, func in pairs(c.functionSelectButtons) do
+      state["function"] = func
+      remote.clearMocks()
+      lu.assertTrue(receive(controlChange, control, 127))
+      local input = handledInput()
+      lu.assertEquals(input.item, items["function"].index)
+      lu.assertEquals(input.value, press.functionLive)
+      receive(controlChange, control, 0)
+    end
   end
 
   -- the function select buttons choose the function

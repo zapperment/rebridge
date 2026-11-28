@@ -19,8 +19,8 @@
 -- fill-in, landing, intro or outro, its colour and one-bar pattern, see
 -- packSwitches.
 --   { kind = "fillin", value = 0..1 }
---   { kind = "function", value = 0..2 }
---   { kind = "mute" | "solo" | "relaunch", track = 1..8, value = 0..1 }
+--   { kind = "function", value = 0..3 }
+--   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
@@ -32,11 +32,14 @@
 
 local selectionStop = 0
 
--- what the function buttons do
+-- what the function buttons do; the first three have a function select
+-- button each, live is chosen by pressing the one of the function already
+-- chosen, and is what a song opens with
 local functionStop = 0
 local functionMute = 1
 local functionSolo = 2
-local functionCount = 3
+local functionLive = 3
+local functionSelectCount = 3
 
 local setupLaunchMode = 0
 local setupClipPicking = 1
@@ -493,9 +496,17 @@ end
 -- it is, and whether a press mutes or solos is up to Launchnik; trackHasClips
 -- says whether the track holds any clip: without one, a press does nothing;
 -- letting go is always passed on, so that a button that is held down can be
--- let go of; returns nil if nothing changes
-local function functionButton(func, track, trackHasClips, pressed)
+-- let go of; in live function a press switches the track live or not,
+-- isLive saying which it is, also without clips, and letting go does
+-- nothing; returns nil if nothing changes
+local function functionButton(func, track, trackHasClips, pressed, isLive)
   if track < 1 or track > 8 then
+    return nil
+  end
+  if func == functionLive then
+    if pressed then
+      return { kind = "live", track = track, value = isLive and 0 or 1 }
+    end
     return nil
   end
   if pressed and not trackHasClips then
@@ -513,12 +524,14 @@ local function functionButton(func, track, trackHasClips, pressed)
   return nil
 end
 
--- chooses the function of a function select button
-local function functionSelectButton(func)
-  if func < 0 or func >= functionCount then
+-- a press of the function select button of function button (stop, mute or
+-- solo) while current is chosen: chooses its function, or live if that is
+-- chosen already
+local function functionSelectButton(current, button)
+  if button < 0 or button >= functionSelectCount then
     return nil
   end
-  return { kind = "function", value = func }
+  return { kind = "function", value = button == current and functionLive or button }
 end
 
 -- in launch mode, a scene button means what the eight launch buttons of its
@@ -678,6 +691,7 @@ return {
   functionStop = functionStop,
   functionMute = functionMute,
   functionSolo = functionSolo,
+  functionLive = functionLive,
   outputCount = outputCount,
   cvModeBipolar = cvModeBipolar,
   cvModeUnipolar = cvModeUnipolar,

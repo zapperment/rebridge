@@ -89,6 +89,8 @@ local function setState(hostItems)
         state.fillInLight = value
       elseif kind == "forwardlight" then
         state.forwardLight = value
+      elseif kind == "live" then
+        state.live[item.launchnik.track] = value == 1
       elseif kind == "functionlight" then
         if value ~= state.functionLights[item.launchnik.track] then
           state.functionLights[item.launchnik.track] = value

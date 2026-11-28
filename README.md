@@ -90,7 +90,8 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 
 - The 8×8 pads stand for the launch buttons in the same places, show their lights in the clips' colours and do what a click on them does, in launch mode and in setup mode alike. In launch mode a pad, like a scene button, holds the track's relaunch press down while it is held, so that launching the clip that is already playing relaunches it.
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it (Launchnik 1.0.0d31 or later). An empty pad and a scene button do nothing while *Shift* is held.
-- The eight track buttons in the upper row beneath the pads stand for the stop buttons and light up as they do: dark for a track without clips, dim red while it is stopped, vibrant red while a clip plays, flashing while it is about to stop.
+- The eight track buttons in the upper row beneath the pads stand for Launchnik's function buttons and light up as they do. In the live function, which a song opens with, they are the live buttons: dim cyan, or vibrant cyan while their track is live, and a press switches the track live or not (Launchnik 1.0.0d38 or later). In the stop function they are the stop buttons: dark for a track without clips, dim red while it is stopped, vibrant red while a clip plays, flashing while it is about to stop. In mute and solo function they are yellow and blue.
+- The buttons Mute, Solo and Stop Clip in the lower row choose the function and show which one is chosen. Press the one that is lit to choose live, in which none of them is lit, as with a Launchpad in Ableton Live.
 - The Setup button at the bottom left stands for Launchnik's setup button and acts when it is released. The Novation logo shows the colour of the step of setup mode: green, yellow, red or blue, and white in launch mode.
 - The button with the arrow pointing left, beside Shift, stands for Launchnik's back button and lights up as it does: vibrant white in clip picking, vibrant green in clip editing, vibrant yellow in fill-in editing, vibrant red in landing editing, dark in launch mode, where it does nothing.
 - The button above the second column of pads stands for Launchnik's forward button and lights up as it does: vibrant red in clip editing and vibrant blue in fill-in editing of a launch button that holds a clip, dark otherwise. It leads on to fill-in editing and from there to landing editing, where the pads stand for the clip's landing. In fill-in editing and landing editing the pad in row 2, column 8 switches the one-bar pattern of the fill-in or landing on and off.
@@ -265,7 +266,7 @@ The original Launchpad Pro, which came before the Launchpad Pro \[MK3\], control
 - The *Left* and *Right* arrows stand for the back and forward buttons.
 - *Delete*, *Duplicate* and *Quantise* stand for the clear, duplicate and fill-in buttons.
 - *Double* and *Record* start and stop Reason's transport and switch recording on and off.
-- The row of buttons beneath the grid are the function buttons of the eight tracks. Hold *Shift* and press *Mute*, *Solo* or *Stop Clip* in that row to choose their function; while *Shift* is held, the row shows which function is chosen.
+- The row of buttons beneath the grid are the function buttons of the eight tracks. Hold *Shift* and press *Mute*, *Solo* or *Stop Clip* in that row to choose their function, or the one that is lit to choose live; while *Shift* is held, the row shows which function is chosen.
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it, as on the Launchpad Pro [MK3].
 - The LED on the front edge of the surface shows Launchnik's mode colour.
 
@@ -281,7 +282,7 @@ The Launchpad Mini \[MK3\] controls Launchnik with the same code, too. It has on
 - *Drums* and *Keys* stand for the clear and duplicate buttons.
 - *User* is Shift. While it is held:
   - the pads of the bottom row are the function buttons of the eight tracks, and show their lights;
-  - the lowest three scene buttons choose their function (stop, solo and mute, from the top) and show which one is chosen;
+  - the lowest three scene buttons choose their function (stop, solo and mute, from the top) and show which one is chosen; pressing the one that is lit chooses live, in which none of them is;
   - the *Up* arrow switches Reason's recording on and off, and shows whether it is on.
 - The Novation logo shows Launchnik's mode colour.
 

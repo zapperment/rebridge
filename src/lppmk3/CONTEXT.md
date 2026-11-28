@@ -2,7 +2,7 @@
 
 Vocabulary of the Launchpad Pro [MK3] remote codec for Reason. The codec drives
 Launchnik, and uses Launchnik's own words for everything that belongs to the
-device: track, launch button, function, function button, stop, mute, solo, clip, selection, light, launch mode,
+device: track, launch button, function, function button, stop, mute, solo, live, live button, clip, selection, light, launch mode,
 setup mode, clip picking, clip editing, fill-in, fill-in editing, landing, landing editing,
 intro, intro editing, outro, outro editing,
 one-bar pattern, relaunch, forward button, clear mode, duplicate mode, source,
@@ -39,16 +39,18 @@ _Avoid_: slot, cell, button (for a pad)
 **Function button**:
 One of the eight buttons in the upper of the two rows beneath the grid. It
 stands for the function button of the track above it, shows that function
-button's light (red for stop, yellow for mute, blue for solo) and a press of it
-means what a click on that function button means in the current function.
+button's light (red for stop, yellow for mute, blue for solo, cyan for live)
+and a press of it means what a click on that function button means in the
+current function.
 _Avoid_: track button, stop pad, slot 0
 
 **Function select button**:
 One of the buttons in the lower of the two rows beneath the grid (CC 2 for
 mute, CC 3 for solo, CC 8 for stop). It stands for the function select button
 of Launchnik with the same caption: vibrant in the function's colour while
-that function is chosen, dim white otherwise. The other five buttons of the
-row do nothing and are off.
+that function is chosen, dim white otherwise. Pressing the one that is lit
+chooses live, in which all three are dim white, as with a Launchpad in Ableton
+Live. The other five buttons of the row do nothing and are off.
 _Avoid_: mode button
 
 **Scene button**:

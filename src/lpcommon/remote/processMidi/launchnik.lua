@@ -45,7 +45,7 @@ end
 -- same one, whatever the function is by then
 local function processFunctionButton(event, track, pressed)
   if pressed then
-    local change = press.functionButton(state["function"], track, trackHoldsClips(track), true)
+    local change = press.functionButton(state["function"], track, trackHoldsClips(track), true, state.live[track])
     if change and (change.kind == "mute" or change.kind == "solo") then
       state.heldFunctionButtons[track] = change.kind
     end
@@ -224,7 +224,7 @@ return function(device)
       return true
     end
     if isButton and functionSelectButtons[control] then
-      write(input, press.functionSelectButton(functionSelectButtons[control]))
+      write(input, press.functionSelectButton(state["function"], functionSelectButtons[control]))
       return true
     end
     if isButton and control == clearButton then

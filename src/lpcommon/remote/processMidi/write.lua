@@ -21,7 +21,7 @@ local function itemName(change)
   if change.kind == "function" then
     return "function"
   end
-  if change.kind == "mute" or change.kind == "solo" or change.kind == "relaunch" then
+  if change.kind == "mute" or change.kind == "solo" or change.kind == "relaunch" or change.kind == "live" then
     return "track" .. change.track .. change.kind
   end
   local track = math.floor(change.index / 8) + 1

@@ -137,6 +137,8 @@ return function(device, suffix)
   -- buttons and the lowest three scene buttons those of the function select
   -- buttons; letting go of Shift brings back what they showed
   function TestShiftLayer:testShiftShowsTheFunctionButtonsAndFunctionSelectButtons()
+    -- in stop function, whose function buttons are red
+    state["function"] = launchnik.press.functionStop
     surface.report {
       setup = 0,
       track1clip8light = light(1, 1),
