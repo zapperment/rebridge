@@ -20,7 +20,7 @@ return function(device)
       end
       return true
     end
-    if input.control == recordButton then
+    if recordButton and input.control == recordButton then
       if input.value > 0 then
         -- Reason's "Record" remotable is a toggle, a press flips it
         remote.handle_input({ time_stamp = input.time_stamp, item = items.recordButton.index, value = 1 })

@@ -18,6 +18,9 @@ local function itemName(change)
   if change.kind == "show" then
     return "show"
   end
+  if change.kind == "record" then
+    return "record"
+  end
   if change.kind == "function" then
     return "function"
   end

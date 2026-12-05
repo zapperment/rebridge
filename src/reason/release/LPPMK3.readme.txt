@@ -7,7 +7,9 @@ https://github.com/zapperment/rebridge
 This remote codec lets you control the Launchnik rack extension in Reason
 with a Novation Launchpad Pro [MK3]: the 8x8 pads stand for Launchnik's launch
 buttons, and the buttons around them for its function, scene, setup, back,
-forward, fill-in, clear and duplicate buttons.
+forward, fill-in, clear, duplicate and record buttons. The Record button at
+the bottom of the left-hand column stands for Launchnik's record button
+(Launchnik 1.0.0d43 or later), not for Reason's recording.
 
 You need:
 

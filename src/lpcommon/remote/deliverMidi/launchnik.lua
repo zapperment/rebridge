@@ -18,7 +18,7 @@ local function logoColour(state)
   if state.setup == launchnik.press.setupClipPicking then
     return col.config.green.vibrant
   end
-  if state.setup == launchnik.press.setupClearMode then
+  if state.setup == launchnik.press.setupClearMode or state.setup == launchnik.press.setupRecordMode then
     return col.config.red.vibrant
   end
   if launchnik.press.isDuplicateMode(state.setup) then
@@ -50,7 +50,7 @@ local function backButtonColour(state)
   if not state.mapped or state.setup == launchnik.press.setupLaunchMode then
     return col.config.off
   end
-  if state.setup == launchnik.press.setupClipPicking or state.setup == launchnik.press.setupClearMode or launchnik.press.isDuplicateMode(state.setup) then
+  if state.setup == launchnik.press.setupClipPicking or state.setup == launchnik.press.setupClearMode or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode then
     return col.config.white.bright
   end
   if launchnik.press.isFillInEditing(state.setup) then
@@ -103,6 +103,22 @@ local function duplicateButtonColour(state)
   return col.config.off
 end
 
+
+-- the record button shows the light of Launchnik's record button, which the
+-- record state says: dark where a press does nothing, dim white while a press
+-- enters record mode or a track has yet to be made live, vibrant red in
+-- record mode and while a record clip is armed or recording; it is dark while
+-- no Launchnik is mapped
+
+local function recordButtonColour(state)
+  if not state.mapped or state.recordState == launchnik.press.recordInactive then
+    return col.config.off
+  end
+  if state.recordState == launchnik.press.recordNoLiveTrack or state.recordState == launchnik.press.recordReady then
+    return col.config.white.dim
+  end
+  return col.config.red.vibrant
+end
 
 -- Launchnik's colours in its order, each with the palette entries for dim and
 -- vibrant; white has no entry called vibrant
@@ -295,6 +311,10 @@ return function(device)
     state.backButtonColour = deliverColour(events, controls.back, backButtonColour(state), state.backButtonColour)
     state.clearButtonColour = deliverColour(events, controls.clear, clearButtonColour(state), state.clearButtonColour)
     state.duplicateButtonColour = deliverColour(events, controls.duplicate, duplicateButtonColour(state), state.duplicateButtonColour)
+    -- only surfaces with a button of their own for it have a record button
+    if controls.launchnikRecord then
+      state.recordButtonColour = deliverColour(events, controls.launchnikRecord, recordButtonColour(state), state.recordButtonColour)
+    end
     state.fillInButtonColour = deliverColour(events, controls.fillIn,
       state.mapped and lightColour(state.fillInLight) or col.config.off, state.fillInButtonColour)
     state.forwardButtonColour = deliverColour(events, controls.forward,
