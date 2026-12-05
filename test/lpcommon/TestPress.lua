@@ -556,7 +556,8 @@ function TestPress:testDuplicateModeStates()
   lu.assertEquals(sourcePicking, 323)
   lu.assertEquals(press.setupFirstClipDestinationPicking, 324)
   lu.assertEquals(press.setupFirstSceneDestinationPicking, 388)
-  lu.assertEquals(press.setupCount, 396)
+  lu.assertEquals(press.setupRecordMode, 396)
+  lu.assertEquals(press.setupCount, 397)
   lu.assertFalse(press.isDuplicateMode(press.setupClearMode))
   lu.assertTrue(press.isDuplicateMode(sourcePicking))
   lu.assertTrue(press.isDuplicateMode(395))
@@ -840,4 +841,56 @@ function TestPress:testSwitchingAnOverlayOnAgainKeepsItsSettings()
   local first = press.fillInEditingLaunchButton(fillInEditing, 8, 1, press.edited(false, nil, nil, false, values), someClipValues)
   lu.assertEquals(#first, 7)
   lu.assertEquals(first[1], { kind = "fillinswitches", index = picked, value = press.packSwitches(true, 0, true, true) })
+end
+
+function TestPress:testRecordButton()
+  local record = press.setupRecordMode
+  lu.assertEquals(press.recordButton(launchMode, press.recordReady), { kind = "setup", value = record })
+  lu.assertNil(press.recordButton(launchMode, press.recordNoLiveTrack))
+  lu.assertNil(press.recordButton(press.setupClearMode, press.recordInactive))
+  lu.assertEquals(press.recordButton(record, press.recordPicking), { kind = "setup", value = launchMode })
+  -- armed or recording, a press calls it off or ends it, in any mode
+  lu.assertEquals(press.recordButton(launchMode, press.recordArmed), { kind = "record", value = 0 })
+  lu.assertEquals(press.recordButton(clipPicking, press.recordRecording), { kind = "record", value = 0 })
+  -- the back button returns from record mode
+  lu.assertEquals(press.backButton(record), { kind = "setup", value = launchMode })
+  lu.assertNil(press.clearButton(record))
+  lu.assertNil(press.duplicateButton(record))
+  lu.assertFalse(press.isDuplicateMode(record))
+end
+
+function TestPress:testRecordModeLaunchButton()
+  local record = press.setupRecordMode
+  local index = press.buttonIndex(3, 6)
+  -- output A in pattern mode, B unipolar, C bipolar, the others as on a new
+  -- device; settings that are not the pattern's are kept
+  local cvModes = { press.cvModePattern, press.cvModeUnipolar, press.cvModeBipolar }
+  local transitions = { 3, 0, 2 }
+  local values = { colour = 9, patterns = { 0, 0, 0, 0, 0, 0 }, unipolar = { 4, 1, 0, 0, 0, 0 }, bipolar = { 5, 12, 8, 12, 12, 12 } }
+  local held = press.edited(true, cvModes, transitions, false, values)
+  local empty = press.edited(false, cvModes, transitions, false, values)
+  -- a launch button that holds a clip is launched and armed, its settings
+  -- left as they are
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, true, 0), {
+    { kind = "selection", track = 3, value = 6 },
+    { kind = "record", value = index + 1 },
+    { kind = "setup", value = launchMode },
+  })
+  -- picking again flips to the other half, so that it is a change
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, true, index + 1)[2], { kind = "record", value = index + 65 })
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, true, index + 65)[2], { kind = "record", value = index + 1 })
+  -- an empty one is turned on first, keeping its colour, with the pattern of
+  -- its row, 6, on output A, the one in pattern mode
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, empty, true, 0), {
+    { kind = "switches", index = index, value = press.packSwitches(true, 9, false, false) },
+    { kind = "output", index = index, output = 1, value = press.packOutputSettings(5, 4, 5, 3) },
+    { kind = "selection", track = 3, value = 6 },
+    { kind = "record", value = index + 1 },
+    { kind = "setup", value = launchMode },
+  })
+  -- in row 1, pattern 1
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 1, empty, true, 0)[2].value, press.packOutputSettings(0, 4, 5, 3))
+  -- not on a track that is not live, nor outside record mode
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, false, 0), {})
+  lu.assertEquals(press.recordModeLaunchButton(launchMode, 3, 6, held, true, 0), {})
 end

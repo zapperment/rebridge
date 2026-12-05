@@ -16,8 +16,18 @@ local items = {
 -- editing, 130..193 = landing editing, 194..257 = intro editing, 258..321 =
 -- outro editing, 322 = clear mode, 323 = source picking, 324..387 =
 -- destination picking for a launch button and 388..395 for a scene as the
--- source
-items.setup = { input = "value", output = "value", min = 0, max = 395, launchnik = { kind = "setup" } }
+-- source, 396 = record mode
+items.setup = { input = "value", output = "value", min = 0, max = 396, launchnik = { kind = "setup" } }
+
+-- the record clip picked in record mode: 0 = none, which calls off or ends
+-- recording, otherwise 1..64 for a launch button, counted down track 1
+-- first, or that plus 64; a pick flips between the two (see
+-- launchnik.press.recordPick)
+items.record = { input = "value", output = "value", min = 0, max = 128, launchnik = { kind = "record" } }
+-- what Launchnik's record button stands for, which tells what a press means:
+-- 0 = inactive, 1 = no live track, 2 = ready, 3 = record mode, 4 = armed, 5 =
+-- recording
+items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "recordstate" } }
 
 -- the length of the switch interval: 0 = immediate, 1 = one beat, 2 = half a
 -- bar, 3..7 = 1, 2, 4, 8 and 16 bars

@@ -33,7 +33,9 @@ return {
     [3] = press.functionSolo,
     [8] = press.functionStop,
   },
-  -- the Play and Record buttons at the bottom of the left-hand column
+  -- the Play button at the bottom of the left-hand column starts and stops
+  -- Reason's transport; the Record button below it, whose shifted function
+  -- the surface calls Capture MIDI, stands for Launchnik's record button
   play = 20,
-  record = 10,
+  launchnikRecord = 10,
 }

@@ -104,6 +104,8 @@ return function(device)
   local fillInButton = controls.fillIn
   local clearButton = controls.clear
   local duplicateButton = controls.duplicate
+  -- Launchnik's record button, on surfaces that have a button for it
+  local recordButton = controls.launchnikRecord
   local setupButton = controls.setup
   local firstFunctionButton = controls.firstFunctionButton
   local lastFunctionButton = firstFunctionButton + 7
@@ -185,6 +187,14 @@ return function(device)
         end
         return true
       end
+      if state.setup == press.setupRecordMode then
+        local clip = state.button(press.buttonIndex(track, row)).clip
+        local pressed = press.edited(clip.present, state.cvModes[track], clip.transitions, false, clip)
+        for _, change in ipairs(press.recordModeLaunchButton(state.setup, track, row, pressed, state.live[track], state.record)) do
+          write(input, change)
+        end
+        return true
+      end
       if state.setup == press.setupClearMode then
         for _, change in ipairs(press.clearModeLaunchButton(state.setup, track, row, state.present[press.buttonIndex(track, row)], state.colours[press.buttonIndex(track, row)])) do
           write(input, change)
@@ -233,6 +243,10 @@ return function(device)
     end
     if isButton and control == duplicateButton then
       write(input, press.duplicateButton(state.setup))
+      return true
+    end
+    if recordButton and isButton and control == recordButton then
+      write(input, press.recordButton(state.setup, state.recordState))
       return true
     end
     if isButton and isSceneButton then

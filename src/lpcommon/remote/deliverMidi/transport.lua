@@ -24,7 +24,9 @@ return function(device)
       table.insert(events, makeLight(playButton, colour, behaviour))
     end
 
-    if state.hasChanged "transport.recording" then
+    -- a surface whose record button stands for Launchnik's has none for
+    -- Reason's
+    if recordButton and state.hasChanged "transport.recording" then
       local recording = state.update "transport.recording"
       local colour = recording and col.config.red.vibrant or col.config.red.dim
       local behaviour = recording and pulsing or nil

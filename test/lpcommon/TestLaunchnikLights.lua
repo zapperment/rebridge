@@ -642,4 +642,35 @@ return function(device, suffix)
     lu.assertEquals(button.fillIn.patterns[2], 5)
     lu.assertEquals(button.landing.colour, 11)
   end
+
+  function TestLaunchnikLights:testLogoIsRedInRecordMode()
+    report { setup = 396 }
+    local events = deliverLaunchnik()
+    local logo = nil
+    for _, event in ipairs(events) do
+      if event.control == c.logo then
+        logo = event
+      end
+    end
+    lu.assertEquals(logo, makeColourEvent(c.logo, colours.red.vibrant))
+  end
+
+  -- only surfaces with a button of their own for it have Launchnik's record
+  -- button, which shows what the record state says
+  if c.launchnikRecord then
+    function TestLaunchnikLights:testRecordButtonShowsTheRecordState()
+      report { setup = 0 }
+      deliverLaunchnik()
+      report { recordstate = 2 }
+      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.white.dim) })
+      report { recordstate = 1 }
+      lu.assertEquals(deliverLaunchnik(), {})
+      report { recordstate = 4 }
+      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.red.vibrant) })
+      report { recordstate = 5 }
+      lu.assertEquals(deliverLaunchnik(), {})
+      report { recordstate = 0 }
+      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.off) })
+    end
+  end
 end

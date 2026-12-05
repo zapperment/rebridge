@@ -108,7 +108,9 @@ return function(device, suffix)
   -- the host scales an item's range onto the remotable's, so the ranges have to
   -- be those of Launchnik's Remote items for the values to arrive unchanged
   function TestProcessLaunchnik:testItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 395 })
+    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 396 })
+    lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
+    lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -982,5 +984,68 @@ return function(device, suffix)
     assertWrittenSwitch(written, "track6clip8switches", "present", 0)
     lu.assertEquals(calls[#calls][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
     lu.assertEquals(state.heldRelaunches, {})
+  end
+
+  -- only surfaces with a button of their own for it have Launchnik's record
+  -- button
+  if c.launchnikRecord then
+    function TestProcessLaunchnik:testRecordButtonEntersRecordMode()
+      state.recordState = press.recordReady
+      lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
+      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupRecordMode })
+      remote.clearMocks()
+      -- letting go does nothing
+      receive(controlChange, c.launchnikRecord, 0)
+      lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    end
+
+    function TestProcessLaunchnik:testRecordButtonDoesNothingWithoutALiveTrack()
+      state.recordState = press.recordNoLiveTrack
+      lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
+      lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    end
+
+    function TestProcessLaunchnik:testRecordButtonEndsRecording()
+      state.recordState = press.recordRecording
+      state.record = 12
+      receive(controlChange, c.launchnikRecord, 127)
+      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.record.index, value = 0 })
+    end
+
+    function TestProcessLaunchnik:testPadPicksTheRecordClipInRecordMode()
+      state.setup = press.setupRecordMode
+      state.live[2] = true
+      state.record = 0
+      local index = press.buttonIndex(2, 5)
+      state.present[index] = true
+      lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+      local calls = remote.mock "handle_input".calls
+      lu.assertEquals(#calls, 3)
+      lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
+      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.record.index, value = index + 1 })
+      lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+      -- nothing on a track that is not live
+      remote.clearMocks()
+      receive(noteOn, pad(3, 5), 127)
+      lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    end
+
+    function TestProcessLaunchnik:testPadTurnsAnEmptyRecordClipOnWithThePatternOfItsRow()
+      state.setup = press.setupRecordMode
+      state.live[2] = true
+      state.record = 0
+      local index = press.buttonIndex(2, 5)
+      state.present[index] = false
+      state.colours[index] = 4
+      -- the empty launch button still has pattern 1 on output A, the one in
+      -- pattern mode, from a clip it held before
+      state.patterns[index][1] = 0
+      lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+      local calls = remote.mock "handle_input".calls
+      lu.assertEquals(#calls, 5)
+      lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2clip5switches.index, value = press.packSwitches(true, 4, false, false) })
+      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2clip5a.index, value = press.packOutputSettings(4, 0, 12, 0) })
+      lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
+    end
   end
 end

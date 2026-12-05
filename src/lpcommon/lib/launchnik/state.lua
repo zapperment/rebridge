@@ -12,7 +12,7 @@ function state.reset()
   -- 0 = launch mode, 1 = clip picking, 2..65 = clip editing, 66..129 =
   -- fill-in editing, 130..193 = landing editing, 194..257 = intro editing,
   -- 258..321 = outro editing, 322 = clear mode, 323 = source picking,
-  -- 324..387 and 388..395 = destination picking
+  -- 324..387 and 388..395 = destination picking, 396 = record mode
   state.setup = 0
   state.setupChanged = false
   -- 0 = stop, 1 = mute, 2 = solo, 3 = live, which a song opens with
@@ -40,6 +40,13 @@ function state.reset()
   state.backButtonColour = 0
   state.clearButtonColour = 0
   state.duplicateButtonColour = 0
+  -- the record item, which a pick in record mode flips (see
+  -- launchnik.press.recordPick), and the record state, which says what a
+  -- press of the record button means and what it shows; the colour last
+  -- delivered to the record button, which is dark to begin with
+  state.record = 0
+  state.recordState = 0
+  state.recordButtonColour = 0
   -- the colours last delivered to the fill-in button and the forward button,
   -- which are dark to begin with
   state.fillInButtonColour = 0

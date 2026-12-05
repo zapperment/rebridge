@@ -42,7 +42,7 @@ return function(device, suffix)
     for _, control in pairs(c.shiftLayer or {}) do
       onShiftLayer = onShiftLayer or control == c.record
     end
-    if not onShiftLayer then
+    if c.record and not onShiftLayer then
       table.insert(events, makeColourEvent(c.record, colours.red.dim))
     end
     return events

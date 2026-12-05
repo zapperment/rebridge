@@ -28,6 +28,8 @@ local function launchnikMap()
   map("forwardlight", "Forward Light")
   map("show", "Show Clip")
   map("function", "Function")
+  map("record", "Record")
+  map("recordstate", "Record State")
 
   -- a group of eight lines for each row, one for each track
   local function clipGroups(suffix, name)

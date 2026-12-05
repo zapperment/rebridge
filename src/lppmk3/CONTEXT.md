@@ -5,7 +5,7 @@ Launchnik, and uses Launchnik's own words for everything that belongs to the
 device: track, launch button, function, function button, stop, mute, solo, live, live button, clip, selection, light, launch mode,
 setup mode, clip picking, clip editing, fill-in, fill-in editing, landing, landing editing,
 intro, intro editing, outro, outro editing,
-one-bar pattern, relaunch, forward button, clear mode, duplicate mode, source,
+one-bar pattern, relaunch, forward button, clear mode, duplicate mode, record mode, record clip, armed, source,
 destination, source picking, destination picking, scene,
 interval meter, length (of the switch interval), immediate, CV output, CV mode,
 pattern, unipolar value, bipolar value, transition. Those are defined in the glossary of the
@@ -67,7 +67,7 @@ Launchnik: releasing it means what a click on that button means. It has no
 light; the surface's logo shows Launchnik's mode colour instead: white in
 launch mode, green in clip picking, yellow in clip editing, orange in fill-in
 editing, blue in landing editing, pink in intro editing, turquoise in outro
-editing, red in clear mode, fuchsia in duplicate mode.
+editing, red in clear mode and record mode, fuchsia in duplicate mode.
 _Avoid_: settings button
 
 **Back button**:
@@ -104,6 +104,18 @@ The button in the left-hand column beside the third row of pads from the top
 click on that button means, and it shows the same light: dim white in launch
 mode, vibrant red in clear mode, off in setup mode and duplicate mode.
 _Avoid_: delete button, side button
+
+**Record button**:
+The button at the bottom of the left-hand column, captioned Record (CC 10),
+whose shifted function the surface calls Capture MIDI. It stands for the
+record button of Launchnik: pressing it means what a click on that button
+means, which Launchnik's record state tells the codec, and it shows the same
+light: dark where a press does nothing, dim white while a press enters record
+mode or no track is live, vibrant red in record mode and while a record clip
+is armed or recording. A press of a pad in record mode picks the record
+clip. It does not switch Reason's recording; the other Launchpads keep a
+button for that.
+_Avoid_: Capture MIDI button (in prose about Launchnik), transport record
 
 **Duplicate button**:
 The button in the left-hand column beside the fourth row of pads from the top

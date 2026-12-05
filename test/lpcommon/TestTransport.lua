@@ -171,4 +171,24 @@ return function(device, suffix)
     deliverTransport()
     lu.assertEquals(deliverTransport(), {})
   end
+
+  -- a surface whose record button stands for Launchnik's has none for
+  -- Reason's recording: it neither switches it nor shows it
+  if not c.record then
+    TestTransport.testRecordButtonTogglesRecording = nil
+    TestTransport.testReleasingRecordButtonDoesNothing = nil
+    TestTransport.testRecordButtonIsDimAndStaticWhenRecordingIsOff = nil
+    TestTransport.testRecordButtonIsBrightAndPulsingWhenRecordingIsOn = nil
+    TestTransport.testDeliversRecordButtonOnlyOnce = nil
+
+    function TestTransport:testLaunchniksRecordButtonLeavesRecordingAlone()
+      lu.assertFalse(pressButton(c.launchnikRecord, 127))
+      lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    end
+
+    function TestTransport:testRecordingIsNotShown()
+      reportRecording(true)
+      lu.assertEquals(deliverTransport(), {})
+    end
+  end
 end
