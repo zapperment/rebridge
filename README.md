@@ -99,6 +99,7 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - The *Record* button at the bottom of the left-hand column (*Capture MIDI* with *Shift*) stands for Launchnik's record button (Launchnik 1.0.0d43 or later) and lights up as it does: dim white, vibrant red while you pick the clip to record into and until the recording is over. Press it, then a pad of a live track, to record into that clip from the next switch point to the one after it with Launchnik Rec'n'Run. It no longer switches Reason's recording on and off; *Play* still starts and stops the transport.
 - The *Duplicate* button stands for Launchnik's duplicate button. On a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d44 or later), a pad can only be copied onto a pad of the same track, and Launchnik tells Launchnik Rec'n'Run to copy the recording along with it.
 - In clear mode, on a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d46 or later), clearing a pad that holds a clip, or its scene, also tells Launchnik Rec'n'Run to erase the recording of the pad's pattern.
+- The *Quantise* button, beside the fifth row of pads, stands for Launchnik's quantise button and lights up as it does: dim white in launch mode, vibrant turquoise in quantise mode, dark elsewhere. In quantise mode, the pads of clips on tracks whose output A is in Launchnik's Rec'n'Run mode flash, and pressing one, or a scene button, tells Launchnik Rec'n'Run to quantise the recording of that pattern to semiquavers (Launchnik 1.0.0d47 or later).
 - Flashing pads flash at the Launchpad's own tempo, not in step with Reason.
 
 When adding the surface in Reason's settings, set **two** input ports: "Input (LPProMK3 MIDI)" to the Launchpad's MIDI port and "Input (LPProMK3 DAW)" to its DAW port. The Setup button only reaches the codec through the DAW port.
@@ -267,7 +268,7 @@ The original Launchpad Pro, which came before the Launchpad Pro \[MK3\], control
 
 - *Session* stands for Launchnik's setup button, which acts when it is released; the surface's own *Setup* button sends nothing the codec could use.
 - The *Left* and *Right* arrows stand for the back and forward buttons.
-- *Delete*, *Duplicate* and *Quantise* stand for the clear, duplicate and fill-in buttons.
+- *Delete*, *Duplicate* and *Quantise* stand for the clear, duplicate and fill-in buttons, and *Undo*, above *Delete*, for the quantise button.
 - *Double* and *Record* start and stop Reason's transport and switch recording on and off.
 - The row of buttons beneath the grid are the function buttons of the eight tracks. Hold *Shift* and press *Mute*, *Solo* or *Stop Clip* in that row to choose their function, or the one that is lit to choose live; while *Shift* is held, the row shows which function is chosen.
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it, as on the Launchpad Pro [MK3].
@@ -284,6 +285,7 @@ The Launchpad Mini \[MK3\] controls Launchnik with the same code, too. It has on
 - The *Up* arrow starts and stops Reason's transport; the *Down* arrow stands for the fill-in button.
 - *Drums* and *Keys* stand for the clear and duplicate buttons.
 - *User* is Shift. While it is held:
+  - the duplicate button is the quantise button, and shows its light;
   - the pads of the bottom row are the function buttons of the eight tracks, and show their lights;
   - the lowest three scene buttons choose their function (stop, solo and mute, from the top) and show which one is chosen; pressing the one that is lit chooses live, in which none of them is;
   - the *Up* arrow switches Reason's recording on and off, and shows whether it is on.

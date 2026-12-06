@@ -108,10 +108,10 @@ return function(device, suffix)
   -- the host scales an item's range onto the remotable's, so the ranges have to
   -- be those of Launchnik's Remote items for the values to arrive unchanged
   function TestProcessLaunchnik:testItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 396 })
+    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 397 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
-    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1728 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1944 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -867,6 +867,72 @@ return function(device, suffix)
     -- the duplicate item moves on from what Launchnik reported
     lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.duplicate.index, value = press.clearOfScene(1, state.duplicate) })
     lu.assertEquals(calls[4][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    lu.assertEquals(state.heldRelaunches, {})
+  end
+
+  -- the quantise button switches between launch mode and quantise mode, and
+  -- does nothing elsewhere
+  function TestProcessLaunchnik:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
+    lu.assertTrue(receive(controlChange, c.quantise, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode })
+
+    remote.clearMocks()
+    state.setup = press.setupQuantiseMode
+    lu.assertTrue(receive(controlChange, c.quantise, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+
+    remote.clearMocks()
+    state.setup = press.setupClearMode
+    lu.assertTrue(receive(controlChange, c.quantise, 127))
+    lu.assertFalse(receive(controlChange, c.quantise, 0))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+  end
+
+  function TestProcessLaunchnik:testBackButtonLeavesQuantiseMode()
+    state.setup = press.setupQuantiseMode
+    lu.assertTrue(click(c.back))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  end
+
+  -- a pad in quantise mode whose launch button holds a clip on a track in
+  -- Rec'n'Run mode writes the duplicate item with the quantise and returns to
+  -- launch mode; Launchnik's clips are left as they are
+  function TestProcessLaunchnik:testPadInQuantiseModeQuantisesItsPattern()
+    state.setup = press.setupQuantiseMode
+    state.present[press.buttonIndex(3, 2)] = true
+    state.cvModes[3][1] = press.cvModeRecNRun
+    state.duplicate = press.clearOfButton(1, 1, 0)
+    lu.assertTrue(receive(noteOn, pad(3, 2), 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 2)
+    lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.duplicate.index, value = press.quantiseOfButton(3, 2, state.duplicate) })
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    lu.assertNil(state.heldRelaunches[3])
+  end
+
+  -- an empty pad, or one on a track not in Rec'n'Run mode, does nothing
+  function TestProcessLaunchnik:testPadInQuantiseModeThatCannotBeQuantisedDoesNothing()
+    state.setup = press.setupQuantiseMode
+    state.cvModes[3][1] = press.cvModeRecNRun
+    state.present[press.buttonIndex(4, 2)] = true
+    lu.assertTrue(receive(noteOn, pad(3, 2), 127))
+    lu.assertTrue(receive(noteOn, pad(4, 2), 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+  end
+
+  -- a scene button in quantise mode quantises its scene, if a launch button
+  -- of it can be quantised; the top one sends 89
+  function TestProcessLaunchnik:testSceneButtonInQuantiseModeQuantisesItsScene()
+    state.setup = press.setupQuantiseMode
+    state.present[press.buttonIndex(2, 1)] = true
+    lu.assertTrue(receive(controlChange, 89, 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    state.cvModes[2][1] = press.cvModeRecNRun
+    lu.assertTrue(receive(controlChange, 89, 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 2)
+    lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.duplicate.index, value = press.quantiseOfScene(1, state.duplicate) })
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
     lu.assertEquals(state.heldRelaunches, {})
   end
 

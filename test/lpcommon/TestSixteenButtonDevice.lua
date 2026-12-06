@@ -36,7 +36,7 @@ return function(device, suffix, sysexHeader)
 
   -- with Shift held, the pads of the bottom row are the function buttons, the
   -- lowest three scene buttons the function select buttons for stop, solo and
-  -- mute, and Up the record button
+  -- mute, Up the record button and the duplicate button the quantise button
   function TestDevice:testTheRestIsOnTheShiftLayer()
     local layer = c.shiftLayer
     for track = 1, 8 do
@@ -46,11 +46,12 @@ return function(device, suffix, sysexHeader)
     lu.assertEquals(c.functionSelectButtons[layer[29]], press.functionSolo)
     lu.assertEquals(c.functionSelectButtons[layer[19]], press.functionMute)
     lu.assertEquals(layer[91], c.record)
+    lu.assertEquals(layer[c.duplicate], c.quantise)
     local count = 0
     for _ in pairs(layer) do
       count = count + 1
     end
-    lu.assertEquals(count, 12)
+    lu.assertEquals(count, 13)
   end
 
   -- a pad or button of the surface

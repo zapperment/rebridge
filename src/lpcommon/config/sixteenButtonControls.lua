@@ -25,9 +25,11 @@ return {
   record = 110,
   -- the button with the arrow pointing down
   fillIn = 92,
-  -- the sixth and seventh buttons of the top row
+  -- the sixth and seventh buttons of the top row; with Shift held, the
+  -- seventh is the quantise button
   clear = 96,
   duplicate = 97,
+  quantise = 114,
   -- the Session button; in programmer mode, holding it does not open the
   -- surface's own setup
   setup = 95,
@@ -55,5 +57,6 @@ return {
     [29] = 112,
     [19] = 113,
     [91] = 110,
+    [97] = 114,
   },
 }

@@ -54,6 +54,11 @@ row.
 The buttons printed Delete (CC 50), Duplicate (CC 30) and Quantise (CC 40) in
 the left-hand column.
 
+**Quantise button**:
+The button printed Undo (CC 60) in the left-hand column, above Delete: the
+button printed Quantise is the fill-in button.
+_Avoid_: undo button (in prose about Launchnik)
+
 **Play button**, **Record button**:
 The buttons printed Double (CC 20) and Record (CC 10) in the left-hand column,
 which start and stop Reason's transport and switch its recording on and off.

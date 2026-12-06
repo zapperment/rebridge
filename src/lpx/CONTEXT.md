@@ -54,7 +54,8 @@ The buttons with the arrows pointing left (CC 93) and right (CC 94).
 The button with the arrow pointing down (CC 92).
 
 **Clear button**, **Duplicate button**:
-The buttons printed Note (CC 96) and Custom (CC 97).
+The buttons printed Note (CC 96) and Custom (CC 97). With Shift held, the duplicate button
+is the quantise button.
 
 **Play button**, **Record button**:
 The button with the arrow pointing up (CC 91): the play button, and on the

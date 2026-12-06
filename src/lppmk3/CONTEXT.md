@@ -5,7 +5,7 @@ Launchnik, and uses Launchnik's own words for everything that belongs to the
 device: track, launch button, function, function button, stop, mute, solo, live, live button, clip, selection, light, launch mode,
 setup mode, clip picking, clip editing, fill-in, fill-in editing, landing, landing editing,
 intro, intro editing, outro, outro editing,
-one-bar pattern, relaunch, forward button, clear mode, duplicate mode, record mode, record clip, armed, source,
+one-bar pattern, relaunch, forward button, clear mode, duplicate mode, record mode, quantise mode, record clip, armed, source,
 destination, source picking, destination picking, scene,
 interval meter, length (of the switch interval), immediate, CV output, CV mode,
 pattern, unipolar value, bipolar value, transition. Those are defined in the glossary of the
@@ -67,15 +67,16 @@ Launchnik: releasing it means what a click on that button means. It has no
 light; the surface's logo shows Launchnik's mode colour instead: white in
 launch mode, green in clip picking, yellow in clip editing, orange in fill-in
 editing, blue in landing editing, pink in intro editing, turquoise in outro
-editing, red in clear mode and record mode, fuchsia in duplicate mode.
+editing and quantise mode, red in clear mode and record mode, fuchsia in
+duplicate mode.
 _Avoid_: settings button
 
 **Back button**:
 The button with the arrow pointing left, beside Shift at the top left of the
 surface. It stands for the back button of Launchnik: pressing it means what a
 click on that button means, and it shows the same light: off in launch mode,
-vibrant white in clip picking, clear mode and duplicate mode, vibrant green in
-clip editing,
+vibrant white in clip picking, clear mode, duplicate mode, record mode and
+quantise mode, vibrant green in clip editing,
 vibrant yellow in fill-in editing, vibrant orange in landing editing, vibrant
 blue in intro editing, vibrant pink in outro editing. Like Launchnik's, it
 acts when it is let go; holding it down for 200 milliseconds or more goes straight
@@ -102,7 +103,8 @@ _Avoid_: fill button, side button
 The button in the left-hand column beside the third row of pads from the top
 (CC 60). It stands for the clear button of Launchnik: pressing it means what a
 click on that button means, and it shows the same light: dim white in launch
-mode, vibrant red in clear mode, off in setup mode and duplicate mode.
+mode, vibrant red in clear mode, off in setup mode, duplicate mode and
+quantise mode.
 _Avoid_: delete button, side button
 
 **Record button**:
@@ -121,9 +123,18 @@ _Avoid_: Capture MIDI button (in prose about Launchnik), transport record
 The button in the left-hand column beside the fourth row of pads from the top
 (CC 50). It stands for the duplicate button of Launchnik: pressing it means
 what a click on that button means, and it shows the same light: dim white in
-launch mode, vibrant fuchsia in duplicate mode, off in setup mode and clear
-mode.
+launch mode, vibrant fuchsia in duplicate mode, off in setup mode, clear
+mode and quantise mode.
 _Avoid_: copy button, side button
+
+**Quantise button**:
+The button in the left-hand column beside the fifth row of pads from the top,
+captioned Quantise (CC 40). It stands for the quantise button of Launchnik:
+pressing it means what a click on that button means, and it shows the same
+light: dim white in launch mode, vibrant turquoise in quantise mode, off
+elsewhere. A press of a pad or scene button in quantise mode picks what
+Launchnik Rec'n'Run quantises.
+_Avoid_: side button
 
 **Remote codec for Launchnik**:
 The codec and its remote map, built for Reason rather than for development, as

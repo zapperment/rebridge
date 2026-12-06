@@ -118,6 +118,7 @@ While Capture MIDI is held down:
                           choose the function of the function buttons:
                           stop, solo and mute, from the top
   Up arrow                record (Reason's transport)
+  Custom                  quantise button
 
 The pads of the bottom row and the three scene buttons show the lights of
 those buttons for as long as Capture MIDI is held down, and what they showed

@@ -87,7 +87,7 @@ local allTracks = { 1, 2, 3, 4, 5, 6, 7, 8 }
 -- makes the handler of the presses of the pads, the function buttons, the
 -- function select buttons, the scene buttons, the setup button (if it sends
 -- MIDI), the back button, the forward button, the clear button, the duplicate
--- button and the fill-in button of the device given (see
+-- button, the quantise button and the fill-in button of the device given (see
 -- src/lppmk3/device.lua): a pad means what a click on the launch button in
 -- its place means, a scene button what a click on the scene button of its row
 -- means, the other buttons what a click on the button of the same name on
@@ -104,6 +104,7 @@ return function(device)
   local fillInButton = controls.fillIn
   local clearButton = controls.clear
   local duplicateButton = controls.duplicate
+  local quantiseButton = controls.quantise
   -- Launchnik's record button, on surfaces that have a button for it
   local recordButton = controls.launchnikRecord
   local setupButton = controls.setup
@@ -201,6 +202,13 @@ return function(device)
         end
         return true
       end
+      if state.setup == press.setupQuantiseMode then
+        local quantisable = press.canQuantise(state.present[press.buttonIndex(track, row)], state.cvModes[track][1])
+        for _, change in ipairs(press.quantiseModeLaunchButton(state.setup, track, row, quantisable, state.duplicate)) do
+          write(input, change)
+        end
+        return true
+      end
       if press.isDuplicateMode(state.setup) then
         local pressed = press.buttonIndex(track, row)
         local sourceIndex = press.sourceButton(state.setup) or pressed
@@ -247,6 +255,10 @@ return function(device)
       write(input, press.duplicateButton(state.setup))
       return true
     end
+    if quantiseButton and isButton and control == quantiseButton then
+      write(input, press.quantiseButton(state.setup))
+      return true
+    end
     if recordButton and isButton and control == recordButton then
       write(input, press.recordButton(state.setup, state.recordState))
       return true
@@ -263,6 +275,16 @@ return function(device)
         holdsClip[track] = state.present[press.buttonIndex(track, scene)]
         colours[track] = state.colours[press.buttonIndex(track, scene)]
         sceneHoldsClip = sceneHoldsClip or holdsClip[track]
+      end
+      if state.setup == press.setupQuantiseMode then
+        local quantisable = false
+        for track = 1, 8 do
+          quantisable = quantisable or press.canQuantise(holdsClip[track], state.cvModes[track][1])
+        end
+        for _, change in ipairs(press.quantiseModeSceneButton(state.setup, scene, quantisable, state.duplicate)) do
+          write(input, change)
+        end
+        return true
       end
       if press.isDuplicateMode(state.setup) then
         local source = press.sourceScene(state.setup) or scene
