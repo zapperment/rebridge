@@ -13,10 +13,12 @@ return {
   back = 91,
   -- the button with the arrow pointing right, above the second column of pads
   forward = 92,
-  -- the buttons in the left-hand column beside the third, fourth and sixth
-  -- rows of pads from the top
+  -- the buttons in the left-hand column beside the third, fourth, fifth and
+  -- sixth rows of pads from the top: Clear, Duplicate, Quantise and Fixed
+  -- Length
   clear = 60,
   duplicate = 50,
+  quantise = 40,
   fillIn = 30,
   -- the Setup button sends no control change; releasing it makes the surface
   -- report its layout on the DAW port instead (see

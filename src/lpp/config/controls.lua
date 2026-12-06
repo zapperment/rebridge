@@ -14,10 +14,13 @@ return {
   -- the buttons with the arrows pointing left and right, in the top row
   back = 93,
   forward = 94,
-  -- the Delete, Duplicate and Quantise buttons in the left-hand column
+  -- the Delete, Duplicate and Quantise buttons in the left-hand column; the
+  -- Quantise button is taken by the fill-in button, so the Undo button,
+  -- above Delete, stands for Launchnik's quantise button
   clear = 50,
   duplicate = 30,
   fillIn = 40,
+  quantise = 60,
   -- the surface's own Setup button sends nothing in programmer layout, so the
   -- Session button in the top row stands for Launchnik's setup button
   setup = 95,

@@ -50,7 +50,8 @@ local setupFirstFillInEditing = 66
 local setupFirstLandingEditing = 130
 local setupFirstIntroEditing = 194
 local setupFirstOutroEditing = 258
--- clear mode, duplicate mode and record mode are not part of setup mode;
+-- clear mode, duplicate mode, record mode and quantise mode are not part of
+-- setup mode;
 -- duplicate mode is source picking, then destination picking for a launch
 -- button or a scene as the source
 local setupClearMode = 322
@@ -58,7 +59,8 @@ local setupSourcePicking = 323
 local setupFirstClipDestinationPicking = 324
 local setupFirstSceneDestinationPicking = 388
 local setupRecordMode = 396
-local setupCount = 397
+local setupQuantiseMode = 397
+local setupCount = 398
 
 -- what Launchnik's record button stands for, its Remote item Record State,
 -- which says what a press of it means (see CLauncher::ERecordState)
@@ -390,20 +392,27 @@ end
 
 -- the duplicate item, which every duplicate writes so that Launchnik can
 -- tell Rec'n'Run to copy patterns (see CLauncher::SetDuplicate): 0 for none,
--- otherwise 1 + 576 times a count, 0..2, that each duplicate moves on by
+-- otherwise 1 + 648 times a count, 0..2, that each duplicate moves on by
 -- one, from 0 after none, plus 64 times the track of a launch button that
 -- was copied (0..7), or 8 for a scene, plus 8 times the source's row (0..7),
 -- plus the destination's (0..7); undo takes the count back, which Launchnik
--- ignores
-local duplicatePairCount = 9 * 64
+-- ignores; above those 576 pairs lie the quantises of quantise mode, 576
+-- plus 8 times the track (0..7), or 8 for a scene, plus the row (0..7) (see
+-- ADR 0018 of the Launchnik repository)
+local quantiseFirst = 9 * 64
+local duplicatePairCount = quantiseFirst + 9 * 8
 local duplicateCounts = 3
 local duplicateMax = duplicateCounts * duplicatePairCount
-local function duplicateItem(target, sourceRow, destinationRow, current)
+local function withNextCount(pair, current)
   local count = 0
   if current >= 1 and current <= duplicateMax then
     count = (math.floor((current - 1) / duplicatePairCount) + 1) % duplicateCounts
   end
-  return 1 + count * duplicatePairCount + target * 64 + (sourceRow - 1) * 8 + (destinationRow - 1)
+  return 1 + count * duplicatePairCount + pair
+end
+
+local function duplicateItem(target, sourceRow, destinationRow, current)
+  return withNextCount(target * 64 + (sourceRow - 1) * 8 + (destinationRow - 1), current)
 end
 
 -- the duplicate item that copying the launch button of track in sourceRow
@@ -427,6 +436,49 @@ end
 
 local function clearOfScene(scene, current)
   return duplicateItem(8, scene, scene, current)
+end
+
+-- the duplicate item that quantising the launch button of track in row
+-- writes, and quantising the scene, while the item holds current
+local function quantiseOfButton(track, row, current)
+  return withNextCount(quantiseFirst + (track - 1) * 8 + (row - 1), current)
+end
+
+local function quantiseOfScene(scene, current)
+  return withNextCount(quantiseFirst + 8 * 8 + (scene - 1), current)
+end
+
+-- whether quantise mode can pick a launch button: it holds a clip, and its
+-- track's output A is in Rec'n'Run mode, cvMode
+local function canQuantise(holdsClip, cvMode)
+  return holdsClip == true and cvMode == cvModeRecNRun
+end
+
+-- a press of a launch button in quantise mode, if it can be quantised,
+-- writes the duplicate item, which holds currentDuplicate, with the
+-- quantise, so that its track sends the quantise message, and returns to
+-- launch mode; any other launch button does nothing; returns a list of
+-- changes, empty outside quantise mode
+local function quantiseModeLaunchButton(setup, track, row, quantisable, currentDuplicate)
+  if setup ~= setupQuantiseMode or not quantisable then
+    return {}
+  end
+  return {
+    { kind = "duplicate", value = quantiseOfButton(track, row, currentDuplicate) },
+    { kind = "setup", value = setupLaunchMode },
+  }
+end
+
+-- the same for a scene button, if a launch button of its scene can be
+-- quantised, quantisable: every such launch button of the scene at once
+local function quantiseModeSceneButton(setup, scene, quantisable, currentDuplicate)
+  if setup ~= setupQuantiseMode or not quantisable then
+    return {}
+  end
+  return {
+    { kind = "duplicate", value = quantiseOfScene(scene, currentDuplicate) },
+    { kind = "setup", value = setupLaunchMode },
+  }
 end
 
 -- a press of a launch button in clear mode empties it, if it holds a clip, as
@@ -730,6 +782,18 @@ local function clearButton(setup)
   return nil
 end
 
+-- from launch mode to quantise mode and back; elsewhere it does nothing, so
+-- returns nil
+local function quantiseButton(setup)
+  if setup == setupLaunchMode then
+    return { kind = "setup", value = setupQuantiseMode }
+  end
+  if setup == setupQuantiseMode then
+    return { kind = "setup", value = setupLaunchMode }
+  end
+  return nil
+end
+
 -- from launch mode to duplicate mode, and from either step of it back; in
 -- setup mode and clear mode it does nothing, so returns nil
 local function duplicateButton(setup)
@@ -752,7 +816,7 @@ local function backButton(setup)
   if setup == setupLaunchMode then
     return nil
   end
-  if setup == setupClearMode or isDuplicateMode(setup) or setup == setupRecordMode then
+  if setup == setupClearMode or isDuplicateMode(setup) or setup == setupRecordMode or setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
   if isOutroEditing(setup) then
@@ -826,6 +890,7 @@ return {
   setupFirstClipDestinationPicking = setupFirstClipDestinationPicking,
   setupFirstSceneDestinationPicking = setupFirstSceneDestinationPicking,
   setupRecordMode = setupRecordMode,
+  setupQuantiseMode = setupQuantiseMode,
   setupCount = setupCount,
   recordInactive = recordInactive,
   recordNoLiveTrack = recordNoLiveTrack,
@@ -850,6 +915,11 @@ return {
   duplicateOfScene = duplicateOfScene,
   clearOfButton = clearOfButton,
   clearOfScene = clearOfScene,
+  quantiseOfButton = quantiseOfButton,
+  quantiseOfScene = quantiseOfScene,
+  canQuantise = canQuantise,
+  quantiseModeLaunchButton = quantiseModeLaunchButton,
+  quantiseModeSceneButton = quantiseModeSceneButton,
   noPattern = noPattern,
   defaultCVMode = defaultCVMode,
   quarterStepCount = quarterStepCount,
@@ -888,6 +958,7 @@ return {
   setupButton = setupButton,
   clearButton = clearButton,
   duplicateButton = duplicateButton,
+  quantiseButton = quantiseButton,
   backButton = backButton,
   heldBackButton = heldBackButton,
   holdMilliseconds = holdMilliseconds,

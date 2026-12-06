@@ -571,7 +571,8 @@ function TestPress:testDuplicateModeStates()
   lu.assertEquals(press.setupFirstClipDestinationPicking, 324)
   lu.assertEquals(press.setupFirstSceneDestinationPicking, 388)
   lu.assertEquals(press.setupRecordMode, 396)
-  lu.assertEquals(press.setupCount, 397)
+  lu.assertEquals(press.setupQuantiseMode, 397)
+  lu.assertEquals(press.setupCount, 398)
   lu.assertFalse(press.isDuplicateMode(press.setupClearMode))
   lu.assertTrue(press.isDuplicateMode(sourcePicking))
   lu.assertTrue(press.isDuplicateMode(395))
@@ -721,7 +722,7 @@ end
 
 -- the same numbers as CLauncher::DuplicateOfButton and DuplicateOfScene
 function TestPress:testDuplicateItem()
-  -- 1 + 576 times the count, plus 64 times the track or 8 for a scene, plus
+  -- 1 + 648 times the count, plus 64 times the track or 8 for a scene, plus
   -- 8 times the source's row, plus the destination's, both from 0
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, 0), 1 + 3 * 64 + 5 * 8 + 2)
   lu.assertEquals(press.duplicateOfScene(6, 1, 0), 1 + 8 * 64 + 5 * 8)
@@ -732,10 +733,59 @@ function TestPress:testDuplicateItem()
   local first = press.duplicateOfButton(4, 6, 3, 0)
   local second = press.duplicateOfButton(4, 6, 3, first)
   local third = press.duplicateOfButton(4, 6, 3, second)
-  lu.assertEquals(second, first + 576)
-  lu.assertEquals(third, first + 2 * 576)
+  lu.assertEquals(second, first + 648)
+  lu.assertEquals(third, first + 2 * 648)
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, third), first)
-  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 576 + 8 * 64 + 7 * 8 + 6)
+  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 648 + 8 * 64 + 7 * 8 + 6)
+end
+
+-- the same numbers as CLauncher::QuantiseOfButton and QuantiseOfScene: above
+-- the 576 pairs, 8 times the track or 8 for a scene, plus the row, from 0
+function TestPress:testQuantiseItem()
+  lu.assertEquals(press.quantiseOfButton(4, 6, 0), 1 + 576 + 3 * 8 + 5)
+  lu.assertEquals(press.quantiseOfScene(6, 0), 1 + 576 + 8 * 8 + 5)
+  -- a quantise moves the count on like a duplicate, so the same again is a
+  -- change
+  local first = press.quantiseOfButton(4, 6, 0)
+  lu.assertEquals(press.quantiseOfButton(4, 6, first), first + 648)
+  lu.assertEquals(press.quantiseOfScene(8, press.duplicateOfScene(1, 2, first)), 1 + 2 * 648 + 576 + 8 * 8 + 7)
+  -- the largest value is the item's largest
+  lu.assertEquals(press.quantiseOfScene(8, press.quantiseOfScene(8, first)), 1944)
+end
+
+function TestPress:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
+  local quantiseMode = press.setupQuantiseMode
+  lu.assertEquals(press.quantiseButton(0), { kind = "setup", value = quantiseMode })
+  lu.assertEquals(press.quantiseButton(quantiseMode), { kind = "setup", value = 0 })
+  for _, setup in ipairs({ 1, 2, 258, press.setupClearMode, sourcePicking, 330, 393, press.setupRecordMode }) do
+    lu.assertNil(press.quantiseButton(setup))
+  end
+  lu.assertNil(press.clearButton(quantiseMode))
+  lu.assertNil(press.duplicateButton(quantiseMode))
+  lu.assertEquals(press.backButton(quantiseMode), { kind = "setup", value = 0 })
+  lu.assertEquals(press.heldBackButton(quantiseMode), { kind = "setup", value = 0 })
+end
+
+function TestPress:testQuantiseModeQuantisesAndReturns()
+  local quantiseMode = press.setupQuantiseMode
+  lu.assertTrue(press.canQuantise(true, press.cvModeRecNRun))
+  lu.assertFalse(press.canQuantise(false, press.cvModeRecNRun))
+  lu.assertFalse(press.canQuantise(true, press.cvModePattern))
+  local current = press.clearOfButton(1, 2, 0)
+  lu.assertEquals(press.quantiseModeLaunchButton(quantiseMode, 4, 6, true, current), {
+    { kind = "duplicate", value = press.quantiseOfButton(4, 6, current) },
+    { kind = "setup", value = 0 },
+  })
+  lu.assertEquals(press.quantiseModeLaunchButton(quantiseMode, 4, 6, false, current), {})
+  lu.assertEquals(press.quantiseModeLaunchButton(0, 4, 6, true, current), {})
+  lu.assertEquals(press.quantiseModeSceneButton(quantiseMode, 5, true, current), {
+    { kind = "duplicate", value = press.quantiseOfScene(5, current) },
+    { kind = "setup", value = 0 },
+  })
+  lu.assertEquals(press.quantiseModeSceneButton(quantiseMode, 5, false, current), {})
+  lu.assertEquals(press.quantiseModeSceneButton(press.setupClearMode, 5, true, current), {})
+  -- the ordinary scene button does nothing in quantise mode
+  lu.assertEquals(press.sceneButton(quantiseMode, 5, {}, {}, current), {})
 end
 
 function TestPress:testSourcePickingPicksASceneWithAClip()

@@ -48,7 +48,8 @@ logo that lights up, so its light shows Launchnik's mode colour.
 _Avoid_: settings button, Session button (in prose about Launchnik)
 
 **Clear button**, **Duplicate button**:
-The buttons printed User 1 (place 96) and User 2 (place 97).
+The buttons printed User 1 (place 96) and User 2 (place 97). With Shift held, the duplicate button
+is the quantise button.
 
 **Back button**, **Forward button**, **Fill-in button**, **Play button**,
 **Record button**, **Function button**, **Function select button**:

@@ -118,6 +118,18 @@ return function(device, suffix)
     lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordButton.index, value = 1 } })
   end
 
+  -- the duplicate button is the quantise button while Shift is held
+  function TestShiftLayer:testDuplicateWithShiftIsQuantise()
+    lu.assertTrue(surface.button(97, 127))
+    surface.button(97, 0)
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupSourcePicking } })
+    remote.clearMocks()
+    surface.holdShift(true)
+    lu.assertTrue(surface.button(97, 127))
+    surface.button(97, 0)
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode } })
+  end
+
   -- Up shows whether Reason is playing and, while Shift is held, whether it
   -- is recording
   function TestShiftLayer:testUpShowsPlayingAndWithShiftRecording()
@@ -125,12 +137,15 @@ return function(device, suffix)
     lu.assertEquals(surface.deliver(), { makeColourEvent(91, colours.green.vibrant, pulsing) })
     surface.report { recordButton = 1 }
     lu.assertEquals(surface.deliver(), {})
+    -- the duplicate button shows the quantise button meanwhile, last
     surface.holdShift(true)
     local events = surface.deliver()
-    lu.assertEquals(events[#events], makeColourEvent(91, colours.red.vibrant, pulsing))
+    lu.assertEquals(events[#events - 1], makeColourEvent(91, colours.red.vibrant, pulsing))
+    lu.assertEquals(events[#events], makeColourEvent(97, colours.off))
     surface.holdShift(false)
     events = surface.deliver()
-    lu.assertEquals(events[#events], makeColourEvent(91, colours.green.vibrant, pulsing))
+    lu.assertEquals(events[#events - 1], makeColourEvent(91, colours.green.vibrant, pulsing))
+    lu.assertEquals(events[#events], makeColourEvent(97, colours.off))
   end
 
   -- while Shift is held, the bottom row shows the lights of the function
@@ -176,6 +191,9 @@ return function(device, suffix)
       makeColourEvent(39, colours.red.vibrant),
       -- Reason is not recording
       makeColourEvent(91, colours.off),
+      -- the duplicate button is the quantise button, dim white in launch
+      -- mode
+      makeColourEvent(97, colours.white.dim),
     })
     lu.assertEquals(surface.deliver(), {})
 
@@ -213,6 +231,8 @@ return function(device, suffix)
       makeColourEvent(29, colours.off),
       makeColourEvent(39, colours.off),
       makeColourEvent(91, colours.off),
+      -- the duplicate button, dim white in launch mode
+      makeColourEvent(97, colours.white.dim),
     })
     lu.assertEquals(surface.deliver(), {})
   end

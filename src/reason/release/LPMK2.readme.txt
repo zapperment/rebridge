@@ -119,6 +119,7 @@ While Mixer is held down:
                           choose the function of the function buttons:
                           stop, solo and mute, from the top
   Up arrow                record (Reason's transport)
+  User 2                  quantise button
 
 The pads of the bottom row and the three scene buttons show the lights of
 those buttons for as long as Mixer is held down, and what they showed

@@ -24,6 +24,9 @@ local function logoColour(state)
   if launchnik.press.isDuplicateMode(state.setup) then
     return col.config.fuchsia.vibrant
   end
+  if state.setup == launchnik.press.setupQuantiseMode then
+    return col.config.turquoise.vibrant
+  end
   if launchnik.press.isFillInEditing(state.setup) then
     return col.config.orange.vibrant
   end
@@ -40,7 +43,8 @@ local function logoColour(state)
 end
 
 -- the back button shows the light of Launchnik's back button, which only depends on the setup state: dark in
--- launch mode, vibrant white in clip picking, clear mode and duplicate mode,
+-- launch mode, vibrant white in clip picking, clear mode, duplicate mode,
+-- record mode and quantise mode,
 -- vibrant green in
 -- clip editing, vibrant yellow in fill-in editing, vibrant orange in landing
 -- editing, vibrant blue in intro editing, vibrant pink in outro editing; it is
@@ -50,7 +54,7 @@ local function backButtonColour(state)
   if not state.mapped or state.setup == launchnik.press.setupLaunchMode then
     return col.config.off
   end
-  if state.setup == launchnik.press.setupClipPicking or state.setup == launchnik.press.setupClearMode or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode then
+  if state.setup == launchnik.press.setupClipPicking or state.setup == launchnik.press.setupClearMode or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode or state.setup == launchnik.press.setupQuantiseMode then
     return col.config.white.bright
   end
   if launchnik.press.isFillInEditing(state.setup) then
@@ -69,8 +73,9 @@ local function backButtonColour(state)
 end
 
 -- the clear button shows the light of Launchnik's clear button, which only depends on the setup state: dim white
--- in launch mode, vibrant red in clear mode, dark in setup mode and duplicate
--- mode, where it does nothing; it is dark while no Launchnik is mapped
+-- in launch mode, vibrant red in clear mode, dark in setup mode, duplicate
+-- mode and quantise mode, where it does nothing; it is dark while no
+-- Launchnik is mapped
 
 local function clearButtonColour(state)
   if not state.mapped then
@@ -86,9 +91,9 @@ local function clearButtonColour(state)
 end
 
 -- the duplicate button shows the light of Launchnik's duplicate button, which only depends on the setup state: dim
--- white in launch mode, vibrant fuchsia in duplicate mode, dark in setup mode
--- and clear mode, where it does nothing; it is dark while no Launchnik is
--- mapped
+-- white in launch mode, vibrant fuchsia in duplicate mode, dark in setup
+-- mode, clear mode and quantise mode, where it does nothing; it is dark while
+-- no Launchnik is mapped
 
 local function duplicateButtonColour(state)
   if not state.mapped then
@@ -103,6 +108,23 @@ local function duplicateButtonColour(state)
   return col.config.off
 end
 
+-- the quantise button shows the light of Launchnik's quantise button, which
+-- only depends on the setup state: dim white in launch mode, vibrant
+-- turquoise in quantise mode, dark elsewhere, where it does nothing; it is
+-- dark while no Launchnik is mapped
+
+local function quantiseButtonColour(state)
+  if not state.mapped then
+    return col.config.off
+  end
+  if state.setup == launchnik.press.setupLaunchMode then
+    return col.config.white.dim
+  end
+  if state.setup == launchnik.press.setupQuantiseMode then
+    return col.config.turquoise.vibrant
+  end
+  return col.config.off
+end
 
 -- the record button shows the light of Launchnik's record button, which the
 -- record state says: dark where a press does nothing, dim white while a press
@@ -311,6 +333,10 @@ return function(device)
     state.backButtonColour = deliverColour(events, controls.back, backButtonColour(state), state.backButtonColour)
     state.clearButtonColour = deliverColour(events, controls.clear, clearButtonColour(state), state.clearButtonColour)
     state.duplicateButtonColour = deliverColour(events, controls.duplicate, duplicateButtonColour(state), state.duplicateButtonColour)
+    -- only surfaces with a button for it have a quantise button
+    if controls.quantise then
+      state.quantiseButtonColour = deliverColour(events, controls.quantise, quantiseButtonColour(state), state.quantiseButtonColour)
+    end
     -- only surfaces with a button of their own for it have a record button
     if controls.launchnikRecord then
       state.recordButtonColour = deliverColour(events, controls.launchnikRecord, recordButtonColour(state), state.recordButtonColour)

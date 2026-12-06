@@ -24,6 +24,9 @@ function TestDeviceLPP:testButtonsAreThoseWithTheClosestCaption()
   lu.assertEquals(c.shift, 80)
   lu.assertEquals({ c.back, c.forward }, { 93, 94 })
   lu.assertEquals({ c.clear, c.duplicate, c.fillIn }, { 50, 30, 40 })
+  -- Quantise is taken by the fill-in button, so Undo, above Delete, is the
+  -- quantise button
+  lu.assertEquals(c.quantise, 60)
   lu.assertEquals(c.setup, 95)
   lu.assertEquals(c.logo, 99)
   lu.assertEquals(c.firstFunctionButton, 1)
@@ -50,7 +53,7 @@ function TestDeviceLPP:testControlsDoNotOverlap()
     lu.assertNil(used[control], "control " .. control .. " used twice")
     used[control] = true
   end
-  for _, name in ipairs({ "shift", "back", "forward", "clear", "duplicate", "fillIn", "setup", "logo", "play", "record" }) do
+  for _, name in ipairs({ "shift", "back", "forward", "clear", "duplicate", "quantise", "fillIn", "setup", "logo", "play", "record" }) do
     use(c[name])
   end
   for control = c.firstFunctionButton, c.firstFunctionButton + 7 do
