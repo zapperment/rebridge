@@ -275,7 +275,7 @@ end
 
 function TestPress:testSceneButtonSelectsItsRowOnEveryTrack()
   local holdsClip = { true, true, true, true, true, true, true, true }
-  local changes = press.sceneButton(press.setupLaunchMode, 3, holdsClip, sceneColours)
+  local changes = press.sceneButton(press.setupLaunchMode, 3, holdsClip, sceneColours, 0)
   lu.assertEquals(#changes, 16)
   for track = 1, 8 do
     lu.assertEquals(changes[track], { kind = "selection", track = track, value = 3 })
@@ -308,7 +308,7 @@ end
 
 function TestPress:testSceneButtonStopsTracksWithAnEmptyLaunchButton()
   local holdsClip = { true, false, false, true, false, false, false, true }
-  local changes = press.sceneButton(press.setupLaunchMode, 8, holdsClip, sceneColours)
+  local changes = press.sceneButton(press.setupLaunchMode, 8, holdsClip, sceneColours, 0)
   lu.assertEquals(#changes, 16)
   for track = 1, 8 do
     lu.assertEquals(changes[track], { kind = "selection", track = track, value = holdsClip[track] and 8 or 0 })
@@ -317,7 +317,7 @@ end
 
 function TestPress:testSceneButtonOfAnEmptySceneStopsEveryTrack()
   local holdsClip = { false, false, false, false, false, false, false, false }
-  local changes = press.sceneButton(press.setupLaunchMode, 1, holdsClip, sceneColours)
+  local changes = press.sceneButton(press.setupLaunchMode, 1, holdsClip, sceneColours, 0)
   lu.assertEquals(#changes, 16)
   for track = 1, 8 do
     lu.assertEquals(changes[track], { kind = "selection", track = track, value = 0 })
@@ -326,14 +326,14 @@ end
 
 function TestPress:testSceneButtonDoesNothingInClipEditing()
   local holdsClip = { true, true, true, true, true, true, true, true }
-  lu.assertEquals(press.sceneButton(editing, 3, holdsClip, sceneColours), {})
+  lu.assertEquals(press.sceneButton(editing, 3, holdsClip, sceneColours, 0), {})
 end
 
 -- from the bottom: immediate, one beat, half a bar, 1, 2, 4, 8 and 16 bars
 function TestPress:testSceneButtonInClipPickingChoosesItsLengthAndLeavesSetupMode()
   local holdsClip = { true, true, true, true, true, true, true, true }
   for scene = 1, 8 do
-    lu.assertEquals(press.sceneButton(press.setupClipPicking, scene, holdsClip, sceneColours), {
+    lu.assertEquals(press.sceneButton(press.setupClipPicking, scene, holdsClip, sceneColours, 0), {
       { kind = "length", value = 8 - scene },
       { kind = "setup", value = press.setupLaunchMode },
     })
@@ -460,8 +460,8 @@ end
 
 function TestPress:testSceneButtonDoesNothingInFillInEditing()
   local holdsClip = { true, true, true, true, true, true, true, true }
-  lu.assertEquals(press.sceneButton(fillInEditing, 3, holdsClip, sceneColours), {})
-  lu.assertEquals(press.sceneButton(landingEditing, 3, holdsClip, sceneColours), {})
+  lu.assertEquals(press.sceneButton(fillInEditing, 3, holdsClip, sceneColours, 0), {})
+  lu.assertEquals(press.sceneButton(landingEditing, 3, holdsClip, sceneColours, 0), {})
 end
 
 function TestPress:testLandingEditingDoesNothingElsewhere()
@@ -528,20 +528,22 @@ function TestPress:testSetupAndBackButtonsLeaveClearMode()
 end
 
 function TestPress:testClearModeEmptiesThePressedLaunchButtonAndReturns()
-  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, true, 5), {
+  local current = press.clearOfButton(1, 2, 0)
+  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, true, 5, current), {
     { kind = "switches", index = press.buttonIndex(4, 6), value = 2 * 5 },
+    { kind = "duplicate", value = press.clearOfButton(4, 6, current) },
     { kind = "setup", value = launchMode },
   })
 end
 
 function TestPress:testClearModeLeavesAnEmptyLaunchButtonEmpty()
-  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, false, 5), { { kind = "setup", value = launchMode } })
+  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, false, 5, 0), { { kind = "setup", value = launchMode } })
 end
 
 function TestPress:testClearModeLaunchButtonDoesNothingElsewhere()
-  lu.assertEquals(press.clearModeLaunchButton(launchMode, 4, 6, true, 5), {})
-  lu.assertEquals(press.clearModeLaunchButton(clipPicking, 4, 6, true, 5), {})
-  lu.assertEquals(press.clearModeLaunchButton(editing, 4, 6, true, 5), {})
+  lu.assertEquals(press.clearModeLaunchButton(launchMode, 4, 6, true, 5, 0), {})
+  lu.assertEquals(press.clearModeLaunchButton(clipPicking, 4, 6, true, 5, 0), {})
+  lu.assertEquals(press.clearModeLaunchButton(editing, 4, 6, true, 5, 0), {})
   -- and the ordinary rules do nothing in clear mode, not even a relaunch
   lu.assertNil(press.launchButton(clearMode, 4, 6, true, press.edited(false)))
   lu.assertNil(press.relaunchButton(clearMode, 4, true))
@@ -549,15 +551,17 @@ end
 
 function TestPress:testSceneButtonInClearModeEmptiesItsSceneAndReturns()
   local holdsClip = { true, false, true, false, false, false, false, true }
-  lu.assertEquals(press.sceneButton(clearMode, 5, holdsClip, sceneColours), {
+  local current = press.duplicateOfScene(1, 2, 0)
+  lu.assertEquals(press.sceneButton(clearMode, 5, holdsClip, sceneColours, current), {
     { kind = "switches", index = press.buttonIndex(1, 5), value = 2 * 5 },
     { kind = "switches", index = press.buttonIndex(3, 5), value = 2 * 5 },
     { kind = "switches", index = press.buttonIndex(8, 5), value = 2 * 5 },
+    { kind = "duplicate", value = press.clearOfScene(5, current) },
     { kind = "setup", value = launchMode },
   })
   -- a scene without clips only returns to launch mode
   local none = { false, false, false, false, false, false, false, false }
-  lu.assertEquals(press.sceneButton(clearMode, 5, none, sceneColours), { { kind = "setup", value = launchMode } })
+  lu.assertEquals(press.sceneButton(clearMode, 5, none, sceneColours, 0), { { kind = "setup", value = launchMode } })
 end
 
 local sourcePicking = press.setupSourcePicking
@@ -604,7 +608,7 @@ function TestPress:testSetupAndBackButtonsLeaveDuplicateMode()
     -- and the ordinary rules do nothing, not even a relaunch
     lu.assertNil(press.launchButton(step, 4, 6, true, press.edited(false)))
     lu.assertNil(press.relaunchButton(step, 4, true))
-    lu.assertEquals(press.sceneButton(step, 6, { true, true, true, true, true, true, true, true }, sceneColours), {})
+    lu.assertEquals(press.sceneButton(step, 6, { true, true, true, true, true, true, true, true }, sceneColours, 0), {})
   end
 end
 
@@ -721,6 +725,9 @@ function TestPress:testDuplicateItem()
   -- 8 times the source's row, plus the destination's, both from 0
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, 0), 1 + 3 * 64 + 5 * 8 + 2)
   lu.assertEquals(press.duplicateOfScene(6, 1, 0), 1 + 8 * 64 + 5 * 8)
+  -- a clear has the same row as source and destination
+  lu.assertEquals(press.clearOfButton(4, 6, 0), 1 + 3 * 64 + 5 * 8 + 5)
+  lu.assertEquals(press.clearOfScene(6, 0), 1 + 8 * 64 + 5 * 8 + 5)
   -- each duplicate moves the count on, going round after three
   local first = press.duplicateOfButton(4, 6, 3, 0)
   local second = press.duplicateOfButton(4, 6, 3, first)
@@ -865,7 +872,7 @@ function TestPress:testSwitchesKeepEachOther()
   lu.assertEquals(press.landingEditingLaunchButton(landingEditing, 3, 1, landing, someClipValues), { { kind = "landingswitches", index = picked, value = press.packSwitches(true, 2, true) } })
   lu.assertEquals(press.landingEditingLaunchButton(landingEditing, 8, 2, landing, someClipValues), { { kind = "landingswitches", index = picked, value = press.packSwitches(true, 9, false) } })
   lu.assertEquals(press.landingEditingLaunchButton(landingEditing, 8, 1, landing, someClipValues), { { kind = "landingswitches", index = picked, value = press.packSwitches(false, 9, true, true) } })
-  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, true, 11)[1], { kind = "switches", index = picked, value = press.packSwitches(false, 11, false) })
+  lu.assertEquals(press.clearModeLaunchButton(clearMode, 4, 6, true, 11, 0)[1], { kind = "switches", index = picked, value = press.packSwitches(false, 11, false) })
 end
 
 -- the same cases as TestSwitchingAnOverlayOnAgainKeepsItsSettings of

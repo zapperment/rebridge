@@ -839,9 +839,10 @@ return function(device, suffix)
     state.present[press.buttonIndex(3, 2)] = true
     lu.assertTrue(receive(noteOn, pad(3, 2), 127))
     local calls = remote.mock "handle_input".calls
-    lu.assertEquals(#calls, 2)
+    lu.assertEquals(#calls, 3)
     assertSwitch(calls[1][1], "track3clip2switches", "present", 0)
-    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.duplicate.index, value = press.clearOfButton(3, 2, 0) })
+    lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
     lu.assertNil(state.heldRelaunches[3])
   end
 
@@ -857,12 +858,15 @@ return function(device, suffix)
     state.setup = press.setupClearMode
     state.present[press.buttonIndex(2, 1)] = true
     state.present[press.buttonIndex(7, 1)] = true
+    state.duplicate = press.duplicateOfButton(1, 1, 2, 0)
     lu.assertTrue(receive(controlChange, 89, 127))
     local calls = remote.mock "handle_input".calls
-    lu.assertEquals(#calls, 3)
+    lu.assertEquals(#calls, 4)
     assertSwitch(calls[1][1], "track2clip1switches", "present", 0)
     assertSwitch(calls[2][1], "track7clip1switches", "present", 0)
-    lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    -- the duplicate item moves on from what Launchnik reported
+    lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.duplicate.index, value = press.clearOfScene(1, state.duplicate) })
+    lu.assertEquals(calls[4][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
     lu.assertEquals(state.heldRelaunches, {})
   end
 

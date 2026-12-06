@@ -196,7 +196,7 @@ return function(device)
         return true
       end
       if state.setup == press.setupClearMode then
-        for _, change in ipairs(press.clearModeLaunchButton(state.setup, track, row, state.present[press.buttonIndex(track, row)], state.colours[press.buttonIndex(track, row)])) do
+        for _, change in ipairs(press.clearModeLaunchButton(state.setup, track, row, state.present[press.buttonIndex(track, row)], state.colours[press.buttonIndex(track, row)], state.duplicate)) do
           write(input, change)
         end
         return true
@@ -275,7 +275,7 @@ return function(device)
         end
         return true
       end
-      for _, change in ipairs(press.sceneButton(state.setup, scene, holdsClip, colours)) do
+      for _, change in ipairs(press.sceneButton(state.setup, scene, holdsClip, colours, state.duplicate)) do
         writeHeld(input, change)
       end
       return true

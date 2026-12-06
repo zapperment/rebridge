@@ -388,39 +388,6 @@ local function outroEditingLaunchButton(setup, track, row, outro, clipValues)
   return editOverlay("outro", setup, track, row, outro, clipValues)
 end
 
--- a press of a launch button in clear mode empties it, if it holds a clip, as
--- SET/CLEAR does in clip editing, keeping its colour, pressedColour, and
--- returns to launch mode; returns a list of changes, empty outside clear mode
-local function clearModeLaunchButton(setup, track, row, pressedHoldsClip, pressedColour)
-  if setup ~= setupClearMode then
-    return {}
-  end
-  local changes = {}
-  if pressedHoldsClip then
-    table.insert(changes, { kind = "switches", index = buttonIndex(track, row), value = packSwitches(false, pressedColour, false, false) })
-  end
-  table.insert(changes, { kind = "setup", value = setupLaunchMode })
-  return changes
-end
-
--- the record item a pick of the launch button index writes while it holds
--- current: the index plus 1, or plus 65 if current is in 1..64, so that
--- picking the same launch button again is a change
-local function recordPick(index, current)
-  local pick = index + 1
-  if current >= 1 and current <= 64 then
-    return pick + 64
-  end
-  return pick
-end
-
--- whether a launch button on track may be the destination of the launch
--- button index source, whose track's output A is in sourceCVMode: in
--- Rec'n'Run mode only a launch button of the same track may
-local function canDuplicateOnto(source, sourceCVMode, track)
-  return sourceCVMode ~= cvModeRecNRun or math.floor(source / 8) + 1 == track
-end
-
 -- the duplicate item, which every duplicate writes so that Launchnik can
 -- tell Rec'n'Run to copy patterns (see CLauncher::SetDuplicate): 0 for none,
 -- otherwise 1 + 576 times a count, 0..2, that each duplicate moves on by
@@ -448,6 +415,54 @@ end
 
 local function duplicateOfScene(sourceScene, destinationScene, current)
   return duplicateItem(8, sourceScene, destinationScene, current)
+end
+
+-- the duplicate item that clearing the launch button of track in row writes,
+-- and clearing the scene, while the item holds current: the row as both the
+-- source's and the destination's, which no duplicate can be (see ADR 0017 of
+-- the Launchnik repository)
+local function clearOfButton(track, row, current)
+  return duplicateItem(track - 1, row, row, current)
+end
+
+local function clearOfScene(scene, current)
+  return duplicateItem(8, scene, scene, current)
+end
+
+-- a press of a launch button in clear mode empties it, if it holds a clip, as
+-- SET/CLEAR does in clip editing, keeping its colour, pressedColour, writes
+-- the duplicate item, which holds currentDuplicate, with the clear, so that a
+-- track in Rec'n'Run mode sends the clear message, and returns to launch
+-- mode; returns a list of changes, empty outside clear mode
+local function clearModeLaunchButton(setup, track, row, pressedHoldsClip, pressedColour, currentDuplicate)
+  if setup ~= setupClearMode then
+    return {}
+  end
+  local changes = {}
+  if pressedHoldsClip then
+    table.insert(changes, { kind = "switches", index = buttonIndex(track, row), value = packSwitches(false, pressedColour, false, false) })
+    table.insert(changes, { kind = "duplicate", value = clearOfButton(track, row, currentDuplicate) })
+  end
+  table.insert(changes, { kind = "setup", value = setupLaunchMode })
+  return changes
+end
+
+-- the record item a pick of the launch button index writes while it holds
+-- current: the index plus 1, or plus 65 if current is in 1..64, so that
+-- picking the same launch button again is a change
+local function recordPick(index, current)
+  local pick = index + 1
+  if current >= 1 and current <= 64 then
+    return pick + 64
+  end
+  return pick
+end
+
+-- whether a launch button on track may be the destination of the launch
+-- button index source, whose track's output A is in sourceCVMode: in
+-- Rec'n'Run mode only a launch button of the same track may
+local function canDuplicateOnto(source, sourceCVMode, track)
+  return sourceCVMode ~= cvModeRecNRun or math.floor(source / 8) + 1 == track
 end
 
 -- a press of a launch button in record mode picks it as the record clip, if
@@ -656,13 +671,15 @@ end
 -- scene mean, track by track: the selections, then the relaunch presses; in clip picking it chooses the length of the
 -- switch interval it stands for, immediate at the bottom and sixteen bars at
 -- the top, and returns to launch mode; in clear mode it empties every launch
--- button of its scene that holds a clip and returns to launch mode; in clip
+-- button of its scene that holds a clip, writes the duplicate item, which
+-- holds currentDuplicate, with the clear, if it held any, and returns to
+-- launch mode; in clip
 -- editing it does nothing, and in duplicate mode nothing here, see
 -- duplicateModeSceneButton (see
 -- ADR 0004 of the Launchnik repository); holdsClip says of each track, 1..8,
 -- whether its launch button in the scene holds a clip, and colours its clip's
 -- colour, which clearing keeps; returns a list of changes
-local function sceneButton(setup, scene, holdsClip, colours)
+local function sceneButton(setup, scene, holdsClip, colours, currentDuplicate)
   local changes = {}
   if setup == setupClipPicking then
     return {
@@ -675,6 +692,9 @@ local function sceneButton(setup, scene, holdsClip, colours)
       if holdsClip[track] then
         table.insert(changes, { kind = "switches", index = buttonIndex(track, scene), value = packSwitches(false, colours[track], false, false) })
       end
+    end
+    if #changes > 0 then
+      table.insert(changes, { kind = "duplicate", value = clearOfScene(scene, currentDuplicate) })
     end
     table.insert(changes, { kind = "setup", value = setupLaunchMode })
     return changes
@@ -828,6 +848,8 @@ return {
   canDuplicateOnto = canDuplicateOnto,
   duplicateOfButton = duplicateOfButton,
   duplicateOfScene = duplicateOfScene,
+  clearOfButton = clearOfButton,
+  clearOfScene = clearOfScene,
   noPattern = noPattern,
   defaultCVMode = defaultCVMode,
   quarterStepCount = quarterStepCount,
