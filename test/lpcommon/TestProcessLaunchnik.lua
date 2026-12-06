@@ -111,6 +111,7 @@ return function(device, suffix)
     lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 396 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1728 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -134,9 +135,10 @@ return function(device, suffix)
           end
         end
       end
-      for _, letter in ipairs({ "a", "b", "c", "d", "e", "f" }) do
+      -- output A has Rec'n'Run mode as well
+      for output, letter in ipairs({ "a", "b", "c", "d", "e", "f" }) do
         local cvMode = items["track" .. track .. "cvmode" .. letter]
-        lu.assertEquals({ cvMode.min, cvMode.max }, { 0, 2 })
+        lu.assertEquals({ cvMode.min, cvMode.max }, { 0, output == 1 and 3 or 2 })
       end
     end
   end
@@ -934,7 +936,7 @@ return function(device, suffix)
     state.setup = press.setupFirstClipDestinationPicking + press.buttonIndex(3, 2)
     lu.assertTrue(receive(noteOn, pad(5, 7), 127))
     local calls = remote.mock "handle_input".calls
-    lu.assertEquals(#calls, 36)
+    lu.assertEquals(#calls, 37)
     local written = {}
     for _, call in ipairs(calls) do
       written[call[1].item] = call[1].value
@@ -950,7 +952,24 @@ return function(device, suffix)
     assertWrittenSetting(written, "track5clip7b", "unipolar", 4)
     assertWrittenSetting(written, "track5clip7fillinf", "bipolar", 6)
     assertWrittenSetting(written, "track5clip7landingd", "transition", 4)
-    lu.assertEquals(calls[36][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    lu.assertEquals(calls[36][1], { time_stamp = 0, item = items.duplicate.index, value = press.duplicateOfButton(5, 2, 7, 0) })
+    lu.assertEquals(calls[37][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  end
+
+  -- with output A of the source's track in Rec'n'Run mode, a pad on another
+  -- track does nothing, and one on the same track copies, moving the
+  -- duplicate item on from what Launchnik reported
+  function TestProcessLaunchnik:testPadInDestinationPickingStaysOnARecNRunTrack()
+    reportSource()
+    state.cvModes[3][1] = press.cvModeRecNRun
+    state.setup = press.setupFirstClipDestinationPicking + press.buttonIndex(3, 2)
+    lu.assertTrue(receive(noteOn, pad(5, 7), 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    state.duplicate = press.duplicateOfButton(1, 1, 2, 0)
+    lu.assertTrue(receive(noteOn, pad(3, 7), 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 37)
+    lu.assertEquals(calls[36][1], { time_stamp = 0, item = items.duplicate.index, value = press.duplicateOfButton(3, 2, 7, state.duplicate) })
   end
 
   function TestProcessLaunchnik:testSourcePadInDestinationPickingDoesNothing()
@@ -974,7 +993,7 @@ return function(device, suffix)
     state.present[press.buttonIndex(6, 8)] = true
     lu.assertTrue(receive(controlChange, 19, 127))
     local calls = remote.mock "handle_input".calls
-    lu.assertEquals(#calls, 8 * 35 + 1)
+    lu.assertEquals(#calls, 8 * 35 + 2)
     local written = {}
     for _, call in ipairs(calls) do
       written[call[1].item] = call[1].value
@@ -982,6 +1001,7 @@ return function(device, suffix)
     assertWrittenSwitch(written, "track3clip8switches", "present", 1)
     assertWrittenSwitch(written, "track3clip8switches", "colour", 9)
     assertWrittenSwitch(written, "track6clip8switches", "present", 0)
+    lu.assertEquals(calls[#calls - 1][1], { time_stamp = 0, item = items.duplicate.index, value = press.duplicateOfScene(2, 8, 0) })
     lu.assertEquals(calls[#calls][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
     lu.assertEquals(state.heldRelaunches, {})
   end

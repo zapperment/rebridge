@@ -23,6 +23,7 @@
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 --   { kind = "record", value = 0..128 }
+--   { kind = "duplicate", value = 0..1728 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
 -- setup button, the clear button, the duplicate button, the back button, the
@@ -71,12 +72,15 @@ local recordRecording = 5
 local colourWhite = 0
 
 -- each track has six CV outputs, A to F, numbered from 1 here; a CV mode is
--- 0 = bipolar, 1 = unipolar, 2 = pattern, and a new device has output A in
--- pattern mode and the others in unipolar mode
+-- 0 = bipolar, 1 = unipolar, 2 = pattern, and for output A also 3 =
+-- Rec'n'Run, in which it emits the pattern of the clip's row, which cannot
+-- be changed; a new device has output A in pattern mode and the others in
+-- unipolar mode
 local outputCount = 6
 local cvModeBipolar = 0
 local cvModeUnipolar = 1
 local cvModePattern = 2
+local cvModeRecNRun = 3
 -- transitions: 0 = off, then A, B, C and D
 local transitionOff = 0
 local transitionCount = 5
@@ -209,6 +213,10 @@ local function editSetting(prefix, picked, track, row, settings)
   -- a press changes one of the output's settings and keeps the others
   local pattern, unipolar, bipolar, transition = settings.patterns[output], settings.unipolar[output], settings.bipolar[output], settings.transitions[output]
   local cvMode = settings.cvModes[output]
+  -- in Rec'n'Run mode the pattern is the row's and cannot be changed
+  if cvMode == cvModeRecNRun then
+    return nil
+  end
   -- clicking the pattern chosen leaves the output with no pattern
   if cvMode == cvModePattern then
     pattern = pattern == track - 1 and noPattern or track - 1
@@ -406,6 +414,42 @@ local function recordPick(index, current)
   return pick
 end
 
+-- whether a launch button on track may be the destination of the launch
+-- button index source, whose track's output A is in sourceCVMode: in
+-- Rec'n'Run mode only a launch button of the same track may
+local function canDuplicateOnto(source, sourceCVMode, track)
+  return sourceCVMode ~= cvModeRecNRun or math.floor(source / 8) + 1 == track
+end
+
+-- the duplicate item, which every duplicate writes so that Launchnik can
+-- tell Rec'n'Run to copy patterns (see CLauncher::SetDuplicate): 0 for none,
+-- otherwise 1 + 576 times a count, 0..2, that each duplicate moves on by
+-- one, from 0 after none, plus 64 times the track of a launch button that
+-- was copied (0..7), or 8 for a scene, plus 8 times the source's row (0..7),
+-- plus the destination's (0..7); undo takes the count back, which Launchnik
+-- ignores
+local duplicatePairCount = 9 * 64
+local duplicateCounts = 3
+local duplicateMax = duplicateCounts * duplicatePairCount
+local function duplicateItem(target, sourceRow, destinationRow, current)
+  local count = 0
+  if current >= 1 and current <= duplicateMax then
+    count = (math.floor((current - 1) / duplicatePairCount) + 1) % duplicateCounts
+  end
+  return 1 + count * duplicatePairCount + target * 64 + (sourceRow - 1) * 8 + (destinationRow - 1)
+end
+
+-- the duplicate item that copying the launch button of track in sourceRow
+-- onto the one in destinationRow writes, and copying the scene sourceScene
+-- onto destinationScene, while the item holds current
+local function duplicateOfButton(track, sourceRow, destinationRow, current)
+  return duplicateItem(track - 1, sourceRow, destinationRow, current)
+end
+
+local function duplicateOfScene(sourceScene, destinationScene, current)
+  return duplicateItem(8, sourceScene, destinationScene, current)
+end
+
 -- a press of a launch button in record mode picks it as the record clip, if
 -- its track is live, isLive: it launches the clip, turns an empty launch
 -- button on with a new clip in its colour, as SET/CLEAR does, arms it,
@@ -480,10 +524,12 @@ end
 -- a press of a launch button in duplicate mode: in source picking it picks
 -- the launch button as the source, if it holds a clip; in destination picking
 -- for a launch button it makes the pressed one exactly like the source,
--- source, as copyButton describes it, and returns to launch mode; a press of
--- the source itself does nothing, as does a press with a scene as the source
--- or outside duplicate mode; returns a list of changes
-local function duplicateModeLaunchButton(setup, track, row, pressedHoldsClip, source)
+-- source, as copyButton describes it, writes the duplicate item, which holds
+-- currentDuplicate, and returns to launch mode; a press of the source itself
+-- does nothing, nor does a press on another track while output A of the
+-- source's track is in Rec'n'Run mode, sourceCVMode, nor a press with a scene
+-- as the source or outside duplicate mode; returns a list of changes
+local function duplicateModeLaunchButton(setup, track, row, pressedHoldsClip, source, sourceCVMode, currentDuplicate)
   if setup == setupSourcePicking then
     if pressedHoldsClip then
       return { { kind = "setup", value = setupFirstClipDestinationPicking + buttonIndex(track, row) } }
@@ -492,10 +538,11 @@ local function duplicateModeLaunchButton(setup, track, row, pressedHoldsClip, so
   end
   local sourceIndex = sourceButton(setup)
   local pressed = buttonIndex(track, row)
-  if sourceIndex == nil or pressed == sourceIndex then
+  if sourceIndex == nil or pressed == sourceIndex or not canDuplicateOnto(sourceIndex, sourceCVMode, track) then
     return {}
   end
   local changes = copyButton(source, pressed)
+  table.insert(changes, { kind = "duplicate", value = duplicateOfButton(track, sourceIndex % 8 + 1, row, currentDuplicate) })
   table.insert(changes, { kind = "setup", value = setupLaunchMode })
   return changes
 end
@@ -504,10 +551,11 @@ end
 -- scene as the source, if it holds a clip; in destination picking for a scene
 -- it makes every launch button of the pressed scene exactly like the one of
 -- the same track in the source scene, sources by track, 1..8, empty ones
--- included, and returns to launch mode; a press of the source itself does
+-- included, writes the duplicate item, which holds currentDuplicate, and
+-- returns to launch mode; a press of the source itself does
 -- nothing, as does a press with a launch button as the source or outside
 -- duplicate mode; returns a list of changes
-local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources)
+local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources, currentDuplicate)
   if setup == setupSourcePicking then
     if sceneHoldsClip then
       return { { kind = "setup", value = setupFirstSceneDestinationPicking + scene - 1 } }
@@ -524,6 +572,7 @@ local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources)
       table.insert(changes, change)
     end
   end
+  table.insert(changes, { kind = "duplicate", value = duplicateOfScene(source, scene, currentDuplicate) })
   table.insert(changes, { kind = "setup", value = setupLaunchMode })
   return changes
 end
@@ -775,6 +824,10 @@ return {
   cvModeBipolar = cvModeBipolar,
   cvModeUnipolar = cvModeUnipolar,
   cvModePattern = cvModePattern,
+  cvModeRecNRun = cvModeRecNRun,
+  canDuplicateOnto = canDuplicateOnto,
+  duplicateOfButton = duplicateOfButton,
+  duplicateOfScene = duplicateOfScene,
   noPattern = noPattern,
   defaultCVMode = defaultCVMode,
   quarterStepCount = quarterStepCount,

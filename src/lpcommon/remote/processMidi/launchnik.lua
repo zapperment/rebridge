@@ -203,8 +203,10 @@ return function(device)
       end
       if press.isDuplicateMode(state.setup) then
         local pressed = press.buttonIndex(track, row)
-        local source = state.button(press.sourceButton(state.setup) or pressed)
-        for _, change in ipairs(press.duplicateModeLaunchButton(state.setup, track, row, state.present[pressed], source)) do
+        local sourceIndex = press.sourceButton(state.setup) or pressed
+        local source = state.button(sourceIndex)
+        local sourceCVMode = state.cvModes[math.floor(sourceIndex / 8) + 1][1]
+        for _, change in ipairs(press.duplicateModeLaunchButton(state.setup, track, row, state.present[pressed], source, sourceCVMode, state.duplicate)) do
           write(input, change)
         end
         return true
@@ -268,7 +270,7 @@ return function(device)
         for track = 1, 8 do
           sources[track] = state.button(press.buttonIndex(track, source))
         end
-        for _, change in ipairs(press.duplicateModeSceneButton(state.setup, scene, sceneHoldsClip, sources)) do
+        for _, change in ipairs(press.duplicateModeSceneButton(state.setup, scene, sceneHoldsClip, sources, state.duplicate)) do
           write(input, change)
         end
         return true

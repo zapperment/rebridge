@@ -28,6 +28,7 @@ Map	show		Show Clip
 Map	function		Function
 Map	record		Record
 Map	recordstate		Record State
+Map	duplicate		Duplicate
 
 Map	track1clip1light		Track 1 Clip 1 Light
 Map	track2clip1light		Track 2 Clip 1 Light

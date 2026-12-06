@@ -28,6 +28,9 @@ items.record = { input = "value", output = "value", min = 0, max = 128, launchni
 -- 0 = inactive, 1 = no live track, 2 = ready, 3 = record mode, 4 = armed, 5 =
 -- recording
 items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "recordstate" } }
+-- written with every duplicate, so that Launchnik can tell Rec'n'Run to copy
+-- patterns (see launchnik.press.duplicateOfButton)
+items.duplicate = { input = "value", output = "value", min = 0, max = 1728, launchnik = { kind = "duplicate" } }
 
 -- the length of the switch interval: 0 = immediate, 1 = one beat, 2 = half a
 -- bar, 3..7 = 1, 2, 4, 8 and 16 bars
@@ -63,10 +66,11 @@ local outputSettingsMax = 8 * 7 * 7 * 5 * 4 * 4 * 2 - 1
 local switchesMax = 2 * 14 * 2 * 2 - 1
 
 for track = 1, 8 do
-  -- the CV mode of each CV output: 0 = bipolar, 1 = unipolar, 2 = pattern; the
-  -- codec only reads it, to tell what a press in clip editing means
+  -- the CV mode of each CV output: 0 = bipolar, 1 = unipolar, 2 = pattern,
+  -- and for output A 3 = Rec'n'Run; the codec only reads it, to tell what a
+  -- press in clip editing or duplicate mode means
   for output, letter in ipairs(outputLetters) do
-    items["track" .. track .. "cvmode" .. letter] = { output = "value", min = 0, max = 2, launchnik = { kind = "cvmode", track = track, output = output } }
+    items["track" .. track .. "cvmode" .. letter] = { output = "value", min = 0, max = output == 1 and 3 or 2, launchnik = { kind = "cvmode", track = track, output = output } }
   end
 
   -- the light of the track's function button, in the colour of the function:
