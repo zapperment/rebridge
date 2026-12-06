@@ -46,6 +46,9 @@ function state.reset()
   -- delivered to the record button, which is dark to begin with
   state.record = 0
   state.recordState = 0
+  -- the duplicate item, which every duplicate moves on (see
+  -- launchnik.press.duplicateOfButton)
+  state.duplicate = 0
   state.recordButtonColour = 0
   -- the colours last delivered to the fill-in button and the forward button,
   -- which are dark to begin with

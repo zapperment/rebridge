@@ -21,6 +21,9 @@ local function itemName(change)
   if change.kind == "record" then
     return "record"
   end
+  if change.kind == "duplicate" then
+    return "duplicate"
+  end
   if change.kind == "function" then
     return "function"
   end

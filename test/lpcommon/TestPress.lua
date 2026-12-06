@@ -186,6 +186,16 @@ function TestPress:testClipEditingPatternMode()
   end
 end
 
+function TestPress:testClipEditingRecNRunModeChangesNothing()
+  -- output A in Rec'n'Run mode emits the pattern of the clip's row, which
+  -- cannot be changed
+  local edited = mixedModes(true)
+  edited.cvModes[1] = press.cvModeRecNRun
+  for column = 1, 8 do
+    lu.assertNil(press.launchButton(editing, column, 3, false, edited))
+  end
+end
+
 function TestPress:testClipEditingUnipolarAndBipolarValues()
   for column = 1, 7 do
     lu.assertEquals(press.launchButton(editing, column, 4, false, mixedModes(true)),
@@ -663,18 +673,19 @@ local function withoutClipOneBarPattern(button)
 end
 
 function TestPress:testSourcePickingPicksALaunchButtonWithAClip()
-  lu.assertEquals(press.duplicateModeLaunchButton(sourcePicking, 4, 6, true, someButton(1)), { { kind = "setup", value = 324 + picked } })
+  lu.assertEquals(press.duplicateModeLaunchButton(sourcePicking, 4, 6, true, someButton(1), press.cvModePattern, 0), { { kind = "setup", value = 324 + picked } })
   -- an empty launch button cannot be the source
-  lu.assertEquals(press.duplicateModeLaunchButton(sourcePicking, 4, 6, false, someButton(1)), {})
+  lu.assertEquals(press.duplicateModeLaunchButton(sourcePicking, 4, 6, false, someButton(1), press.cvModePattern, 0), {})
 end
 
 function TestPress:testClipDestinationPickingCopiesEverythingAndReturns()
   local source = someButton(2)
   -- the destination may be on another track, empty or not
   for _, held in ipairs({ false, true }) do
-    local changes = press.duplicateModeLaunchButton(324 + picked, 6, 3, held, source)
-    lu.assertEquals(#changes, 36)
-    lu.assertEquals(changes[36], { kind = "setup", value = launchMode })
+    local changes = press.duplicateModeLaunchButton(324 + picked, 6, 3, held, source, press.cvModePattern, 0)
+    lu.assertEquals(#changes, 37)
+    lu.assertEquals(changes[36], { kind = "duplicate", value = press.duplicateOfButton(6, 6, 3, 0) })
+    lu.assertEquals(changes[37], { kind = "setup", value = launchMode })
     local copy, count = replay(changes, press.buttonIndex(6, 3))
     lu.assertEquals(count, 35)
     lu.assertEquals(copy, withoutClipOneBarPattern(someButton(2)))
@@ -682,19 +693,48 @@ function TestPress:testClipDestinationPickingCopiesEverythingAndReturns()
 end
 
 function TestPress:testClipDestinationPickingIgnoresTheSource()
-  lu.assertEquals(press.duplicateModeLaunchButton(324 + picked, 4, 6, true, someButton(2)), {})
+  lu.assertEquals(press.duplicateModeLaunchButton(324 + picked, 4, 6, true, someButton(2), press.cvModePattern, 0), {})
 end
 
 function TestPress:testDuplicateModeLaunchButtonDoesNothingElsewhere()
   for _, step in ipairs({ launchMode, clipPicking, press.setupClearMode, 393 }) do
-    lu.assertEquals(press.duplicateModeLaunchButton(step, 4, 3, true, someButton(2)), {})
+    lu.assertEquals(press.duplicateModeLaunchButton(step, 4, 3, true, someButton(2), press.cvModePattern, 0), {})
   end
 end
 
+function TestPress:testClipDestinationPickingStaysOnARecNRunTrack()
+  local source = someButton(2)
+  -- another track cannot be the destination
+  lu.assertEquals(press.duplicateModeLaunchButton(324 + picked, 6, 3, true, source, press.cvModeRecNRun, 0), {})
+  -- the same track can, and the duplicate item moves its count on
+  local current = press.duplicateOfButton(2, 1, 2, 0)
+  local changes = press.duplicateModeLaunchButton(324 + picked, 4, 3, false, source, press.cvModeRecNRun, current)
+  lu.assertEquals(#changes, 37)
+  lu.assertEquals(changes[36], { kind = "duplicate", value = press.duplicateOfButton(4, 6, 3, current) })
+  local copy = replay(changes, press.buttonIndex(4, 3))
+  lu.assertEquals(copy, withoutClipOneBarPattern(someButton(2)))
+end
+
+-- the same numbers as CLauncher::DuplicateOfButton and DuplicateOfScene
+function TestPress:testDuplicateItem()
+  -- 1 + 576 times the count, plus 64 times the track or 8 for a scene, plus
+  -- 8 times the source's row, plus the destination's, both from 0
+  lu.assertEquals(press.duplicateOfButton(4, 6, 3, 0), 1 + 3 * 64 + 5 * 8 + 2)
+  lu.assertEquals(press.duplicateOfScene(6, 1, 0), 1 + 8 * 64 + 5 * 8)
+  -- each duplicate moves the count on, going round after three
+  local first = press.duplicateOfButton(4, 6, 3, 0)
+  local second = press.duplicateOfButton(4, 6, 3, first)
+  local third = press.duplicateOfButton(4, 6, 3, second)
+  lu.assertEquals(second, first + 576)
+  lu.assertEquals(third, first + 2 * 576)
+  lu.assertEquals(press.duplicateOfButton(4, 6, 3, third), first)
+  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 576 + 8 * 64 + 7 * 8 + 6)
+end
+
 function TestPress:testSourcePickingPicksASceneWithAClip()
-  lu.assertEquals(press.duplicateModeSceneButton(sourcePicking, 6, true, {}), { { kind = "setup", value = 393 } })
+  lu.assertEquals(press.duplicateModeSceneButton(sourcePicking, 6, true, {}, 0), { { kind = "setup", value = 393 } })
   -- a scene without clips cannot be the source
-  lu.assertEquals(press.duplicateModeSceneButton(sourcePicking, 6, false, {}), {})
+  lu.assertEquals(press.duplicateModeSceneButton(sourcePicking, 6, false, {}, 0), {})
 end
 
 function TestPress:testSceneDestinationPickingCopiesTheWholeSceneAndReturns()
@@ -706,8 +746,9 @@ function TestPress:testSceneDestinationPickingCopiesTheWholeSceneAndReturns()
   lu.assertFalse(sources[1].clip.present)
   lu.assertTrue(sources[2].clip.present)
   -- with clips or without, any scene but the source is a destination
-  local changes = press.duplicateModeSceneButton(393, 2, false, sources)
-  lu.assertEquals(#changes, 8 * 35 + 1)
+  local changes = press.duplicateModeSceneButton(393, 2, false, sources, 0)
+  lu.assertEquals(#changes, 8 * 35 + 2)
+  lu.assertEquals(changes[#changes - 1], { kind = "duplicate", value = press.duplicateOfScene(6, 2, 0) })
   lu.assertEquals(changes[#changes], { kind = "setup", value = launchMode })
   for track = 1, 8 do
     local copy, count = replay(changes, press.buttonIndex(track, 2))
@@ -718,11 +759,11 @@ end
 
 function TestPress:testDuplicateModeSceneButtonDoesNothingElsewhere()
   -- the source itself
-  lu.assertEquals(press.duplicateModeSceneButton(393, 6, true, {}), {})
+  lu.assertEquals(press.duplicateModeSceneButton(393, 6, true, {}, 0), {})
   -- with a launch button as the source, scene buttons do nothing
-  lu.assertEquals(press.duplicateModeSceneButton(324 + picked, 2, true, {}), {})
+  lu.assertEquals(press.duplicateModeSceneButton(324 + picked, 2, true, {}, 0), {})
   for _, step in ipairs({ launchMode, clipPicking, press.setupClearMode }) do
-    lu.assertEquals(press.duplicateModeSceneButton(step, 2, true, {}), {})
+    lu.assertEquals(press.duplicateModeSceneButton(step, 2, true, {}, 0), {})
   end
 end
 
