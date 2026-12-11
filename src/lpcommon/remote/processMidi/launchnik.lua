@@ -202,6 +202,10 @@ return function(device)
         end
         return true
       end
+      if state.setup == press.setupQuantiseSetup then
+        write(input, press.quantiseSetupLaunchButton(state.setup, track, row, state.quantisation))
+        return true
+      end
       if state.setup == press.setupQuantiseMode then
         local quantisable = press.canQuantise(state.present[press.buttonIndex(track, row)], state.cvModes[track][1])
         for _, change in ipairs(press.quantiseModeLaunchButton(state.setup, track, row, quantisable, state.duplicate)) do
@@ -256,7 +260,7 @@ return function(device)
       return true
     end
     if quantiseButton and isButton and control == quantiseButton then
-      write(input, press.quantiseButton(state.setup))
+      write(input, press.quantiseButton(state.setup, press.hasRecNRunTrack(state.cvModes)))
       return true
     end
     if recordButton and isButton and control == recordButton then

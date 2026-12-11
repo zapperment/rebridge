@@ -205,7 +205,6 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.off),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
-      makeColourEvent(c.quantise, colours.white.dim),
     })
   end
 
@@ -396,7 +395,6 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.off),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
-      makeColourEvent(c.quantise, colours.white.dim),
     })
     -- in clear mode the logo and the clear button are red, the back button
     -- vibrant white and the duplicate button dark
@@ -406,7 +404,6 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.white.bright),
       makeColourEvent(c.clear, colours.red.vibrant),
       makeColourEvent(c.duplicate, colours.off),
-      makeColourEvent(c.quantise, colours.off),
     })
     report { setup = 0 }
     lu.assertEquals(deliverLaunchnik(), {
@@ -414,7 +411,6 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.off),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
-      makeColourEvent(c.quantise, colours.white.dim),
     })
   end
 
@@ -422,7 +418,7 @@ return function(device, suffix)
   -- is being mapped that lights the logo
   function TestLaunchnikLights:testLogoTurnsWhiteWhenLaunchnikIsMapped()
     lu.assertEquals(deliverLaunchnik(), {})
-    report { setup = 0 }
+    report { setup = 0, track1cvmodea = 3 }
     lu.assertEquals(deliverLaunchnik(), mappedFunctionSelect(
       makeColourEvent(c.logo, colours.white.bright),
       makeColourEvent(c.clear, colours.white.dim),
@@ -558,7 +554,6 @@ return function(device, suffix)
       makeColourEvent(c.logo, colours.white.bright),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
-      makeColourEvent(c.quantise, colours.white.dim),
       makeColourEvent(c.fillIn, colours.white.dim)
     ))
     report { fillinlight = 8 }
@@ -576,7 +571,7 @@ return function(device, suffix)
   end
 
   function TestLaunchnikLights:testFillInButtonsGoDarkWhenLaunchnikIsNoLongerMapped()
-    report { setup = 0, fillinlight = 8, forwardlight = 8 }
+    report { setup = 0, fillinlight = 8, forwardlight = 8, track1cvmodea = 3 }
     deliverLaunchnik()
     report({ setup = 0, fillinlight = 8, forwardlight = 8 }, false)
     lu.assertEquals(deliverLaunchnik(), unmappedFunctionSelect(
@@ -619,7 +614,6 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.white.bright),
       makeColourEvent(c.clear, colours.off),
       makeColourEvent(c.duplicate, colours.fuchsia.vibrant),
-      makeColourEvent(c.quantise, colours.off),
     })
     -- destination picking looks the same
     report { setup = 330 }
@@ -632,14 +626,13 @@ return function(device, suffix)
       makeColourEvent(c.back, colours.off),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
-      makeColourEvent(c.quantise, colours.white.dim),
     })
   end
 
   -- in quantise mode the logo and the quantise button are turquoise, the back
   -- button vibrant white and the clear and duplicate buttons dark
   function TestLaunchnikLights:testQuantiseModeWearsTurquoise()
-    report { setup = 0 }
+    report { setup = 0, track4cvmodea = 3 }
     deliverLaunchnik()
     report { setup = launchnik.press.setupQuantiseMode }
     lu.assertEquals(deliverLaunchnik(), {
@@ -649,15 +642,37 @@ return function(device, suffix)
       makeColourEvent(c.duplicate, colours.off),
       makeColourEvent(c.quantise, colours.turquoise.vibrant),
     })
-    -- in clear mode, duplicate mode, record mode and setup mode it is dark
-    for _, setup in ipairs({ 322, 323, 396, 1, 2 }) do
+    -- in clear mode, duplicate mode, record mode and the editing steps it is
+    -- dark; in clip picking dim white
+    for _, setup in ipairs({ 322, 323, 396, 2 }) do
       report { setup = setup }
       deliverLaunchnik()
       lu.assertEquals(state.quantiseButtonColour, colours.off)
     end
+    report { setup = 1 }
+    deliverLaunchnik()
+    lu.assertEquals(state.quantiseButtonColour, colours.white.dim)
     report { setup = 0 }
     deliverLaunchnik()
     lu.assertEquals(state.quantiseButtonColour, colours.white.dim)
+    -- without a track in Rec'n'Run mode it is dark
+    report { track4cvmodea = 2 }
+    deliverLaunchnik()
+    lu.assertEquals(state.quantiseButtonColour, colours.off)
+  end
+
+  -- in quantise setup the logo and the quantise button are cyan, the back
+  -- button green, as it goes back to clip picking
+  function TestLaunchnikLights:testQuantiseSetupWearsCyan()
+    report { setup = 0, track2cvmodea = 3 }
+    deliverLaunchnik()
+    report { setup = launchnik.press.setupQuantiseSetup }
+    deliverLaunchnik()
+    lu.assertEquals(state.logoColour, colours.cyan.vibrant)
+    lu.assertEquals(state.backButtonColour, colours.green.vibrant)
+    lu.assertEquals(state.clearButtonColour, colours.off)
+    lu.assertEquals(state.duplicateButtonColour, colours.off)
+    lu.assertEquals(state.quantiseButtonColour, colours.cyan.vibrant)
   end
 
   -- the host reports the colours, values and transitions of every clip,

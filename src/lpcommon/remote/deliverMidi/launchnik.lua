@@ -27,6 +27,9 @@ local function logoColour(state)
   if state.setup == launchnik.press.setupQuantiseMode then
     return col.config.turquoise.vibrant
   end
+  if state.setup == launchnik.press.setupQuantiseSetup then
+    return col.config.cyan.vibrant
+  end
   if launchnik.press.isFillInEditing(state.setup) then
     return col.config.orange.vibrant
   end
@@ -46,7 +49,7 @@ end
 -- launch mode, vibrant white in clip picking, clear mode, duplicate mode,
 -- record mode and quantise mode,
 -- vibrant green in
--- clip editing, vibrant yellow in fill-in editing, vibrant orange in landing
+-- clip editing and quantise setup, vibrant yellow in fill-in editing, vibrant orange in landing
 -- editing, vibrant blue in intro editing, vibrant pink in outro editing; it is
 -- dark while no Launchnik is mapped
 
@@ -109,19 +112,23 @@ local function duplicateButtonColour(state)
 end
 
 -- the quantise button shows the light of Launchnik's quantise button, which
--- only depends on the setup state: dim white in launch mode, vibrant
--- turquoise in quantise mode, dark elsewhere, where it does nothing; it is
--- dark while no Launchnik is mapped
+-- depends on the setup state and the CV modes: dim white in launch mode and
+-- clip picking while a track's output A is in Rec'n'Run mode, vibrant
+-- turquoise in quantise mode, vibrant cyan in quantise setup, dark elsewhere,
+-- where it does nothing; it is dark while no Launchnik is mapped
 
 local function quantiseButtonColour(state)
   if not state.mapped then
     return col.config.off
   end
-  if state.setup == launchnik.press.setupLaunchMode then
-    return col.config.white.dim
-  end
   if state.setup == launchnik.press.setupQuantiseMode then
     return col.config.turquoise.vibrant
+  end
+  if state.setup == launchnik.press.setupQuantiseSetup then
+    return col.config.cyan.vibrant
+  end
+  if (state.setup == launchnik.press.setupLaunchMode or state.setup == launchnik.press.setupClipPicking) and launchnik.press.hasRecNRunTrack(state.cvModes) then
+    return col.config.white.dim
   end
   return col.config.off
 end

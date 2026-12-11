@@ -31,6 +31,7 @@ local function launchnikMap()
   map("record", "Record")
   map("recordstate", "Record State")
   map("duplicate", "Duplicate")
+  map("quantisation", "Quantisation")
 
   -- a group of eight lines for each row, one for each track
   local function clipGroups(suffix, name)

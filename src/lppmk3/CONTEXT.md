@@ -68,7 +68,7 @@ light; the surface's logo shows Launchnik's mode colour instead: white in
 launch mode, green in clip picking, yellow in clip editing, orange in fill-in
 editing, blue in landing editing, pink in intro editing, turquoise in outro
 editing and quantise mode, red in clear mode and record mode, fuchsia in
-duplicate mode.
+duplicate mode, cyan in quantise setup.
 _Avoid_: settings button
 
 **Back button**:
@@ -76,7 +76,7 @@ The button with the arrow pointing left, beside Shift at the top left of the
 surface. It stands for the back button of Launchnik: pressing it means what a
 click on that button means, and it shows the same light: off in launch mode,
 vibrant white in clip picking, clear mode, duplicate mode, record mode and
-quantise mode, vibrant green in clip editing,
+quantise mode, vibrant green in clip editing and quantise setup,
 vibrant yellow in fill-in editing, vibrant orange in landing editing, vibrant
 blue in intro editing, vibrant pink in outro editing. Like Launchnik's, it
 acts when it is let go; holding it down for 200 milliseconds or more goes straight
@@ -131,9 +131,11 @@ _Avoid_: copy button, side button
 The button in the left-hand column beside the fifth row of pads from the top,
 captioned Quantise (CC 40). It stands for the quantise button of Launchnik:
 pressing it means what a click on that button means, and it shows the same
-light: dim white in launch mode, vibrant turquoise in quantise mode, off
-elsewhere. A press of a pad or scene button in quantise mode picks what
-Launchnik Rec'n'Run quantises.
+light: dim white in launch mode and clip picking, vibrant turquoise in
+quantise mode, vibrant cyan in quantise setup, off elsewhere and while no
+track's output A is in Launchnik's Rec'n'Run mode. A press of a pad or scene
+button in quantise mode picks what Launchnik Rec'n'Run quantises; in quantise
+setup the pads of the top two rows set Launchnik's default quantisation.
 _Avoid_: side button
 
 **Remote codec for Launchnik**:
