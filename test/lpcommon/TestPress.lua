@@ -572,7 +572,8 @@ function TestPress:testDuplicateModeStates()
   lu.assertEquals(press.setupFirstSceneDestinationPicking, 388)
   lu.assertEquals(press.setupRecordMode, 396)
   lu.assertEquals(press.setupQuantiseMode, 397)
-  lu.assertEquals(press.setupCount, 398)
+  lu.assertEquals(press.setupQuantiseSetup, 398)
+  lu.assertEquals(press.setupCount, 399)
   lu.assertFalse(press.isDuplicateMode(press.setupClearMode))
   lu.assertTrue(press.isDuplicateMode(sourcePicking))
   lu.assertTrue(press.isDuplicateMode(395))
@@ -755,15 +756,76 @@ end
 
 function TestPress:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
   local quantiseMode = press.setupQuantiseMode
-  lu.assertEquals(press.quantiseButton(0), { kind = "setup", value = quantiseMode })
-  lu.assertEquals(press.quantiseButton(quantiseMode), { kind = "setup", value = 0 })
-  for _, setup in ipairs({ 1, 2, 258, press.setupClearMode, sourcePicking, 330, 393, press.setupRecordMode }) do
-    lu.assertNil(press.quantiseButton(setup))
+  lu.assertEquals(press.quantiseButton(0, true), { kind = "setup", value = quantiseMode })
+  lu.assertEquals(press.quantiseButton(quantiseMode, true), { kind = "setup", value = 0 })
+  -- without a track in Rec'n'Run mode it does nothing, but quantise mode is
+  -- always left
+  lu.assertNil(press.quantiseButton(0, false))
+  lu.assertEquals(press.quantiseButton(quantiseMode, false), { kind = "setup", value = 0 })
+  for _, setup in ipairs({ 2, 258, press.setupClearMode, sourcePicking, 330, 393, press.setupRecordMode }) do
+    lu.assertNil(press.quantiseButton(setup, true))
   end
   lu.assertNil(press.clearButton(quantiseMode))
   lu.assertNil(press.duplicateButton(quantiseMode))
   lu.assertEquals(press.backButton(quantiseMode), { kind = "setup", value = 0 })
   lu.assertEquals(press.heldBackButton(quantiseMode), { kind = "setup", value = 0 })
+end
+
+-- from clip picking the quantise button opens quantise setup, and the quantise
+-- button and the back button return to clip picking
+function TestPress:testQuantiseButtonSwitchesBetweenClipPickingAndQuantiseSetup()
+  local quantiseSetup = press.setupQuantiseSetup
+  lu.assertEquals(press.quantiseButton(1, true), { kind = "setup", value = quantiseSetup })
+  lu.assertNil(press.quantiseButton(1, false))
+  lu.assertEquals(press.quantiseButton(quantiseSetup, false), { kind = "setup", value = 1 })
+  lu.assertEquals(press.backButton(quantiseSetup), { kind = "setup", value = 1 })
+  lu.assertEquals(press.heldBackButton(quantiseSetup), { kind = "setup", value = 1 })
+  lu.assertEquals(press.setupButton(quantiseSetup), { kind = "setup", value = 0 })
+  lu.assertNil(press.clearButton(quantiseSetup))
+  lu.assertNil(press.duplicateButton(quantiseSetup))
+  lu.assertNil(press.forwardButton(quantiseSetup, true))
+  lu.assertNil(press.pickedButton(quantiseSetup))
+  lu.assertNil(press.launchButton(quantiseSetup, 8, 1, true, press.edited(true)))
+  lu.assertTrue(press.hasRecNRunTrack({ { 2 }, { 3 } }))
+  lu.assertFalse(press.hasRecNRunTrack({ { 2 }, { 2 } }))
+end
+
+-- the same rules as Launchnik's CPress::QuantiseSetupLaunchButton
+function TestPress:testQuantiseSetupLaunchButtonsChangeTheQuantisation()
+  local quantiseSetup = press.setupQuantiseSetup
+  -- a new device has ON, 1/16, no triplets, shuffle off and 56%
+  lu.assertEquals(press.defaultQuantisation, 76)
+  lu.assertEquals(press.unpackQuantisation(press.defaultQuantisation), { setting = 1, grid = 1, triplets = false, shuffle = false, amount = 1 })
+  local off = 75
+  for packed = 0, 431 do
+    lu.assertEquals(press.packQuantisation(press.unpackQuantisation(packed)), packed)
+  end
+  -- OFF/ON/AUTO steps through the setting, keeping the rest
+  local on = press.quantiseSetupLaunchButton(quantiseSetup, 8, 1, off)
+  lu.assertEquals(on, { kind = "quantisation", value = 76 })
+  lu.assertEquals(press.quantiseSetupLaunchButton(quantiseSetup, 8, 1, 76).value, 77)
+  lu.assertEquals(press.quantiseSetupLaunchButton(quantiseSetup, 8, 1, 77).value, 75)
+  -- while OFF nothing else does anything
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 4, 1, off))
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 1, 1, off))
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 8, 2, off))
+  -- a grid chooses itself; TRIPLETS and SHUFFLE switch
+  local q = press.unpackQuantisation(press.quantiseSetupLaunchButton(quantiseSetup, 4, 1, 76).value)
+  lu.assertEquals(q, { setting = 1, grid = 2, triplets = false, shuffle = false, amount = 1 })
+  q = press.unpackQuantisation(press.quantiseSetupLaunchButton(quantiseSetup, 1, 1, press.packQuantisation(q)).value)
+  lu.assertTrue(q.triplets)
+  -- the amounts do nothing while shuffle is off
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 5, 2, press.packQuantisation(q)))
+  q = press.unpackQuantisation(press.quantiseSetupLaunchButton(quantiseSetup, 8, 2, press.packQuantisation(q)).value)
+  lu.assertTrue(q.shuffle)
+  q = press.unpackQuantisation(press.quantiseSetupLaunchButton(quantiseSetup, 7, 2, press.packQuantisation(q)).value)
+  lu.assertEquals(q.amount, 5)
+  -- the first track of scene 2, the scenes below and the same grid again do
+  -- nothing; outside quantise setup nothing does
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 1, 2, press.packQuantisation(q)))
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 4, 3, press.packQuantisation(q)))
+  lu.assertNil(press.quantiseSetupLaunchButton(quantiseSetup, 4, 1, press.packQuantisation(q)))
+  lu.assertNil(press.quantiseSetupLaunchButton(1, 8, 1, off))
 end
 
 function TestPress:testQuantiseModeQuantisesAndReturns()

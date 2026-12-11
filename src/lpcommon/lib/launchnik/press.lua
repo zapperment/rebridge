@@ -5,7 +5,7 @@
 -- Tracks and rows are numbered from 1. A launch button's index is 0..63,
 -- counted down track 1 first. A change names one property and its new value:
 --   { kind = "selection", track = 1..8, value = 0..8 }
---   { kind = "setup", value = 0..396 }
+--   { kind = "setup", value = 0..398 }
 --   { kind = "length", value = 0..7 }
 --   { kind = "switches", index = 0..63, value = 0..55 }
 --   { kind = "output", index = 0..63, output = 1..6, value = 0..31359 }
@@ -23,7 +23,8 @@
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 --   { kind = "record", value = 0..128 }
---   { kind = "duplicate", value = 0..1728 }
+--   { kind = "duplicate", value = 0..1944 }
+--   { kind = "quantisation", value = 0..431 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
 -- setup button, the clear button, the duplicate button, the back button, the
@@ -51,7 +52,8 @@ local setupFirstLandingEditing = 130
 local setupFirstIntroEditing = 194
 local setupFirstOutroEditing = 258
 -- clear mode, duplicate mode, record mode and quantise mode are not part of
--- setup mode;
+-- setup mode; quantise setup is, reached from clip picking with the quantise
+-- button;
 -- duplicate mode is source picking, then destination picking for a launch
 -- button or a scene as the source
 local setupClearMode = 322
@@ -60,7 +62,8 @@ local setupFirstClipDestinationPicking = 324
 local setupFirstSceneDestinationPicking = 388
 local setupRecordMode = 396
 local setupQuantiseMode = 397
-local setupCount = 398
+local setupQuantiseSetup = 398
+local setupCount = 399
 
 -- what Launchnik's record button stands for, its Remote item Record State,
 -- which says what a press of it means (see CLauncher::ERecordState)
@@ -782,16 +785,99 @@ local function clearButton(setup)
   return nil
 end
 
--- from launch mode to quantise mode and back; elsewhere it does nothing, so
--- returns nil
-local function quantiseButton(setup)
-  if setup == setupLaunchMode then
-    return { kind = "setup", value = setupQuantiseMode }
-  end
+-- from launch mode to quantise mode and back, and from clip picking to
+-- quantise setup and back, but only while a track's output A is in
+-- Rec'n'Run mode, hasRecNRunTrack (quantise mode and quantise setup are
+-- always left); elsewhere it does nothing, so returns nil
+local function quantiseButton(setup, hasRecNRunTrack)
   if setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
+  if setup == setupQuantiseSetup then
+    return { kind = "setup", value = setupClipPicking }
+  end
+  if not hasRecNRunTrack then
+    return nil
+  end
+  if setup == setupLaunchMode then
+    return { kind = "setup", value = setupQuantiseMode }
+  end
+  if setup == setupClipPicking then
+    return { kind = "setup", value = setupQuantiseSetup }
+  end
   return nil
+end
+
+-- whether any track's output A is in Rec'n'Run mode, given the CV modes by
+-- track and output
+local function hasRecNRunTrack(cvModes)
+  for track = 1, 8 do
+    if cvModes[track] and cvModes[track][1] == cvModeRecNRun then
+      return true
+    end
+  end
+  return false
+end
+
+-- Launchnik's default quantisation and quantise setting as one number (its
+-- ADR 0019): the setting (0 = OFF, 1 = ON, 2 = AUTO), plus 3 times the grid
+-- (0..5 = 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar), plus 18 if triplets are on, plus
+-- 36 if shuffle is on, plus 72 times the shuffle amount (0..5 = 53% to 75%);
+-- a new device has ON, 1/16, no triplets, shuffle off and 56%
+local quantiseOff = 0
+local quantiseOn = 1
+local quantiseAuto = 2
+local defaultQuantisation = 1 + 3 * 1 + 72 * 1
+local quantisationCount = 432
+
+local function packQuantisation(q)
+  return q.setting + 3 * q.grid + (q.triplets and 18 or 0) + (q.shuffle and 36 or 0) + 72 * q.amount
+end
+
+local function unpackQuantisation(packed)
+  if packed < 0 or packed >= quantisationCount then
+    packed = defaultQuantisation
+  end
+  return {
+    setting = packed % 3,
+    grid = math.floor(packed / 3) % 6,
+    triplets = math.floor(packed / 18) % 2 == 1,
+    shuffle = math.floor(packed / 36) % 2 == 1,
+    amount = math.floor(packed / 72),
+  }
+end
+
+-- a press of a launch button in quantise setup, tracks counted from 1: in
+-- row 1 TRIPLETS on track 1, the grids on tracks 2 to 7 and OFF/ON/AUTO on
+-- track 8; in row 2 the shuffle amounts on tracks 2 to 7 and SHUFFLE on
+-- track 8. OFF/ON/AUTO steps through the setting; while it is ON or AUTO a
+-- grid chooses itself, TRIPLETS and SHUFFLE switch, and while shuffle is on
+-- an amount chooses itself. Returns the quantisation change, or nil if the
+-- press changes nothing, and outside quantise setup.
+local function quantiseSetupLaunchButton(setup, track, row, current)
+  if setup ~= setupQuantiseSetup then
+    return nil
+  end
+  local q = unpackQuantisation(current)
+  local before = packQuantisation(q)
+  if row == 1 and track == 8 then
+    q.setting = (q.setting + 1) % 3
+  elseif q.setting ~= quantiseOff then
+    if row == 1 and track == 1 then
+      q.triplets = not q.triplets
+    elseif row == 1 and track >= 2 and track <= 7 then
+      q.grid = track - 2
+    elseif row == 2 and track == 8 then
+      q.shuffle = not q.shuffle
+    elseif row == 2 and q.shuffle and track >= 2 and track <= 7 then
+      q.amount = track - 2
+    end
+  end
+  local after = packQuantisation(q)
+  if after == before then
+    return nil
+  end
+  return { kind = "quantisation", value = after }
 end
 
 -- from launch mode to duplicate mode, and from either step of it back; in
@@ -891,6 +977,15 @@ return {
   setupFirstSceneDestinationPicking = setupFirstSceneDestinationPicking,
   setupRecordMode = setupRecordMode,
   setupQuantiseMode = setupQuantiseMode,
+  setupQuantiseSetup = setupQuantiseSetup,
+  hasRecNRunTrack = hasRecNRunTrack,
+  quantiseOff = quantiseOff,
+  quantiseOn = quantiseOn,
+  quantiseAuto = quantiseAuto,
+  defaultQuantisation = defaultQuantisation,
+  packQuantisation = packQuantisation,
+  unpackQuantisation = unpackQuantisation,
+  quantiseSetupLaunchButton = quantiseSetupLaunchButton,
   setupCount = setupCount,
   recordInactive = recordInactive,
   recordNoLiveTrack = recordNoLiveTrack,

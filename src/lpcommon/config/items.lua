@@ -16,8 +16,8 @@ local items = {
 -- editing, 130..193 = landing editing, 194..257 = intro editing, 258..321 =
 -- outro editing, 322 = clear mode, 323 = source picking, 324..387 =
 -- destination picking for a launch button and 388..395 for a scene as the
--- source, 396 = record mode, 397 = quantise mode
-items.setup = { input = "value", output = "value", min = 0, max = 397, launchnik = { kind = "setup" } }
+-- source, 396 = record mode, 397 = quantise mode, 398 = quantise setup
+items.setup = { input = "value", output = "value", min = 0, max = 398, launchnik = { kind = "setup" } }
 
 -- the record clip picked in record mode: 0 = none, which calls off or ends
 -- recording, otherwise 1..64 for a launch button, counted down track 1
@@ -32,6 +32,9 @@ items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "
 -- tell Rec'n'Run to copy, erase or quantise patterns (see
 -- launchnik.press.duplicateOfButton)
 items.duplicate = { input = "value", output = "value", min = 0, max = 1944, launchnik = { kind = "duplicate" } }
+-- the default quantisation and the quantise setting as one number, which
+-- quantise setup changes (see launchnik.press.packQuantisation)
+items.quantisation = { input = "value", output = "value", min = 0, max = 431, launchnik = { kind = "quantisation" } }
 
 -- the length of the switch interval: 0 = immediate, 1 = one beat, 2 = half a
 -- bar, 3..7 = 1, 2, 4, 8 and 16 bars

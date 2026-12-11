@@ -95,6 +95,8 @@ local function setState(hostItems)
         state.recordState = value
       elseif kind == "duplicate" then
         state.duplicate = value
+      elseif kind == "quantisation" then
+        state.quantisation = value
       elseif kind == "live" then
         state.live[item.launchnik.track] = value == 1
       elseif kind == "functionlight" then

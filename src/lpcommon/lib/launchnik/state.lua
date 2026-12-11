@@ -50,6 +50,9 @@ function state.reset()
   -- the duplicate item, which every duplicate moves on (see
   -- launchnik.press.duplicateOfButton)
   state.duplicate = 0
+  -- the quantisation item: Launchnik's default quantisation and quantise
+  -- setting (see launchnik.press.packQuantisation)
+  state.quantisation = 76
   state.recordButtonColour = 0
   -- the colours last delivered to the fill-in button and the forward button,
   -- which are dark to begin with

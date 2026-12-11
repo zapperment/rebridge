@@ -124,6 +124,7 @@ return function(device, suffix)
     surface.button(97, 0)
     lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupSourcePicking } })
     remote.clearMocks()
+    state.cvModes[1][1] = press.cvModeRecNRun
     surface.holdShift(true)
     lu.assertTrue(surface.button(97, 127))
     surface.button(97, 0)
@@ -161,6 +162,8 @@ return function(device, suffix)
       scene8light = light(0, 0),
       track1functionlight = 2,
       track3functionlight = 3,
+      -- a track in Rec'n'Run mode, so that the quantise button is lit
+      track1cvmodea = 3,
     }
     -- the launch buttons, the scene button, and nothing of the Shift layer
     local events = surface.deliver()

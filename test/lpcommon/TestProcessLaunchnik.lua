@@ -108,7 +108,8 @@ return function(device, suffix)
   -- the host scales an item's range onto the remotable's, so the ranges have to
   -- be those of Launchnik's Remote items for the values to arrive unchanged
   function TestProcessLaunchnik:testItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 397 })
+    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 398 })
+    lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
     lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1944 })
@@ -873,6 +874,11 @@ return function(device, suffix)
   -- the quantise button switches between launch mode and quantise mode, and
   -- does nothing elsewhere
   function TestProcessLaunchnik:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
+    -- nothing without a track in Rec'n'Run mode
+    lu.assertTrue(receive(controlChange, c.quantise, 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    remote.clearMocks()
+    state.cvModes[5][1] = press.cvModeRecNRun
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode })
 
