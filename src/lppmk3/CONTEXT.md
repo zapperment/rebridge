@@ -104,7 +104,9 @@ The button in the left-hand column beside the third row of pads from the top
 (CC 60). It stands for the clear button of Launchnik: pressing it means what a
 click on that button means, and it shows the same light: dim white in launch
 mode, vibrant red in clear mode, off in setup mode, duplicate mode and
-quantise mode.
+quantise mode. A double-tap in launch mode, the second tap within 400
+milliseconds of the first, means what a double-click means: it enters clear
+mode and leaves it again, and tells Launchnik to send the undo message.
 _Avoid_: delete button, side button
 
 **Record button**:

@@ -112,7 +112,7 @@ return function(device, suffix)
     lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
-    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1944 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1947 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -754,13 +754,68 @@ return function(device, suffix)
   -- the clear button switches between launch mode and clear mode, and does
   -- nothing in setup mode
   function TestProcessLaunchnik:testClearButtonSwitchesBetweenLaunchModeAndClearMode()
+    setTime(1000)
     lu.assertTrue(receive(controlChange, c.clear, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupClearMode })
 
     remote.clearMocks()
+    setTime(5000)
     state.setup = press.setupClearMode
     lu.assertTrue(receive(controlChange, c.clear, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  end
+
+  -- taps the clear button at ms, as Launchnik's setup state follows each
+  -- tap, and returns what it wrote, by item index
+  local function tapClear(ms)
+    remote.clearMocks()
+    setTime(ms)
+    lu.assertTrue(receive(controlChange, c.clear, 127))
+    local written = {}
+    for _, call in ipairs(remote.mock "handle_input".calls) do
+      written[call[1].item] = call[1].value
+    end
+    if written[items.setup.index] ~= nil then
+      state.setup = written[items.setup.index]
+    end
+    if written[items.duplicate.index] ~= nil then
+      state.duplicate = written[items.duplicate.index]
+    end
+    return written
+  end
+
+  -- a second tap within 400 ms of the one that entered clear mode leaves it
+  -- and writes the undo for Launchnik
+  function TestProcessLaunchnik:testDoubleTapOnTheClearButtonUndoes()
+    state.duplicate = 5
+    lu.assertEquals(tapClear(1000), { [items.setup.index] = press.setupClearMode })
+    lu.assertEquals(tapClear(1399), {
+      [items.setup.index] = press.setupLaunchMode,
+      [items.duplicate.index] = press.undoOf(5),
+    })
+    -- a third tap starts afresh
+    lu.assertEquals(tapClear(1500), { [items.setup.index] = press.setupClearMode })
+    lu.assertEquals(tapClear(1600), {
+      [items.setup.index] = press.setupLaunchMode,
+      [items.duplicate.index] = press.undoOf(press.undoOf(5)),
+    })
+  end
+
+  function TestProcessLaunchnik:testSlowSecondTapOnTheClearButtonOnlyLeavesClearMode()
+    tapClear(1000)
+    lu.assertEquals(tapClear(1400), { [items.setup.index] = press.setupLaunchMode })
+  end
+
+  -- leaving clear mode and entering it again quickly undoes nothing, nor does
+  -- a tap after clear mode was left otherwise
+  function TestProcessLaunchnik:testOnlyADoubleTapFromLaunchModeUndoes()
+    state.setup = press.setupClearMode
+    lu.assertEquals(tapClear(1000), { [items.setup.index] = press.setupLaunchMode })
+    lu.assertEquals(tapClear(1100), { [items.setup.index] = press.setupClearMode })
+    state.setup = press.setupLaunchMode
+    tapClear(2000)
+    state.setup = press.setupLaunchMode
+    lu.assertEquals(tapClear(2100), { [items.setup.index] = press.setupClearMode })
   end
 
   function TestProcessLaunchnik:testClearButtonDoesNothingInSetupMode()
