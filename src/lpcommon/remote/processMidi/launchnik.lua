@@ -251,7 +251,18 @@ return function(device)
       write(input, press.functionSelectButton(state["function"], functionSelectButtons[control]))
       return true
     end
+    -- a second tap soon after the one that entered clear mode is a
+    -- double-tap, which leaves it and tells Launchnik to undo
     if isButton and control == clearButton then
+      local now = remote.get_time_ms()
+      local doubleTap = state.clearPressedAt ~= nil and now - state.clearPressedAt < press.doubleTapMilliseconds
+      state.clearPressedAt = state.setup == press.setupLaunchMode and now or nil
+      if doubleTap and state.setup == press.setupClearMode then
+        for _, change in ipairs(press.clearButtonDoubleTap(state.setup, state.duplicate)) do
+          write(input, change)
+        end
+        return true
+      end
       write(input, press.clearButton(state.setup))
       return true
     end

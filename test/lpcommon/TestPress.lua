@@ -723,7 +723,7 @@ end
 
 -- the same numbers as CLauncher::DuplicateOfButton and DuplicateOfScene
 function TestPress:testDuplicateItem()
-  -- 1 + 648 times the count, plus 64 times the track or 8 for a scene, plus
+  -- 1 + 649 times the count, plus 64 times the track or 8 for a scene, plus
   -- 8 times the source's row, plus the destination's, both from 0
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, 0), 1 + 3 * 64 + 5 * 8 + 2)
   lu.assertEquals(press.duplicateOfScene(6, 1, 0), 1 + 8 * 64 + 5 * 8)
@@ -734,10 +734,10 @@ function TestPress:testDuplicateItem()
   local first = press.duplicateOfButton(4, 6, 3, 0)
   local second = press.duplicateOfButton(4, 6, 3, first)
   local third = press.duplicateOfButton(4, 6, 3, second)
-  lu.assertEquals(second, first + 648)
-  lu.assertEquals(third, first + 2 * 648)
+  lu.assertEquals(second, first + 649)
+  lu.assertEquals(third, first + 2 * 649)
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, third), first)
-  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 648 + 8 * 64 + 7 * 8 + 6)
+  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 649 + 8 * 64 + 7 * 8 + 6)
 end
 
 -- the same numbers as CLauncher::QuantiseOfButton and QuantiseOfScene: above
@@ -748,10 +748,30 @@ function TestPress:testQuantiseItem()
   -- a quantise moves the count on like a duplicate, so the same again is a
   -- change
   local first = press.quantiseOfButton(4, 6, 0)
-  lu.assertEquals(press.quantiseOfButton(4, 6, first), first + 648)
-  lu.assertEquals(press.quantiseOfScene(8, press.duplicateOfScene(1, 2, first)), 1 + 2 * 648 + 576 + 8 * 8 + 7)
+  lu.assertEquals(press.quantiseOfButton(4, 6, first), first + 649)
+  lu.assertEquals(press.quantiseOfScene(8, press.duplicateOfScene(1, 2, first)), 1 + 2 * 649 + 576 + 8 * 8 + 7)
+  lu.assertEquals(press.quantiseOfScene(8, press.quantiseOfScene(8, first)), 1 + 2 * 649 + 647)
+end
+
+-- the same numbers as CLauncher::UndoOf: 648, above the quantises
+function TestPress:testUndoItem()
+  lu.assertEquals(press.undoOf(0), 1 + 648)
+  lu.assertEquals(press.undoOf(press.undoOf(0)), 1 + 649 + 648)
   -- the largest value is the item's largest
-  lu.assertEquals(press.quantiseOfScene(8, press.quantiseOfScene(8, first)), 1944)
+  lu.assertEquals(press.undoOf(press.undoOf(press.undoOf(0))), 1947)
+end
+
+-- the second tap of a double-tap leaves the clear mode the first entered and
+-- writes the undo; elsewhere it is a plain press
+function TestPress:testClearButtonDoubleTap()
+  local launchMode, clearMode = press.setupLaunchMode, press.setupClearMode
+  lu.assertEquals(press.doubleTapMilliseconds, 400)
+  lu.assertEquals(press.clearButtonDoubleTap(clearMode, 0), {
+    { kind = "setup", value = launchMode },
+    { kind = "duplicate", value = press.undoOf(0) },
+  })
+  lu.assertEquals(press.clearButtonDoubleTap(launchMode, 5), { { kind = "setup", value = clearMode } })
+  lu.assertEquals(press.clearButtonDoubleTap(press.setupQuantiseMode, 5), {})
 end
 
 function TestPress:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()

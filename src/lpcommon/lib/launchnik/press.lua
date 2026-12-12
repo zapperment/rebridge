@@ -23,7 +23,7 @@
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 --   { kind = "record", value = 0..128 }
---   { kind = "duplicate", value = 0..1944 }
+--   { kind = "duplicate", value = 0..1947 }
 --   { kind = "quantisation", value = 0..431 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
@@ -395,15 +395,18 @@ end
 
 -- the duplicate item, which every duplicate writes so that Launchnik can
 -- tell Rec'n'Run to copy patterns (see CLauncher::SetDuplicate): 0 for none,
--- otherwise 1 + 648 times a count, 0..2, that each duplicate moves on by
+-- otherwise 1 + 649 times a count, 0..2, that each duplicate moves on by
 -- one, from 0 after none, plus 64 times the track of a launch button that
 -- was copied (0..7), or 8 for a scene, plus 8 times the source's row (0..7),
 -- plus the destination's (0..7); undo takes the count back, which Launchnik
 -- ignores; above those 576 pairs lie the quantises of quantise mode, 576
 -- plus 8 times the track (0..7), or 8 for a scene, plus the row (0..7) (see
--- ADR 0018 of the Launchnik repository)
+-- ADR 0018 of the Launchnik repository), and above those 648 lies 648
+-- itself, a double-tap on the clear button, which tells Launchnik to send
+-- the undo message (see ADR 0020 of the Launchnik repository)
 local quantiseFirst = 9 * 64
-local duplicatePairCount = quantiseFirst + 9 * 8
+local undoPair = quantiseFirst + 9 * 8
+local duplicatePairCount = undoPair + 1
 local duplicateCounts = 3
 local duplicateMax = duplicateCounts * duplicatePairCount
 local function withNextCount(pair, current)
@@ -449,6 +452,12 @@ end
 
 local function quantiseOfScene(scene, current)
   return withNextCount(quantiseFirst + 8 * 8 + (scene - 1), current)
+end
+
+-- the duplicate item that a double-tap on the clear button writes while the
+-- item holds current
+local function undoOf(current)
+  return withNextCount(undoPair, current)
 end
 
 -- whether quantise mode can pick a launch button: it holds a clip, and its
@@ -785,6 +794,24 @@ local function clearButton(setup)
   return nil
 end
 
+-- the second tap of a double-tap on the clear button, within
+-- doubleTapMilliseconds of the first: in clear mode, which the first entered,
+-- back to launch mode and the duplicate item, which holds currentDuplicate,
+-- that tells Launchnik to send the undo message; elsewhere what clearButton
+-- does; returns a list of changes
+local doubleTapMilliseconds = 400
+local function clearButtonDoubleTap(setup, currentDuplicate)
+  local changes = {}
+  local change = clearButton(setup)
+  if change then
+    table.insert(changes, change)
+  end
+  if setup == setupClearMode then
+    table.insert(changes, { kind = "duplicate", value = undoOf(currentDuplicate) })
+  end
+  return changes
+end
+
 -- from launch mode to quantise mode and back, and from clip picking to
 -- quantise setup and back, but only while a track's output A is in
 -- Rec'n'Run mode, hasRecNRunTrack (quantise mode and quantise setup are
@@ -1052,6 +1079,9 @@ return {
   sceneButton = sceneButton,
   setupButton = setupButton,
   clearButton = clearButton,
+  clearButtonDoubleTap = clearButtonDoubleTap,
+  doubleTapMilliseconds = doubleTapMilliseconds,
+  undoOf = undoOf,
   duplicateButton = duplicateButton,
   quantiseButton = quantiseButton,
   backButton = backButton,
