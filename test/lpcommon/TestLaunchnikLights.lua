@@ -712,8 +712,11 @@ return function(device, suffix)
       deliverLaunchnik()
       report { recordstate = 2 }
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.white.dim) })
+      -- dark while no track can record
       report { recordstate = 1 }
-      lu.assertEquals(deliverLaunchnik(), {})
+      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.off) })
+      report { recordstate = 2 }
+      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.white.dim) })
       report { recordstate = 4 }
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.red.vibrant) })
       report { recordstate = 5 }
