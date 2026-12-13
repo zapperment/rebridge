@@ -186,9 +186,11 @@ function state.reset()
   -- when the surface's back button went down, so that letting it go can
   -- tell a hold from a click
   state.backPressedAt = nil
-  -- when the surface's clear button last entered clear mode, so that a
-  -- second tap soon after can be told as a double-tap
+  -- when the surface's clear button last entered clear mode, and its
+  -- quantise button quantise mode, so that a second tap soon after can be
+  -- told as a double-tap
   state.clearPressedAt = nil
+  state.quantisePressedAt = nil
 end
 
 -- everything a launch button holds, as press.copyButton takes it

@@ -23,7 +23,7 @@
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 --   { kind = "record", value = 0..128 }
---   { kind = "duplicate", value = 0..1953 }
+--   { kind = "duplicate", value = 0..1956 }
 --   { kind = "quantisation", value = 0..431 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
@@ -407,12 +407,15 @@ end
 -- the undo message (see ADR 0020 of the Launchnik repository); above that,
 -- 649 and 650, a press of the record button or the quantise button that
 -- could not do what it does, which tells Launchnik to show an alert box (see
--- ADR 0021 of the Launchnik repository)
+-- ADR 0021 of the Launchnik repository); and 651, a double-tap on the
+-- quantise button, which tells Launchnik to send the bake message (see ADR
+-- 0022 of the Launchnik repository)
 local quantiseFirst = 9 * 64
 local undoPair = quantiseFirst + 9 * 8
 local refusedRecordPair = undoPair + 1
 local refusedQuantisePair = refusedRecordPair + 1
-local duplicatePairCount = refusedQuantisePair + 1
+local bakePair = refusedQuantisePair + 1
+local duplicatePairCount = bakePair + 1
 local duplicateCounts = 3
 local duplicateMax = duplicateCounts * duplicatePairCount
 local function withNextCount(pair, current)
@@ -474,6 +477,12 @@ end
 
 local function refusedQuantiseOf(current)
   return withNextCount(refusedQuantisePair, current)
+end
+
+-- the duplicate item that a double-tap on the quantise button writes while
+-- the item holds current
+local function bakeOf(current)
+  return withNextCount(bakePair, current)
 end
 
 -- whether quantise mode can pick a launch button: it holds a clip, and its
@@ -863,6 +872,23 @@ local function quantiseButton(setup, hasRecNRunTrack, currentDuplicate)
   return nil
 end
 
+-- the second tap of a double-tap on the quantise button, within
+-- doubleTapMilliseconds of the first: in quantise mode, which the first
+-- entered, back to launch mode and the duplicate item, which holds
+-- currentDuplicate, that tells Launchnik to send the bake message; elsewhere
+-- what quantiseButton does; returns a list of changes
+local function quantiseButtonDoubleTap(setup, hasRecNRunTrack, currentDuplicate)
+  local changes = {}
+  local change = quantiseButton(setup, hasRecNRunTrack, currentDuplicate)
+  if change then
+    table.insert(changes, change)
+  end
+  if setup == setupQuantiseMode then
+    table.insert(changes, { kind = "duplicate", value = bakeOf(currentDuplicate) })
+  end
+  return changes
+end
+
 -- whether any track's output A is in Rec'n'Run mode, given the CV modes by
 -- track and output
 local function hasRecNRunTrack(cvModes)
@@ -1112,6 +1138,8 @@ return {
   undoOf = undoOf,
   refusedRecordOf = refusedRecordOf,
   refusedQuantiseOf = refusedQuantiseOf,
+  bakeOf = bakeOf,
+  quantiseButtonDoubleTap = quantiseButtonDoubleTap,
   duplicateButton = duplicateButton,
   quantiseButton = quantiseButton,
   backButton = backButton,

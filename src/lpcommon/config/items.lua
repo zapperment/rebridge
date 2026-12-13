@@ -31,7 +31,7 @@ items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "
 -- written with every duplicate, clear, quantise, undo and refused press, so
 -- that Launchnik can tell Rec'n'Run to copy, erase or quantise patterns, or
 -- to undo, or show an alert box (see launchnik.press.duplicateOfButton)
-items.duplicate = { input = "value", output = "value", min = 0, max = 1953, launchnik = { kind = "duplicate" } }
+items.duplicate = { input = "value", output = "value", min = 0, max = 1956, launchnik = { kind = "duplicate" } }
 -- the default quantisation and the quantise setting as one number, which
 -- quantise setup changes (see launchnik.press.packQuantisation)
 items.quantisation = { input = "value", output = "value", min = 0, max = 431, launchnik = { kind = "quantisation" } }
