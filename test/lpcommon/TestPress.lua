@@ -723,7 +723,7 @@ end
 
 -- the same numbers as CLauncher::DuplicateOfButton and DuplicateOfScene
 function TestPress:testDuplicateItem()
-  -- 1 + 649 times the count, plus 64 times the track or 8 for a scene, plus
+  -- 1 + 651 times the count, plus 64 times the track or 8 for a scene, plus
   -- 8 times the source's row, plus the destination's, both from 0
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, 0), 1 + 3 * 64 + 5 * 8 + 2)
   lu.assertEquals(press.duplicateOfScene(6, 1, 0), 1 + 8 * 64 + 5 * 8)
@@ -734,10 +734,10 @@ function TestPress:testDuplicateItem()
   local first = press.duplicateOfButton(4, 6, 3, 0)
   local second = press.duplicateOfButton(4, 6, 3, first)
   local third = press.duplicateOfButton(4, 6, 3, second)
-  lu.assertEquals(second, first + 649)
-  lu.assertEquals(third, first + 2 * 649)
+  lu.assertEquals(second, first + 651)
+  lu.assertEquals(third, first + 2 * 651)
   lu.assertEquals(press.duplicateOfButton(4, 6, 3, third), first)
-  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 649 + 8 * 64 + 7 * 8 + 6)
+  lu.assertEquals(press.duplicateOfScene(8, 7, second), 1 + 2 * 651 + 8 * 64 + 7 * 8 + 6)
 end
 
 -- the same numbers as CLauncher::QuantiseOfButton and QuantiseOfScene: above
@@ -748,17 +748,26 @@ function TestPress:testQuantiseItem()
   -- a quantise moves the count on like a duplicate, so the same again is a
   -- change
   local first = press.quantiseOfButton(4, 6, 0)
-  lu.assertEquals(press.quantiseOfButton(4, 6, first), first + 649)
-  lu.assertEquals(press.quantiseOfScene(8, press.duplicateOfScene(1, 2, first)), 1 + 2 * 649 + 576 + 8 * 8 + 7)
-  lu.assertEquals(press.quantiseOfScene(8, press.quantiseOfScene(8, first)), 1 + 2 * 649 + 647)
+  lu.assertEquals(press.quantiseOfButton(4, 6, first), first + 651)
+  lu.assertEquals(press.quantiseOfScene(8, press.duplicateOfScene(1, 2, first)), 1 + 2 * 651 + 576 + 8 * 8 + 7)
+  lu.assertEquals(press.quantiseOfScene(8, press.quantiseOfScene(8, first)), 1 + 2 * 651 + 647)
 end
 
 -- the same numbers as CLauncher::UndoOf: 648, above the quantises
 function TestPress:testUndoItem()
   lu.assertEquals(press.undoOf(0), 1 + 648)
-  lu.assertEquals(press.undoOf(press.undoOf(0)), 1 + 649 + 648)
+  lu.assertEquals(press.undoOf(press.undoOf(0)), 1 + 651 + 648)
+  lu.assertEquals(press.undoOf(press.undoOf(press.undoOf(0))), 1 + 2 * 651 + 648)
+end
+
+-- the same numbers as CLauncher::RefusedRecordOf and RefusedQuantiseOf: 649
+-- and 650, above the undo
+function TestPress:testRefusedItems()
+  lu.assertEquals(press.refusedRecordOf(0), 1 + 649)
+  lu.assertEquals(press.refusedQuantiseOf(0), 1 + 650)
+  lu.assertEquals(press.refusedRecordOf(press.refusedRecordOf(0)), 1 + 651 + 649)
   -- the largest value is the item's largest
-  lu.assertEquals(press.undoOf(press.undoOf(press.undoOf(0))), 1947)
+  lu.assertEquals(press.refusedQuantiseOf(press.refusedQuantiseOf(press.refusedQuantiseOf(0))), 1953)
 end
 
 -- the second tap of a double-tap leaves the clear mode the first entered and
@@ -776,14 +785,16 @@ end
 
 function TestPress:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
   local quantiseMode = press.setupQuantiseMode
-  lu.assertEquals(press.quantiseButton(0, true), { kind = "setup", value = quantiseMode })
-  lu.assertEquals(press.quantiseButton(quantiseMode, true), { kind = "setup", value = 0 })
-  -- without a track in Rec'n'Run mode it does nothing, but quantise mode is
-  -- always left
-  lu.assertNil(press.quantiseButton(0, false))
-  lu.assertEquals(press.quantiseButton(quantiseMode, false), { kind = "setup", value = 0 })
+  lu.assertEquals(press.quantiseButton(0, true, 0), { kind = "setup", value = quantiseMode })
+  lu.assertEquals(press.quantiseButton(quantiseMode, true, 0), { kind = "setup", value = 0 })
+  -- without a track in Rec'n'Run mode it only writes a refused quantise, so
+  -- that Launchnik shows an alert box, but quantise mode is always left
+  lu.assertEquals(press.quantiseButton(0, false, 0), { kind = "duplicate", value = press.refusedQuantiseOf(0) })
+  lu.assertEquals(press.quantiseButton(0, false, 7), { kind = "duplicate", value = press.refusedQuantiseOf(7) })
+  lu.assertEquals(press.quantiseButton(quantiseMode, false, 0), { kind = "setup", value = 0 })
   for _, setup in ipairs({ 2, 258, press.setupClearMode, sourcePicking, 330, 393, press.setupRecordMode }) do
-    lu.assertNil(press.quantiseButton(setup, true))
+    lu.assertNil(press.quantiseButton(setup, true, 0))
+    lu.assertNil(press.quantiseButton(setup, false, 0))
   end
   lu.assertNil(press.clearButton(quantiseMode))
   lu.assertNil(press.duplicateButton(quantiseMode))
@@ -795,9 +806,10 @@ end
 -- button and the back button return to clip picking
 function TestPress:testQuantiseButtonSwitchesBetweenClipPickingAndQuantiseSetup()
   local quantiseSetup = press.setupQuantiseSetup
-  lu.assertEquals(press.quantiseButton(1, true), { kind = "setup", value = quantiseSetup })
-  lu.assertNil(press.quantiseButton(1, false))
-  lu.assertEquals(press.quantiseButton(quantiseSetup, false), { kind = "setup", value = 1 })
+  lu.assertEquals(press.quantiseButton(1, true, 0), { kind = "setup", value = quantiseSetup })
+  -- without a track in Rec'n'Run mode it does nothing here, not even an alert
+  lu.assertNil(press.quantiseButton(1, false, 0))
+  lu.assertEquals(press.quantiseButton(quantiseSetup, false, 0), { kind = "setup", value = 1 })
   lu.assertEquals(press.backButton(quantiseSetup), { kind = "setup", value = 1 })
   lu.assertEquals(press.heldBackButton(quantiseSetup), { kind = "setup", value = 1 })
   lu.assertEquals(press.setupButton(quantiseSetup), { kind = "setup", value = 0 })
@@ -1025,13 +1037,18 @@ end
 
 function TestPress:testRecordButton()
   local record = press.setupRecordMode
-  lu.assertEquals(press.recordButton(launchMode, press.recordReady), { kind = "setup", value = record })
-  lu.assertNil(press.recordButton(launchMode, press.recordNoLiveTrack))
-  lu.assertNil(press.recordButton(press.setupClearMode, press.recordInactive))
-  lu.assertEquals(press.recordButton(record, press.recordPicking), { kind = "setup", value = launchMode })
+  lu.assertEquals(press.recordButton(launchMode, press.recordReady, 0), { kind = "setup", value = record })
+  -- while no track can record, it only writes a refused record, so that
+  -- Launchnik shows an alert box
+  lu.assertEquals(press.recordButton(launchMode, press.recordNoTrack, 0), { kind = "duplicate", value = press.refusedRecordOf(0) })
+  lu.assertEquals(press.recordButton(launchMode, press.recordNoTrack, 650), { kind = "duplicate", value = press.refusedRecordOf(650) })
+  lu.assertNil(press.recordButton(clipPicking, press.recordNoTrack, 0))
+  lu.assertNil(press.recordButton(press.setupClearMode, press.recordInactive, 0))
+  lu.assertNil(press.recordButton(launchMode, press.recordInactive, 0))
+  lu.assertEquals(press.recordButton(record, press.recordPicking, 0), { kind = "setup", value = launchMode })
   -- armed or recording, a press calls it off or ends it, in any mode
-  lu.assertEquals(press.recordButton(launchMode, press.recordArmed), { kind = "record", value = 0 })
-  lu.assertEquals(press.recordButton(clipPicking, press.recordRecording), { kind = "record", value = 0 })
+  lu.assertEquals(press.recordButton(launchMode, press.recordArmed, 0), { kind = "record", value = 0 })
+  lu.assertEquals(press.recordButton(clipPicking, press.recordRecording, 0), { kind = "record", value = 0 })
   -- the back button returns from record mode
   lu.assertEquals(press.backButton(record), { kind = "setup", value = launchMode })
   lu.assertNil(press.clearButton(record))
@@ -1042,11 +1059,11 @@ end
 function TestPress:testRecordModeLaunchButton()
   local record = press.setupRecordMode
   local index = press.buttonIndex(3, 6)
-  -- output A in pattern mode, B unipolar, C bipolar, the others as on a new
-  -- device; settings that are not the pattern's are kept
-  local cvModes = { press.cvModePattern, press.cvModeUnipolar, press.cvModeBipolar }
-  local transitions = { 3, 0, 2 }
-  local values = { colour = 9, patterns = { 0, 0, 0, 0, 0, 0 }, unipolar = { 4, 1, 0, 0, 0, 0 }, bipolar = { 5, 12, 8, 12, 12, 12 } }
+  -- output A in Rec'n'Run mode, B in pattern mode, C bipolar, the others as
+  -- on a new device; settings that are not the pattern's are kept
+  local cvModes = { press.cvModeRecNRun, press.cvModePattern, press.cvModeBipolar }
+  local transitions = { 0, 3, 2 }
+  local values = { colour = 9, patterns = { 0, 0, 0, 0, 0, 0 }, unipolar = { 1, 4, 0, 0, 0, 0 }, bipolar = { 12, 5, 8, 12, 12, 12 } }
   local held = press.edited(true, cvModes, transitions, false, values)
   local empty = press.edited(false, cvModes, transitions, false, values)
   -- a launch button that holds a clip is launched and armed, its settings
@@ -1060,17 +1077,20 @@ function TestPress:testRecordModeLaunchButton()
   lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, true, index + 1)[2], { kind = "record", value = index + 65 })
   lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, true, index + 65)[2], { kind = "record", value = index + 1 })
   -- an empty one is turned on first, keeping its colour, with the pattern of
-  -- its row, 6, on output A, the one in pattern mode
+  -- its row, 6, on output B, the one in pattern mode
   lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, empty, true, 0), {
     { kind = "switches", index = index, value = press.packSwitches(true, 9, false, false) },
-    { kind = "output", index = index, output = 1, value = press.packOutputSettings(5, 4, 5, 3) },
+    { kind = "output", index = index, output = 2, value = press.packOutputSettings(5, 4, 5, 3) },
     { kind = "selection", track = 3, value = 6 },
     { kind = "record", value = index + 1 },
     { kind = "setup", value = launchMode },
   })
   -- in row 1, pattern 1
   lu.assertEquals(press.recordModeLaunchButton(record, 3, 1, empty, true, 0)[2].value, press.packOutputSettings(0, 4, 5, 3))
-  -- not on a track that is not live, nor outside record mode
+  -- not on a track that is not live, nor on one whose output A is not in
+  -- Rec'n'Run mode, nor outside record mode
   lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, held, false, 0), {})
+  local patternOnA = press.edited(true, { press.cvModePattern }, transitions, false, values)
+  lu.assertEquals(press.recordModeLaunchButton(record, 3, 6, patternOnA, true, 0), {})
   lu.assertEquals(press.recordModeLaunchButton(launchMode, 3, 6, held, true, 0), {})
 end

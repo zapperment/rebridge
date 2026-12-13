@@ -112,7 +112,7 @@ return function(device, suffix)
     lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
-    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1947 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1953 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -929,9 +929,11 @@ return function(device, suffix)
   -- the quantise button switches between launch mode and quantise mode, and
   -- does nothing elsewhere
   function TestProcessLaunchnik:testQuantiseButtonSwitchesBetweenLaunchModeAndQuantiseMode()
-    -- nothing without a track in Rec'n'Run mode
+    -- without a track in Rec'n'Run mode, only a refused quantise, so that
+    -- Launchnik shows an alert box
+    state.duplicate = 5
     lu.assertTrue(receive(controlChange, c.quantise, 127))
-    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedQuantiseOf(5) })
     remote.clearMocks()
     state.cvModes[5][1] = press.cvModeRecNRun
     lu.assertTrue(receive(controlChange, c.quantise, 127))
@@ -1150,10 +1152,13 @@ return function(device, suffix)
       lu.assertEquals(#remote.mock "handle_input".calls, 0)
     end
 
-    function TestProcessLaunchnik:testRecordButtonDoesNothingWithoutALiveTrack()
-      state.recordState = press.recordNoLiveTrack
+    -- while no track can record, it only writes a refused record, so that
+    -- Launchnik shows an alert box
+    function TestProcessLaunchnik:testRecordButtonShowsAnAlertWhileNoTrackCanRecord()
+      state.recordState = press.recordNoTrack
+      state.duplicate = 5
       lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
-      lu.assertEquals(#remote.mock "handle_input".calls, 0)
+      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedRecordOf(5) })
     end
 
     function TestProcessLaunchnik:testRecordButtonEndsRecording()
@@ -1166,6 +1171,7 @@ return function(device, suffix)
     function TestProcessLaunchnik:testPadPicksTheRecordClipInRecordMode()
       state.setup = press.setupRecordMode
       state.live[2] = true
+      state.cvModes[2][1] = press.cvModeRecNRun
       state.record = 0
       local index = press.buttonIndex(2, 5)
       state.present[index] = true
@@ -1184,18 +1190,20 @@ return function(device, suffix)
     function TestProcessLaunchnik:testPadTurnsAnEmptyRecordClipOnWithThePatternOfItsRow()
       state.setup = press.setupRecordMode
       state.live[2] = true
+      state.cvModes[2][1] = press.cvModeRecNRun
       state.record = 0
       local index = press.buttonIndex(2, 5)
       state.present[index] = false
       state.colours[index] = 4
-      -- the empty launch button still has pattern 1 on output A, the one in
-      -- pattern mode, from a clip it held before
-      state.patterns[index][1] = 0
+      -- output A is in Rec'n'Run mode, so B is put in pattern mode; the empty
+      -- launch button still has pattern 1 on it, from a clip it held before
+      state.cvModes[2][2] = press.cvModePattern
+      state.patterns[index][2] = 0
       lu.assertTrue(receive(noteOn, pad(2, 5), 127))
       local calls = remote.mock "handle_input".calls
       lu.assertEquals(#calls, 5)
       lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2clip5switches.index, value = press.packSwitches(true, 4, false, false) })
-      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2clip5a.index, value = press.packOutputSettings(4, 0, 12, 0) })
+      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2clip5b.index, value = press.packOutputSettings(4, 0, 12, 0) })
       lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
     end
   end

@@ -271,11 +271,11 @@ return function(device)
       return true
     end
     if quantiseButton and isButton and control == quantiseButton then
-      write(input, press.quantiseButton(state.setup, press.hasRecNRunTrack(state.cvModes)))
+      write(input, press.quantiseButton(state.setup, press.hasRecNRunTrack(state.cvModes), state.duplicate))
       return true
     end
     if recordButton and isButton and control == recordButton then
-      write(input, press.recordButton(state.setup, state.recordState))
+      write(input, press.recordButton(state.setup, state.recordState, state.duplicate))
       return true
     end
     if isButton and isSceneButton then

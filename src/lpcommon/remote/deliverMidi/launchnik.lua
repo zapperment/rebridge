@@ -134,16 +134,17 @@ local function quantiseButtonColour(state)
 end
 
 -- the record button shows the light of Launchnik's record button, which the
--- record state says: dark where a press does nothing, dim white while a press
--- enters record mode or a track has yet to be made live, vibrant red in
+-- record state says: dark where a press cannot enter record mode (also while
+-- no track can record, when a press only shows an alert box in Launchnik),
+-- dim white while a press enters record mode, vibrant red in
 -- record mode and while a record clip is armed or recording; it is dark while
 -- no Launchnik is mapped
 
 local function recordButtonColour(state)
-  if not state.mapped or state.recordState == launchnik.press.recordInactive then
+  if not state.mapped or state.recordState == launchnik.press.recordInactive or state.recordState == launchnik.press.recordNoTrack then
     return col.config.off
   end
-  if state.recordState == launchnik.press.recordNoLiveTrack or state.recordState == launchnik.press.recordReady then
+  if state.recordState == launchnik.press.recordReady then
     return col.config.white.dim
   end
   return col.config.red.vibrant

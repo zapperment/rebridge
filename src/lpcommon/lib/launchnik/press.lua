@@ -23,7 +23,7 @@
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
 --   { kind = "record", value = 0..128 }
---   { kind = "duplicate", value = 0..1947 }
+--   { kind = "duplicate", value = 0..1953 }
 --   { kind = "quantisation", value = 0..431 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
 -- editing, outro editing, clear mode and duplicate mode, a function button, a function select button, the
@@ -68,7 +68,8 @@ local setupCount = 399
 -- what Launchnik's record button stands for, its Remote item Record State,
 -- which says what a press of it means (see CLauncher::ERecordState)
 local recordInactive = 0
-local recordNoLiveTrack = 1
+-- no track can record: none is live with its output A in Rec'n'Run mode
+local recordNoTrack = 1
 local recordReady = 2
 local recordPicking = 3
 local recordArmed = 4
@@ -395,7 +396,7 @@ end
 
 -- the duplicate item, which every duplicate writes so that Launchnik can
 -- tell Rec'n'Run to copy patterns (see CLauncher::SetDuplicate): 0 for none,
--- otherwise 1 + 649 times a count, 0..2, that each duplicate moves on by
+-- otherwise 1 + 651 times a count, 0..2, that each duplicate moves on by
 -- one, from 0 after none, plus 64 times the track of a launch button that
 -- was copied (0..7), or 8 for a scene, plus 8 times the source's row (0..7),
 -- plus the destination's (0..7); undo takes the count back, which Launchnik
@@ -403,10 +404,15 @@ end
 -- plus 8 times the track (0..7), or 8 for a scene, plus the row (0..7) (see
 -- ADR 0018 of the Launchnik repository), and above those 648 lies 648
 -- itself, a double-tap on the clear button, which tells Launchnik to send
--- the undo message (see ADR 0020 of the Launchnik repository)
+-- the undo message (see ADR 0020 of the Launchnik repository); above that,
+-- 649 and 650, a press of the record button or the quantise button that
+-- could not do what it does, which tells Launchnik to show an alert box (see
+-- ADR 0021 of the Launchnik repository)
 local quantiseFirst = 9 * 64
 local undoPair = quantiseFirst + 9 * 8
-local duplicatePairCount = undoPair + 1
+local refusedRecordPair = undoPair + 1
+local refusedQuantisePair = refusedRecordPair + 1
+local duplicatePairCount = refusedQuantisePair + 1
 local duplicateCounts = 3
 local duplicateMax = duplicateCounts * duplicatePairCount
 local function withNextCount(pair, current)
@@ -458,6 +464,16 @@ end
 -- item holds current
 local function undoOf(current)
   return withNextCount(undoPair, current)
+end
+
+-- the duplicate item that a refused press of the record button, or of the
+-- quantise button, writes while the item holds current
+local function refusedRecordOf(current)
+  return withNextCount(refusedRecordPair, current)
+end
+
+local function refusedQuantiseOf(current)
+  return withNextCount(refusedQuantisePair, current)
 end
 
 -- whether quantise mode can pick a launch button: it holds a clip, and its
@@ -530,16 +546,17 @@ local function canDuplicateOnto(source, sourceCVMode, track)
 end
 
 -- a press of a launch button in record mode picks it as the record clip, if
--- its track is live, isLive: it launches the clip, turns an empty launch
+-- its track can record: it is live, isLive, and output A of pressed is in
+-- Rec'n'Run mode. It launches the clip, turns an empty launch
 -- button on with a new clip in its colour, as SET/CLEAR does, arms it,
 -- writing the record item, which holds currentPick, and returns to launch
 -- mode; pressed is the clip of the launch button pressed, as edited makes it.
 -- A new clip plays the pattern of its row on each CV output in pattern mode,
 -- so that what is recorded into it goes to a pattern of its own; its other
 -- settings are kept. Returns a list of changes, empty outside record mode or
--- on a track that is not live
+-- on a track that cannot record
 local function recordModeLaunchButton(setup, track, row, pressed, isLive, currentPick)
-  if setup ~= setupRecordMode or not isLive then
+  if setup ~= setupRecordMode or not isLive or pressed.cvModes[1] ~= cvModeRecNRun then
     return {}
   end
   local index = buttonIndex(track, row)
@@ -560,12 +577,17 @@ local function recordModeLaunchButton(setup, track, row, pressed, isLive, curren
 end
 
 -- what a press of the record button means, which the record state says: from
--- launch mode to record mode if a track is live, from record mode back, and
--- while a record clip is armed or recording, calling it off or ending it;
--- otherwise it does nothing, so returns nil
-local function recordButton(setup, recordState)
+-- launch mode to record mode if a track can record, from record mode back,
+-- and while a record clip is armed or recording, calling it off or ending
+-- it; in launch mode while no track can record, it writes the duplicate
+-- item, which holds currentDuplicate, with a refused record, so that
+-- Launchnik shows an alert box; otherwise it does nothing, so returns nil
+local function recordButton(setup, recordState, currentDuplicate)
   if recordState == recordReady and setup == setupLaunchMode then
     return { kind = "setup", value = setupRecordMode }
+  end
+  if recordState == recordNoTrack and setup == setupLaunchMode then
+    return { kind = "duplicate", value = refusedRecordOf(currentDuplicate) }
   end
   if recordState == recordPicking then
     return { kind = "setup", value = setupLaunchMode }
@@ -815,8 +837,11 @@ end
 -- from launch mode to quantise mode and back, and from clip picking to
 -- quantise setup and back, but only while a track's output A is in
 -- Rec'n'Run mode, hasRecNRunTrack (quantise mode and quantise setup are
--- always left); elsewhere it does nothing, so returns nil
-local function quantiseButton(setup, hasRecNRunTrack)
+-- always left); in launch mode without such a track, it writes the
+-- duplicate item, which holds currentDuplicate, with a refused quantise, so
+-- that Launchnik shows an alert box; elsewhere it does nothing, so returns
+-- nil
+local function quantiseButton(setup, hasRecNRunTrack, currentDuplicate)
   if setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
@@ -824,6 +849,9 @@ local function quantiseButton(setup, hasRecNRunTrack)
     return { kind = "setup", value = setupClipPicking }
   end
   if not hasRecNRunTrack then
+    if setup == setupLaunchMode then
+      return { kind = "duplicate", value = refusedQuantiseOf(currentDuplicate) }
+    end
     return nil
   end
   if setup == setupLaunchMode then
@@ -1015,7 +1043,7 @@ return {
   quantiseSetupLaunchButton = quantiseSetupLaunchButton,
   setupCount = setupCount,
   recordInactive = recordInactive,
-  recordNoLiveTrack = recordNoLiveTrack,
+  recordNoTrack = recordNoTrack,
   recordReady = recordReady,
   recordPicking = recordPicking,
   recordArmed = recordArmed,
@@ -1082,6 +1110,8 @@ return {
   clearButtonDoubleTap = clearButtonDoubleTap,
   doubleTapMilliseconds = doubleTapMilliseconds,
   undoOf = undoOf,
+  refusedRecordOf = refusedRecordOf,
+  refusedQuantiseOf = refusedQuantiseOf,
   duplicateButton = duplicateButton,
   quantiseButton = quantiseButton,
   backButton = backButton,

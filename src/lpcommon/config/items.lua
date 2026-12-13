@@ -25,13 +25,13 @@ items.setup = { input = "value", output = "value", min = 0, max = 398, launchnik
 -- launchnik.press.recordPick)
 items.record = { input = "value", output = "value", min = 0, max = 128, launchnik = { kind = "record" } }
 -- what Launchnik's record button stands for, which tells what a press means:
--- 0 = inactive, 1 = no live track, 2 = ready, 3 = record mode, 4 = armed, 5 =
--- recording
+-- 0 = inactive, 1 = no track can record (no live track's output A is in
+-- Rec'n'Run mode), 2 = ready, 3 = record mode, 4 = armed, 5 = recording
 items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "recordstate" } }
--- written with every duplicate, clear and quantise, so that Launchnik can
--- tell Rec'n'Run to copy, erase or quantise patterns (see
--- launchnik.press.duplicateOfButton)
-items.duplicate = { input = "value", output = "value", min = 0, max = 1947, launchnik = { kind = "duplicate" } }
+-- written with every duplicate, clear, quantise, undo and refused press, so
+-- that Launchnik can tell Rec'n'Run to copy, erase or quantise patterns, or
+-- to undo, or show an alert box (see launchnik.press.duplicateOfButton)
+items.duplicate = { input = "value", output = "value", min = 0, max = 1953, launchnik = { kind = "duplicate" } }
 -- the default quantisation and the quantise setting as one number, which
 -- quantise setup changes (see launchnik.press.packQuantisation)
 items.quantisation = { input = "value", output = "value", min = 0, max = 431, launchnik = { kind = "quantisation" } }
