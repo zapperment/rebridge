@@ -112,7 +112,7 @@ return function(device, suffix)
     lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
-    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1953 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1956 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -932,14 +932,17 @@ return function(device, suffix)
     -- without a track in Rec'n'Run mode, only a refused quantise, so that
     -- Launchnik shows an alert box
     state.duplicate = 5
+    setTime(1000)
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedQuantiseOf(5) })
     remote.clearMocks()
     state.cvModes[5][1] = press.cvModeRecNRun
+    setTime(5000)
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode })
 
     remote.clearMocks()
+    setTime(9000)
     state.setup = press.setupQuantiseMode
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
@@ -949,6 +952,50 @@ return function(device, suffix)
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertFalse(receive(controlChange, c.quantise, 0))
     lu.assertEquals(#remote.mock "handle_input".calls, 0)
+  end
+
+  -- taps the quantise button at ms, as Launchnik's setup state follows each
+  -- tap, and returns what it wrote, by item index
+  local function tapQuantise(ms)
+    remote.clearMocks()
+    setTime(ms)
+    lu.assertTrue(receive(controlChange, c.quantise, 127))
+    local written = {}
+    for _, call in ipairs(remote.mock "handle_input".calls) do
+      written[call[1].item] = call[1].value
+    end
+    if written[items.setup.index] ~= nil then
+      state.setup = written[items.setup.index]
+    end
+    if written[items.duplicate.index] ~= nil then
+      state.duplicate = written[items.duplicate.index]
+    end
+    return written
+  end
+
+  -- a second tap within 400 ms of the one that entered quantise mode leaves
+  -- it and writes the bake for Launchnik; a slow one only leaves it
+  function TestProcessLaunchnik:testDoubleTapOnTheQuantiseButtonBakes()
+    state.duplicate = 5
+    state.cvModes[2][1] = press.cvModeRecNRun
+    lu.assertEquals(tapQuantise(1000), { [items.setup.index] = press.setupQuantiseMode })
+    lu.assertEquals(tapQuantise(1399), {
+      [items.setup.index] = press.setupLaunchMode,
+      [items.duplicate.index] = press.bakeOf(5),
+    })
+    lu.assertEquals(tapQuantise(2000), { [items.setup.index] = press.setupQuantiseMode })
+    lu.assertEquals(tapQuantise(2400), { [items.setup.index] = press.setupLaunchMode })
+    -- a double-tap in clip picking opens quantise setup and closes it again
+    state.setup = press.setupClipPicking
+    lu.assertEquals(tapQuantise(3000), { [items.setup.index] = press.setupQuantiseSetup })
+    lu.assertEquals(tapQuantise(3100), { [items.setup.index] = press.setupClipPicking })
+  end
+
+  -- without a track in Rec'n'Run mode a double-tap is two refused presses
+  function TestProcessLaunchnik:testDoubleTapOnTheQuantiseButtonWithoutRecNRunOnlyAlerts()
+    state.duplicate = 5
+    lu.assertEquals(tapQuantise(1000), { [items.duplicate.index] = press.refusedQuantiseOf(5) })
+    lu.assertEquals(tapQuantise(1100), { [items.duplicate.index] = press.refusedQuantiseOf(press.refusedQuantiseOf(5)) })
   end
 
   function TestProcessLaunchnik:testBackButtonLeavesQuantiseMode()

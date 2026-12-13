@@ -270,8 +270,20 @@ return function(device)
       write(input, press.duplicateButton(state.setup))
       return true
     end
+    -- likewise a double-tap on the quantise button leaves quantise mode and
+    -- tells Launchnik to bake
     if quantiseButton and isButton and control == quantiseButton then
-      write(input, press.quantiseButton(state.setup, press.hasRecNRunTrack(state.cvModes), state.duplicate))
+      local now = remote.get_time_ms()
+      local doubleTap = state.quantisePressedAt ~= nil and now - state.quantisePressedAt < press.doubleTapMilliseconds
+      state.quantisePressedAt = state.setup == press.setupLaunchMode and now or nil
+      local hasRecNRunTrack = press.hasRecNRunTrack(state.cvModes)
+      if doubleTap and state.setup == press.setupQuantiseMode then
+        for _, change in ipairs(press.quantiseButtonDoubleTap(state.setup, hasRecNRunTrack, state.duplicate)) do
+          write(input, change)
+        end
+        return true
+      end
+      write(input, press.quantiseButton(state.setup, hasRecNRunTrack, state.duplicate))
       return true
     end
     if recordButton and isButton and control == recordButton then

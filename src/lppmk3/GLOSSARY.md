@@ -138,7 +138,10 @@ light: dim white in launch mode and clip picking, vibrant turquoise in
 quantise mode, vibrant cyan in quantise setup, off elsewhere and while no
 track's output A is in Launchnik's Rec'n'Run mode. A press of a pad or scene
 button in quantise mode picks what Launchnik Rec'n'Run quantises; in quantise
-setup the pads of the top two rows set Launchnik's default quantisation.
+setup the pads of the top two rows set Launchnik's default quantisation. A
+double-tap in launch mode, the second tap within 400 milliseconds of the
+first, means what a double-click means: it enters quantise mode and leaves it
+again, and tells Launchnik to send the bake message.
 _Avoid_: side button
 
 **Remote codec for Launchnik**:
