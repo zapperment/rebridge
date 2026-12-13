@@ -1,23 +1,23 @@
-# Context Map
+# Glossary Map
 
-## Contexts
+## Glossaries
 
-- [Launch Control XL3](./src/lcxl3/CONTEXT.md): maps the surface's encoders,
+- [Launch Control XL3](./src/lcxl3/GLOSSARY.md): maps the surface's encoders,
   faders and buttons to the parameters of many Reason devices, page by page
-- [Launchpad Pro [MK3]](./src/lppmk3/CONTEXT.md): makes the surface's pads and
+- [Launchpad Pro [MK3]](./src/lppmk3/GLOSSARY.md): makes the surface's pads and
   buttons stand for the launch, stop, scene, setup and back buttons of the Launchnik
   rack extension
-- [Launchpad Pro](./src/lpp/CONTEXT.md): does the same with the original
+- [Launchpad Pro](./src/lpp/GLOSSARY.md): does the same with the original
   Launchpad Pro, which came before the [MK3], using the [MK3]'s vocabulary
-- [Launchpad Mini [MK3]](./src/lpmmk3/CONTEXT.md): does the same with the
+- [Launchpad Mini [MK3]](./src/lpmmk3/GLOSSARY.md): does the same with the
   Launchpad Mini [MK3], which has so few buttons that some of Launchnik's are
   on its Shift layer
-- [Launchpad X](./src/lpx/CONTEXT.md): does the same with the Launchpad X,
+- [Launchpad X](./src/lpx/GLOSSARY.md): does the same with the Launchpad X,
   which has the pads and buttons of the Mini [MK3] under other captions
-- [Launchpad Mini](./src/lpm/CONTEXT.md): does the same with the
+- [Launchpad Mini](./src/lpm/GLOSSARY.md): does the same with the
   Launchpad Mini, which has the buttons of the Mini [MK3] but numbers
   them in its own way and has lights of three colours only
-- [Launchpad MK2](./src/lpmk2/CONTEXT.md): does the same with the Launchpad
+- [Launchpad MK2](./src/lpmk2/GLOSSARY.md): does the same with the Launchpad
   MK2, which has the buttons of the Mini and the colours of the later
   Launchpads
 
