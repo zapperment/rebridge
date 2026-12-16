@@ -32,11 +32,11 @@ function TestRemoteMaps:testLaunchControlMapsMatch()
 end
 
 function TestRemoteMaps:testLaunchpadMapsMatch()
-    assertMapsMatch("LPPMK3", "Launchpad Pro [MK3]")
-    assertMapsMatch("LPP", "Launchpad Pro")
-    assertMapsMatch("LPMMK3", "Launchpad Mini [MK3]")
-    assertMapsMatch("LPX", "Launchpad X")
-    assertMapsMatch("LPM", "Launchpad Mini")
+    assertMapsMatch("LPPMK3", "Launchpad Pro [MK3] for Launchnik")
+    assertMapsMatch("LPP", "Launchpad Pro for Launchnik")
+    assertMapsMatch("LPMMK3", "Launchpad Mini [MK3] for Launchnik")
+    assertMapsMatch("LPX", "Launchpad X for Launchnik")
+    assertMapsMatch("LPM", "Launchpad Mini for Launchnik")
     assertMapsMatch("LPMK2", "Launchpad MK2 for Launchnik")
 end
 
@@ -45,7 +45,7 @@ end
 function TestRemoteMaps:testLaunchpadMapsAreThatOfTheProMK3()
     for _, suffix in ipairs({ ".remotemap", ".dev.remotemap" }) do
         local mk3 = read(mapsDir .. "LPPMK3" .. suffix)
-        for controller, model in pairs({ LPP = "Launchpad Pro", LPMMK3 = "Launchpad Mini [MK3]", LPX = "Launchpad X", LPM = "Launchpad Mini", LPMK2 = "Launchpad MK2 for Launchnik" }) do
+        for controller, model in pairs({ LPP = "Launchpad Pro", LPMMK3 = "Launchpad Mini [MK3]", LPX = "Launchpad X", LPM = "Launchpad Mini", LPMK2 = "Launchpad MK2" }) do
             local map = read(mapsDir .. controller .. suffix)
             lu.assertEquals(map, (string.gsub(mk3, "Launchpad Pro %[MK3%]", model)))
         end

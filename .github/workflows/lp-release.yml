@@ -1,0 +1,113 @@
+# Publishes the remote codecs for Launchnik of all the Launchpads: a zip with
+# the production codecs, their codec definition, the remote maps and
+# installation instructions, attached to one pre-release that every run
+# replaces, so that its download link never changes and anyone can download
+# it without a GitHub account. Runs whenever anything the zip is made from
+# changes on main.
+name: Launchpad release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/lpcommon/**"
+      - "src/lpm/**"
+      - "src/lpmk2/**"
+      - "src/lpmmk3/**"
+      - "src/lpp/**"
+      - "src/lppmk3/**"
+      - "src/lpx/**"
+      - "src/lib/**"
+      - "src/config/constants.lua"
+      - "src/reason/codecs/novation/LP*"
+      - "src/reason/codecs/novation/Launchpad for Launchnik*"
+      - "src/reason/maps/novation/LP*"
+      - "src/reason/release/LP*"
+      - "build.sh"
+      - "scripts/package-release.sh"
+      - "package.json"
+      - "yarn.lock"
+      - ".github/workflows/lp-release.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Replace the zip in the release (off to only test and package)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# Two runs must not replace the release at the same time
+concurrency:
+  group: lp-release
+  cancel-in-progress: false
+
+env:
+  TAG: lp-latest
+  TITLE: Launchpad remote codecs for Launchnik
+  # Not "ZIP": zip reads that variable as extra command-line arguments
+  ZIP_FILE: temp/release/Launchpad-remote-codecs-for-Launchnik.zip
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          # Its automatic cache would call Yarn before corepack is enabled
+          # below, and find the runner's Yarn 1 instead of the project's
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      # Lua 5.1 is the version Reason's remote codec engine runs, as in the dev
+      # container
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+          sudo ln -sf /usr/bin/lua5.1 /usr/local/bin/lua
+
+      - name: Test
+        run: yarn test
+
+      - name: Package
+        run: ./scripts/package-release.sh
+
+      # Move the tag to this commit first, so that the release, created or
+      # replaced below, points to it
+      - name: Tag
+        if: env.PUBLISH == 'true'
+        run: |
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
+
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(git rev-parse --short HEAD)"
+          version="$(sed -n 's/^ *softwareVersion *= *"\(.*\)".*/\1/p' src/lpcommon/config/constants.lua)"
+          notes="Version ${version}, built on $(date -u +%Y-%m-%d) from commit ${commit}.
+
+          Requires Launchnik ${version}, exactly: while Launchnik is in its pre-release phase, the codecs are made and tested for that one version of it.
+
+          Download **$(basename "$ZIP_FILE")** below; how to install it is in the readme.txt inside the zip.
+
+          This release is replaced whenever the codecs change, so its download link always gets the latest version:
+          https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$ZIP_FILE")"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_FILE" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$notes" --prerelease
+          else
+            gh release create "$TAG" "$ZIP_FILE" --title "$TITLE" --notes "$notes" --prerelease --verify-tag
+          fi

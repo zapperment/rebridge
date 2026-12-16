@@ -86,7 +86,7 @@ Please remember that the project maintainer is developing this in his free time,
 
 ## Launchpad Pro [MK3] with Launchnik
 
-The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launchnik) rack extension, version 1.0.0d23 or later, and nothing else yet. The surface then behaves like Launchnik's front panel:
+The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launchnik) rack extension, and nothing else yet. While Launchnik is in its pre-release phase, the codecs work with exactly the version of Launchnik they were made and tested with, which is also their own version (see [Installing the Launchpad codecs](#installing-the-launchpad-codecs)). Where a feature below names the Launchnik version it came with, that is the version since which the codecs have it. The surface then behaves like Launchnik's front panel:
 
 - The 8×8 pads stand for the launch buttons in the same places, show their lights in the clips' colours and do what a click on them does, in launch mode and in setup mode alike. In launch mode a pad, like a scene button, holds the track's relaunch press down while it is held, so that launching the clip that is already playing relaunches it.
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it (Launchnik 1.0.0d31 or later). An empty pad and a scene button do nothing while *Shift* is held.
@@ -105,15 +105,21 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - The *Quantise* button, beside the fifth row of pads, stands for Launchnik's quantise button and lights up as it does: dim white in launch mode and in step 1 of setup mode, vibrant turquoise in quantise mode, vibrant cyan in quantise setup, dark elsewhere and while no track's output A is in Launchnik's Rec'n'Run mode. In quantise mode, the pads of clips on tracks whose output A is in Rec'n'Run mode flash, and pressing one, or a scene button, gives the recording of that pattern Launchnik's default quantisation (Launchnik 1.0.0d47 or later). In step 1 of setup mode it opens quantise setup, where the top two rows of pads set the quantise setting, the grid, triplets and the shuffle, as on Launchnik's panel (Launchnik 1.0.0d50 or later).
 - Flashing pads flash at the Launchpad's own tempo, not in step with Reason.
 
-When adding the surface in Reason's settings, set **two** input ports: "Input (LPProMK3 MIDI)" to the Launchpad's MIDI port and "Input (LPProMK3 DAW)" to its DAW port. The Setup button only reaches the codec through the DAW port.
+When adding the surface in Reason's settings (model “Launchpad Pro \[MK3\] for Launchnik”), set **two** input ports: "Input (LPProMK3 MIDI)" to the Launchpad's MIDI port and "Input (LPProMK3 DAW)" to its DAW port. The Setup button only reaches the codec through the DAW port.
 
-### Installation
+## Installing the Launchpad codecs
 
-Download the **Launchpad Pro [MK3] remote codec for Launchnik**, a zip with the codec, the remote map and a readme.txt that explains how to install them on a Mac or on Windows:
+The codecs of all the Launchpads come together, in one zip with the codecs, the codec definition that tells Reason about all of them, the remote maps and a readme.txt that explains how to install them on a Mac or on Windows, and how to set up each Launchpad in Reason:
 
-[Launchpad-Pro-MK3-remote-codec-for-Launchnik.zip](https://github.com/zapperment/rebridge/releases/download/lppmk3-latest/Launchpad-Pro-MK3-remote-codec-for-Launchnik.zip)
+[Launchpad-remote-codecs-for-Launchnik.zip](https://github.com/zapperment/rebridge/releases/download/lp-latest/Launchpad-remote-codecs-for-Launchnik.zip)
 
-A GitHub Actions workflow (`.github/workflows/lppmk3-release.yml`) builds it whenever a change to the Launchpad codec reaches `main`, and replaces the zip in the [pre-release](https://github.com/zapperment/rebridge/releases/tag/lppmk3-latest) `lppmk3-latest`, so this link always gets the latest version. The workflow can also be started by hand from the repository's Actions tab. To build the zip locally, run `yarn package:lppmk3`; it ends up in `temp/release`.
+Each Launchpad is a model of its own in Reason's settings, its name followed by “for Launchnik”, e.g. “Launchpad Pro \[MK3\] for Launchnik”, to tell these codecs, made for Launchnik only, from other codecs for the same Launchpad.
+
+The codecs' version is that of the Launchnik version they were made and tested with, e.g. 1.0.0d53. While Launchnik is in its pre-release phase, use exactly that version of Launchnik. The version changes only when the codecs change; a new version of Launchnik alone does not make a new version of the codecs. It is set in `src/lpcommon/config/constants.lua` (`softwareVersion`) and, with the d-number as the third number, in the `version` of both codec definitions, `src/reason/codecs/novation/Launchpad for Launchnik.luacodec` and `Launchpad for Launchnik.dev.luacodec`; a test makes sure they agree.
+
+A GitHub Actions workflow (`.github/workflows/lp-release.yml`) builds the zip whenever a change to the Launchpad codecs reaches `main`, and replaces it in the [pre-release](https://github.com/zapperment/rebridge/releases/tag/lp-latest) `lp-latest`, so this link always gets the latest version. The workflow can also be started by hand from the repository's Actions tab. To build the zip locally, run `yarn package:lp`; it ends up in `temp/release`.
+
+To build all the Launchpad codecs and copy them to Reason, run `yarn setup:lp`, or `yarn setup:lp:dev` for the developer versions, which have the log port.
 
 ## “This is AI Slop”
 
@@ -277,7 +283,7 @@ The original Launchpad Pro, which came before the Launchpad Pro \[MK3\], control
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it, as on the Launchpad Pro [MK3].
 - The LED on the front edge of the surface shows Launchnik's mode colour.
 
-When adding the surface in Reason's settings (model “Launchpad Pro”), set its input and output to the Launchpad's standalone port: “Launchpad Pro Standalone Port” on a Mac, “MIDIIN2 (Launchpad Pro)” and “MIDIOUT2 (Launchpad Pro)” on Windows.
+When adding the surface in Reason's settings (model “Launchpad Pro for Launchnik”), set its input and output to the Launchpad's standalone port: “Launchpad Pro Standalone Port” on a Mac, “MIDIIN2 (Launchpad Pro)” and “MIDIOUT2 (Launchpad Pro)” on Windows.
 
 ## Launchpad Mini [MK3] with Launchnik
 
@@ -294,7 +300,7 @@ The Launchpad Mini \[MK3\] controls Launchnik with the same code, too. It has on
   - the *Up* arrow switches Reason's recording on and off, and shows whether it is on.
 - The Novation logo shows Launchnik's mode colour.
 
-When adding the surface in Reason's settings (model “Launchpad Mini \[MK3\]”), set its input and output to the Launchpad's MIDI port, not its DAW port: “LPMiniMK3 MIDI Out” and “LPMiniMK3 MIDI In” on a Mac, “MIDIIN2 (LPMiniMK3 MIDI)” and “MIDIOUT2 (LPMiniMK3 MIDI)” on Windows.
+When adding the surface in Reason's settings (model “Launchpad Mini \[MK3\] for Launchnik”), set its input and output to the Launchpad's MIDI port, not its DAW port: “LPMiniMK3 MIDI Out” and “LPMiniMK3 MIDI In” on a Mac, “MIDIIN2 (LPMiniMK3 MIDI)” and “MIDIOUT2 (LPMiniMK3 MIDI)” on Windows.
 
 ## Launchpad X with Launchnik
 
@@ -305,7 +311,7 @@ The Launchpad X has the same pads and buttons in the same places as the Launchpa
 
 The pads act however lightly they are pressed; their pressure is not used.
 
-When adding the surface in Reason's settings (model “Launchpad X”), set its input and output to the Launchpad's MIDI port, not its DAW port: “LPX MIDI Out” and “LPX MIDI In” on a Mac, “MIDIIN2 (LPX MIDI)” and “MIDIOUT2 (LPX MIDI)” on Windows.
+When adding the surface in Reason's settings (model “Launchpad X for Launchnik”), set its input and output to the Launchpad's MIDI port, not its DAW port: “LPX MIDI Out” and “LPX MIDI In” on a Mac, “MIDIIN2 (LPX MIDI)” and “MIDIOUT2 (LPX MIDI)” on Windows.
 
 ## Launchpad Mini with Launchnik
 
@@ -319,7 +325,7 @@ The Launchpad Mini (the original and the MK2, which differ only in looks) has it
 
 The surface is programmed as the first Launchpad was, so that one and the Launchpad S may work with this codec too; this has not been tried.
 
-When adding the surface in Reason's settings (model “Launchpad Mini”), set its input and output to its only port, “Launchpad Mini”.
+When adding the surface in Reason's settings (model “Launchpad Mini for Launchnik”), set its input and output to its only port, “Launchpad Mini”.
 
 ## Launchpad MK2 with Launchnik
 
@@ -329,4 +335,4 @@ The Launchpad MK2 has its sixteen buttons in the same places as the Launchpad Mi
 - *Mixer* is Shift.
 - It has no logo that lights up: the light of *Session*, the setup button, shows Launchnik's mode colour.
 
-Reason comes with a codec of its own for the Launchpad MK2, which does not control Launchnik. To tell the two apart, and so that both can be installed, this one's model is “Launchpad MK2 for Launchnik”. Choose that model when adding the surface in Reason's settings, and set its input and output to its only port, “Launchpad MK2”. Only one of the two codecs should be active for the Launchpad at a time, as both light its pads.
+Reason comes with a codec of its own for the Launchpad MK2, which does not control Launchnik. To tell the two apart, and so that both can be installed, this one's model is “Launchpad MK2 for Launchnik”, as the other Launchpads' models end in “for Launchnik” too. Choose that model when adding the surface in Reason's settings, and set its input and output to its only port, “Launchpad MK2”. Only one of the two codecs should be active for the Launchpad at a time, as both light its pads.

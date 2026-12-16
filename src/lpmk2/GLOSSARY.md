@@ -15,9 +15,9 @@ The Launchpad MK2 hardware.
 _Avoid_: controller, hardware, LPMK2 (in prose), MK2 (on its own)
 
 **Launchpad MK2 for Launchnik**:
-The model the codec has in Reason's settings. Reason comes with a codec of
-its own for the surface, whose model is "Launchpad MK2"; the other name
-lets both be installed side by side.
+The model (see the Pro [MK3] glossary) the codec has in Reason's settings.
+Reason comes with a codec of its own for the surface, whose model is
+"Launchpad MK2"; the other name lets both be installed side by side.
 _Avoid_: Launchpad MK2 (for the model in Reason's settings)
 
 **Session layout**:

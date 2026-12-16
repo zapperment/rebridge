@@ -18,6 +18,27 @@ are not repeated here.
 The Launchpad Pro [MK3] hardware.
 _Avoid_: controller, hardware, LPPMK3 (in prose)
 
+**Model**:
+The name a surface has in Reason's settings, which the user chooses when
+adding it: the surface's own name followed by "for Launchnik", e.g.
+"Launchpad Pro [MK3] for Launchnik", to tell these codecs, made for Launchnik
+only, from codecs of the same surface that Reason or Novation provide.
+_Avoid_: the surface's name alone (for the model in Reason's settings)
+
+**Codec definition**:
+The file that tells Reason which models exist, with their ports and pictures.
+One codec definition lists the models of all the Launchpads, so they are
+installed and released together; the Launch Control XL3 has its own.
+_Avoid_: codec (for this file), codec description, luacodec (in prose)
+
+**Codec version**:
+The version of the Launchpad codecs, shared by all of them: the version of
+Launchnik they were made and tested with, e.g. 1.0.0d53. During Launchnik's
+pre-release phase they work with exactly that version of Launchnik. The codec
+version changes only when the codecs change, and then becomes the Launchnik
+version of that time; a new Launchnik version alone does not change it.
+_Avoid_: software version (in prose), map version
+
 **Host**:
 Reason. It owns the device's values and reports them; the codec keeps copies
 only to decide what a press means.
