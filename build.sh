@@ -14,12 +14,7 @@ usage() {
   echo "" >&2
   echo "  controller   the controller to build for, one of:" >&2
   echo "                 LCXL3   Novation Launch Control XL3" >&2
-  echo "                 LPM     Novation Launchpad Mini" >&2
-  echo "                 LPMK2   Novation Launchpad MK2" >&2
-  echo "                 LPMMK3  Novation Launchpad Mini [MK3]" >&2
-  echo "                 LPP     Novation Launchpad Pro" >&2
-  echo "                 LPPMK3  Novation Launchpad Pro [MK3]" >&2
-  echo "                 LPX     Novation Launchpad X" >&2
+  echo "                 LP      all the Novation Launchpads, for Launchnik" >&2
   echo "  --dev        build the dev version" >&2
   echo "  --verbose    print more output" >&2
 }
@@ -55,7 +50,7 @@ if [[ -z "$controller" ]]; then
 fi
 
 case "$controller" in
-  LCXL3|LPM|LPMK2|LPMMK3|LPP|LPPMK3|LPX) ;;
+  LCXL3|LP) ;;
   *)
     echo "Error: unsupported controller '$controller'" >&2
     usage
@@ -82,29 +77,60 @@ PATH="$script_dir/node_modules/.bin:$PATH"
 
 log_verbose "Building for controller ${controller}"
 
+# The Launchpads are built together, as their codecs share one codec
+# definition, which lists the models of all of them
+launchpads=(LPM LPMK2 LPMMK3 LPP LPPMK3 LPX)
+lp_codec_definition="Launchpad for Launchnik"
+
+if [[ "$controller" == LP ]]; then
+  surfaces=("${launchpads[@]}")
+else
+  surfaces=("$controller")
+fi
+
 # The dist dirs are shared by all controllers, so only replace this controller's files
 log_verbose "Preparing dist dirs"
 mkdir -p "${codecs_dist_dir}" "${maps_dist_dir}"
-rm -f "${codecs_dist_dir}/${controller}.lua" \
-      "${codecs_dist_dir}/${controller}.luacodec" \
-      "${codecs_dist_dir}/${controller}.png" \
-      "${maps_dist_dir}/${controller}.remotemap"
-
-log_verbose "Building remote codec"
-if ! luabundler bundle "${codecs_src_dir}/${controller}.lua" -p "?.lua" -o "${codecs_dist_dir}/${controller}.lua"; then
-    log "Error: bundling the Lua script failed"
-    exit 1
+for surface in "${surfaces[@]}"; do
+  # Each Launchpad had a codec definition of its own before they shared one;
+  # removing it here keeps Reason from listing the Launchpad twice
+  rm -f "${codecs_dist_dir}/${surface}.lua" \
+        "${codecs_dist_dir}/${surface}.luacodec" \
+        "${codecs_dist_dir}/${surface}.png" \
+        "${maps_dist_dir}/${surface}.remotemap"
+done
+if [[ "$controller" == LP ]]; then
+  rm -f "${codecs_dist_dir}/${lp_codec_definition}.luacodec"
 fi
 
-if $dev; then
-  log_verbose "Copying dev version files"
-  cp "${codecs_src_dir}/${controller}.dev.luacodec" "${codecs_dist_dir}/${controller}.luacodec"
-  cp "${codecs_src_dir}/${controller}.dev.png" "${codecs_dist_dir}/${controller}.png"
-  cp "${maps_src_dir}/${controller}.dev.remotemap" "${maps_dist_dir}/${controller}.remotemap"
+for surface in "${surfaces[@]}"; do
+  log_verbose "Building remote codec ${surface}"
+  if ! luabundler bundle "${codecs_src_dir}/${surface}.lua" -p "?.lua" -o "${codecs_dist_dir}/${surface}.lua"; then
+      log "Error: bundling the Lua script of ${surface} failed"
+      exit 1
+  fi
+
+  if $dev; then
+    log_verbose "Copying dev version files of ${surface}"
+    cp "${codecs_src_dir}/${surface}.dev.png" "${codecs_dist_dir}/${surface}.png"
+    cp "${maps_src_dir}/${surface}.dev.remotemap" "${maps_dist_dir}/${surface}.remotemap"
+  else
+    log_verbose "Copying prod version files of ${surface}"
+    cp "${codecs_src_dir}/${surface}.png" "${codecs_dist_dir}/"
+    cp "${maps_src_dir}/${surface}.remotemap" "${maps_dist_dir}/"
+  fi
+done
+
+if [[ "$controller" == LP ]]; then
+  codec_definition="$lp_codec_definition"
 else
-  log_verbose "Copying prod version files"
-  cp "${codecs_src_dir}/${controller}.luacodec" "${codecs_src_dir}/${controller}.png" "${codecs_dist_dir}/"
-  cp "${maps_src_dir}/${controller}.remotemap" "${maps_dist_dir}/"
+  codec_definition="$controller"
+fi
+log_verbose "Copying codec definition ${codec_definition}"
+if $dev; then
+  cp "${codecs_src_dir}/${codec_definition}.dev.luacodec" "${codecs_dist_dir}/${codec_definition}.luacodec"
+else
+  cp "${codecs_src_dir}/${codec_definition}.luacodec" "${codecs_dist_dir}/"
 fi
 
 log "Build: success (${controller}$($dev && echo ", dev"))"

@@ -3,6 +3,7 @@ local lu = require "test.lib._".luaUnit
 _ENV = "test"
 
 -- shared
+require "test.TestCodecDefinitions"
 require "test.TestMockFunction"
 require "test.TestRemoteMaps"
 require "test.TestStringUtils"

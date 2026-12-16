@@ -30,7 +30,10 @@
   `src/lppmk3`, `src/lpmmk3`, `src/lpx`, `src/lpm` and `src/lpmk2`): its
   controls, how it lights them and how it is switched to and from the layout the codec uses.
   A surface with fewer buttons than Launchnik puts controls on its Shift
-  layer (`src/lpcommon/lib/surface/shiftLayer.lua`).
+  layer (`src/lpcommon/lib/surface/shiftLayer.lua`). One codec definition
+  (`src/reason/codecs/novation/Launchpad for Launchnik.luacodec`) lists the
+  models of all of them, so they are built, installed and released together,
+  with one codec version (`src/lpcommon/config/constants.lua`).
 - **Launchpad Mini ↔ Launchpad Mini [MK3]**: the same controls
   (`src/lpcommon/config/sixteenButtonControls.lua`). The Mini's device
   turns its own numbers into the places the codec knows, and the codec's
