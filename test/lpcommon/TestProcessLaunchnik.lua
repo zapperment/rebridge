@@ -285,6 +285,8 @@ return function(device, suffix)
     state.present[press.buttonIndex(3, 1)] = true
     state.present[press.buttonIndex(4, 1)] = true
     for control, func in pairs(c.functionSelectButtons) do
+      -- another function is chosen
+      state["function"] = func == press.functionStop and press.functionMute or press.functionStop
       remote.clearMocks()
       lu.assertTrue(receive(controlChange, control, 127))
       local input = handledInput()

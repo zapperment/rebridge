@@ -96,7 +96,7 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - The button with the arrow pointing left, beside Shift, stands for Launchnik's back button and lights up as it does: vibrant white in clip picking, vibrant green in clip editing, vibrant yellow in fill-in editing, vibrant red in landing editing, dark in launch mode, where it does nothing.
 - The button above the second column of pads stands for Launchnik's forward button and lights up as it does: vibrant red in clip editing and vibrant blue in fill-in editing of a launch button that holds a clip, dark otherwise. It leads on to fill-in editing and from there to landing editing, where the pads stand for the clip's landing. In fill-in editing and landing editing the pad in row 2, column 8 switches the one-bar pattern of the fill-in or landing on and off.
 - The button to the left of the sixth row of pads stands for Launchnik's fill-in button: holding it holds that button down. It is dim white, and vibrant red while a fill-in plays.
-- The *Record* button at the bottom of the left-hand column (*Capture MIDI* with *Shift*) stands for Launchnik's record button (Launchnik 1.0.0d43 or later) and lights up as it does: dim white, vibrant red while you pick the clip to record into and until the recording is over. Press it, then a pad of a live track, to record into that clip from the next switch point to the one after it with Launchnik Rec'n'Run. It no longer switches Reason's recording on and off; *Play* still starts and stops the transport.
+- The *Record* button at the bottom of the left-hand column (*Capture MIDI* with *Shift*) stands for Launchnik's record button (Launchnik 1.0.0d43 or later) and lights up as it does: dim white, vibrant red while you pick the clip to record into, flashing red while the clip waits for the switch point at which it starts recording, and vibrant red again until the recording is over. Press it, then a pad of a live track, to record into that clip from the next switch point to the one after it with Launchnik Rec'n'Run. It no longer switches Reason's recording on and off; *Play* still starts and stops the transport.
 - The *Duplicate* button stands for Launchnik's duplicate button. On a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d44 or later), a pad can only be copied onto a pad of the same track, and Launchnik tells Launchnik Rec'n'Run to copy the recording along with it.
 - In clear mode, on a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d46 or later), clearing a pad that holds a clip, or its scene, also tells Launchnik Rec'n'Run to erase the recording of the pad's pattern.
 - Double-tapping the button that stands for Launchnik's clear button in launch mode, the second tap within 400 ms of the first, does what double-clicking it on Launchnik's panel does (Launchnik 1.0.0d51 or later): it enters clear mode and leaves it again, and Launchnik tells the Launchnik Rec'n'Run of the track it last recorded through to undo its newest change not yet kept, such as the take just recorded.
@@ -329,10 +329,14 @@ When adding the surface in Reason's settings (model “Launchpad Mini for Launch
 
 ## Launchpad MK2 with Launchnik
 
-The Launchpad MK2 has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in the same way, with these differences:
+The Launchpad MK2 has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
-- *User 1* and *User 2* stand for the clear and duplicate buttons.
 - *Mixer* is Shift.
+- With Shift held, the round buttons on the right are, from the top: nothing, the clear button, the duplicate button, the quantise button, and the function select buttons for stop, mute, solo and live. Double-tap the clear or quantise button with Shift held for both taps.
+- With Shift held, *Up* is Launchnik's record button. In record mode and while a clip records, *Up* is red, and while the clip waits to record, it flashes red, also without Shift. The surface has no button for Reason's recording.
+- *User 1* and *User 2* do nothing.
 - It has no logo that lights up: the light of *Session*, the setup button, shows Launchnik's mode colour.
+
+The user guide [Playing Launchnik with the Launchpad MK2](docs/launchnik-manuals/launchpad-mk2.md) describes it in full.
 
 Reason comes with a codec of its own for the Launchpad MK2, which does not control Launchnik. To tell the two apart, and so that both can be installed, this one's model is “Launchpad MK2 for Launchnik”, as the other Launchpads' models end in “for Launchnik” too. Choose that model when adding the surface in Reason's settings, and set its input and output to its only port, “Launchpad MK2”. Only one of the two codecs should be active for the Launchpad at a time, as both light its pads.

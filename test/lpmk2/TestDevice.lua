@@ -3,7 +3,6 @@ local lu = test.luaUnit
 local colours = require "src.lpcommon.lib.colour.config"
 local items = require "src.lpcommon.config.items"
 local launchnik = require "src.lpcommon.lib.launchnik._"
-local shared = require "src.lpcommon.config.sixteenButtonControls"
 local makeProcessSurface = require "src.lpcommon.remote.processMidi.surface"
 local device = require "src.lpmk2.device"
 local makeHarness = require "test.lpcommon.surfaceHarness"
@@ -38,15 +37,17 @@ function TestDeviceLPMK2:testSwitchesToSessionLayoutAndTurnsTheLightsOff()
 end
 
 -- the top row, from the left: Up, Down, Left, Right, Session, User 1,
--- User 2 and Mixer (see src/lpmk2/CONTEXT.md)
-function TestDeviceLPMK2:testHasTheControlsOfTheOtherSixteenButtonLaunchpads()
-  lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.clear, c.duplicate, c.shift },
-    { 91, 92, 93, 94, 95, 96, 97, 98 })
-  for name, control in pairs(shared) do
-    if name ~= "logo" then
-      lu.assertEquals(c[name], control, name)
-    end
-  end
+-- User 2 and Mixer (see src/lpmk2/GLOSSARY.md); User 1 and User 2 do
+-- nothing, the clear, duplicate and quantise buttons are on the Shift layer
+function TestDeviceLPMK2:testTheTopRow()
+  lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.shift },
+    { 91, 92, 93, 94, 95, 98 })
+  lu.assertEquals(c.unused, { 96, 97 })
+  lu.assertEquals({ c.shiftLayer[79], c.shiftLayer[69], c.shiftLayer[59] }, { c.clear, c.duplicate, c.quantise })
+  -- no button for Reason's recording; Shift and Up is Launchnik's record
+  -- button
+  lu.assertNil(c.record)
+  lu.assertEquals(c.shiftLayer[91], c.launchnikRecord)
 end
 
 -- it has no logo that lights up

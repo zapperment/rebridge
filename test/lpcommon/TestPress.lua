@@ -66,7 +66,6 @@ function TestPress:testFunctionSelectButtonChoosesItsFunction()
   lu.assertEquals(press.functionSelectButton(press.functionStop, press.functionSolo), { kind = "function", value = 2 })
   lu.assertEquals(press.functionSelectButton(press.functionMute, press.functionStop), { kind = "function", value = 0 })
   lu.assertEquals(press.functionSelectButton(press.functionLive, press.functionStop), { kind = "function", value = 0 })
-  lu.assertNil(press.functionSelectButton(press.functionStop, press.functionLive))
   lu.assertNil(press.functionSelectButton(press.functionStop, -1))
 end
 
@@ -74,6 +73,13 @@ function TestPress:testFunctionSelectButtonOfTheChosenFunctionChoosesLive()
   lu.assertEquals(press.functionSelectButton(press.functionStop, press.functionStop), { kind = "function", value = 3 })
   lu.assertEquals(press.functionSelectButton(press.functionMute, press.functionMute), { kind = "function", value = 3 })
   lu.assertEquals(press.functionSelectButton(press.functionSolo, press.functionSolo), { kind = "function", value = 3 })
+end
+
+-- the Launchpad MK2 has a function select button for live
+function TestPress:testFunctionSelectButtonForLiveChoosesLive()
+  lu.assertEquals(press.functionSelectButton(press.functionMute, press.functionLive), { kind = "function", value = 3 })
+  lu.assertEquals(press.functionSelectButton(press.functionLive, press.functionLive), { kind = "function", value = 3 })
+  lu.assertNil(press.functionSelectButton(press.functionStop, 4))
 end
 
 function TestPress:testLiveButtonSwitchesItsTrackLive()

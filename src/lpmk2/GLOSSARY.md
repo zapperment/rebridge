@@ -1,12 +1,12 @@
 # Launchpad MK2
 
 Vocabulary of the Launchpad MK2 remote codec for Reason. It drives Launchnik
-as the Launchpad Mini [MK3] codec does, with the same controls
-(`src/lpcommon/config/sixteenButtonControls.lua`) under other captions, and
-uses the words of the Pro [MK3] glossary (`src/lppmk3/CONTEXT.md`) and of
-the Mini [MK3] glossary (`src/lpmmk3/CONTEXT.md`), which this one only adds
+as the Launchpad Mini [MK3] codec does, but with controls of its own: its
+Shift layer has room for Launchnik's record button and a function select
+button for live. It uses the words of the Pro [MK3] glossary (`src/lppmk3/GLOSSARY.md`) and of
+the Mini [MK3] glossary (`src/lpmmk3/GLOSSARY.md`), which this one only adds
 to. The surface has the palette of the later Launchpads and the buttons of
-the Launchpad Mini (`src/lpm/CONTEXT.md`).
+the Launchpad Mini (`src/lpm/GLOSSARY.md`).
 
 ## Language
 
@@ -39,19 +39,46 @@ addresses into places and back (`lib/midi/address.lua`).
 _Avoid_: key, note number (for the place)
 
 **Shift**:
-The Mixer button, the last of the top row (place 98).
+The Mixer button, the last of the top row (place 98). It has no light.
 _Avoid_: Mixer button (in prose about Launchnik), modifier
+
+**Shift layer**:
+As on the Mini [MK3], but with other controls: the pads of the bottom row
+are the function buttons; the scene buttons, printed Volume, Pan, Send A,
+Send B, Stop, Mute, Solo and Record Arm from the top, are nothing, the
+clear button, the duplicate button, the quantise button, and the function
+select buttons for stop, mute, solo and live; the arrow pointing up is the
+record button. The top scene button is dark on the Shift layer.
+
+**Function select button**:
+One of the lowest four scene buttons on the Shift layer, for stop, mute, solo
+and live from the top. As on Launchnik's panel, pressing the one that is lit
+chooses live.
+_Avoid_: mode button
 
 **Setup button**:
 The Session button (place 95). It acts when it is let go. The surface has no
 logo that lights up, so its light shows Launchnik's mode colour.
 _Avoid_: settings button, Session button (in prose about Launchnik)
 
-**Clear button**, **Duplicate button**:
-The buttons printed User 1 (place 96) and User 2 (place 97). With Shift held, the duplicate button
-is the quantise button.
+**Clear button**, **Duplicate button**, **Quantise button**:
+The second, third and fourth scene buttons from the top, on the Shift layer.
+A double-tap of the clear button or of the quantise button is two taps with
+Shift held for both: a second tap without Shift is a press of the scene
+button.
 
-**Back button**, **Forward button**, **Fill-in button**, **Play button**,
-**Record button**, **Function button**, **Function select button**:
-As on the Mini [MK3]: the arrows of the top row, and pads and scene buttons
-on the Shift layer.
+**Record button**:
+The arrow pointing up on the Shift layer. It stands for Launchnik's record
+button, not for Reason's recording, which the surface cannot switch. From
+picking the record clip in record mode until the recording is over, the
+arrow pointing up shows the record button's light without Shift too.
+_Avoid_: transport record
+
+**Play button**:
+The arrow pointing up. It starts and stops Reason's transport.
+
+**Back button**, **Forward button**, **Fill-in button**, **Function button**:
+As on the Mini [MK3]: the arrows of the top row, and the pads of the bottom
+row on the Shift layer.
+
+The buttons printed User 1 and User 2 do nothing and are dark.

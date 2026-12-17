@@ -2,6 +2,7 @@ local const = require "src.lpcommon.config.constants"
 local col = require "src.lpcommon.lib.colour._"
 local launchnik = require "src.lpcommon.lib.launchnik._"
 local surface = require "src.lpcommon.lib.surface._"
+local recordLight = require "src.lpcommon.remote.deliverMidi.recordLight"
 
 
 -- the logo (the Novation logo of the Launchpad Pro [MK3], the LED on the
@@ -131,23 +132,6 @@ local function quantiseButtonColour(state)
     return col.config.white.dim
   end
   return col.config.off
-end
-
--- the record button shows the light of Launchnik's record button, which the
--- record state says: dark where a press cannot enter record mode (also while
--- no track can record, when a press only shows an alert box in Launchnik),
--- dim white while a press enters record mode, vibrant red in
--- record mode and while a record clip is armed or recording; it is dark while
--- no Launchnik is mapped
-
-local function recordButtonColour(state)
-  if not state.mapped or state.recordState == launchnik.press.recordInactive or state.recordState == launchnik.press.recordNoTrack then
-    return col.config.off
-  end
-  if state.recordState == launchnik.press.recordReady then
-    return col.config.white.dim
-  end
-  return col.config.red.vibrant
 end
 
 -- Launchnik's colours in its order, each with the palette entries for dim and
@@ -347,7 +331,11 @@ return function(device)
     end
     -- only surfaces with a button of their own for it have a record button
     if controls.launchnikRecord then
-      state.recordButtonColour = deliverColour(events, controls.launchnikRecord, recordButtonColour(state), state.recordButtonColour)
+      local key = recordLight.key(state)
+      if key ~= state.recordButtonLight then
+        append(events, recordLight.lights(controls.launchnikRecord, key))
+        state.recordButtonLight = key
+      end
     end
     state.fillInButtonColour = deliverColour(events, controls.fillIn,
       state.mapped and lightColour(state.fillInLight) or col.config.off, state.fillInButtonColour)

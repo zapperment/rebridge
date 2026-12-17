@@ -26,6 +26,9 @@ return function(device, suffix)
     if c.setup then
       table.insert(expected, makeColourEvent(c.setup, colours.off))
     end
+    for _, button in ipairs(c.unused or {}) do
+      table.insert(expected, makeColourEvent(button, colours.off))
+    end
     lu.assertEquals(padsOff(), expected)
   end
 end

@@ -3,7 +3,7 @@ local col = require "src.lpcommon.lib.colour._"
 -- makes the events that turn off every pad of the 8x8 grid of the device
 -- given and the scene button to the right of each row, row by row from the
 -- top, then the back button, the forward button, the fill-in button and the
--- setup button, if it sends MIDI; the Launchpad keeps them lit for as long as
+-- setup button, if it sends MIDI, and the buttons it has no use for; the Launchpad keeps them lit for as long as
 -- it is powered, so without these events, what the last session left lit
 -- would stay lit, although nothing lights it
 return function(device)
@@ -23,6 +23,11 @@ return function(device)
     end
     if controls.setup then
       table.insert(events, makeColourEvent(controls.setup, col.config.off))
+    end
+    -- buttons the codec has no use for, which a codec of the surface may have
+    -- lit before
+    for _, button in ipairs(controls.unused or {}) do
+      table.insert(events, makeColourEvent(button, col.config.off))
     end
     return events
   end
