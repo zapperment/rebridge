@@ -253,7 +253,8 @@ take on another job. While you hold it:
   Shift jobs: the function buttons, the clear, duplicate and quantise
   buttons, the function select buttons and Launchnik's record button.
 - Let go of Mixer and they show the clips, the interval meter and the play
-  button again.
+  button again. (One exception: from record mode until a recording is over,
+  ▲ stays red without Mixer, see [Recording clips](#recording-clips).)
 
 A pad or button you press while holding Mixer stays in its Shift job until
 you let go of it, even if you let go of Mixer first. You can therefore
@@ -538,8 +539,8 @@ Then let go of Mixer and press:
 
 Launchnik goes back to launch mode. Clearing is one step in Reason's undo
 history, and a cleared clip keeps its settings: switch it on again in setup
-mode and it comes back as it was. Press the clear button again, Session or
-◀ to leave clear mode without clearing anything.
+mode and it comes back as it was. Press the clear button again (Mixer + 2nd
+round button), Session or ◀ to leave clear mode without clearing anything.
 
 **Undo a recording:** hold Mixer and double-tap the 2nd round button in
 launch mode (the second tap within 0.4 seconds) to tell Launchnik Rec'n'Run
@@ -568,7 +569,8 @@ values, transitions, fill-in, landing, intro and outro. Whatever it held
 before is replaced. Names are not copied. Launchnik then goes back to
 launch mode.
 
-Press the duplicate button again, Session or ◀ to leave without copying.
+Press the duplicate button again (Mixer + 3rd round button), Session or ◀ to
+leave without copying.
 
 On a track whose output A is in Rec'n'Run mode, you can only copy a clip to
 another pad of the same track, and Rec'n'Run copies its recording along
@@ -782,6 +784,8 @@ alone           Play/     Fill-in  Back    Forward Setup     –       –      
                 Stop
 with Mixer      Launchnik –        –       –       –         –       –       –
                 record
+▲ light         green: play; red: record mode and recording;
+                flashing red: clip waits to record (also without Mixer)
 
 ROUND BUTTONS   launch scene 1–8 (top to bottom)
                 in clip picking: switch interval 16 / 8 / 4 / 2 / 1 bar, ½ bar, beat, immediate
