@@ -1,7 +1,9 @@
 local const = require "src.lpcommon.config.constants"
 local state = require "src.lpcommon.lib.state._"
 local col = require "src.lpcommon.lib.colour._"
+local launchnik = require "src.lpcommon.lib.launchnik._"
 local surface = require "src.lpcommon.lib.surface._"
+local recordLight = require "src.lpcommon.remote.deliverMidi.recordLight"
 
 local pulsing = const.colourBehaviour.pulsing
 
@@ -9,19 +11,46 @@ local pulsing = const.colourBehaviour.pulsing
 -- lib/surface/makeLight.lua) of the play and record buttons of the device
 -- given: dim and static while off, bright and pulsing while on; each change
 -- is delivered once
+--
+-- On a surface whose play button is Launchnik's record button with Shift
+-- held (controls.playShowsRecording, the Launchpad MK2), the play button
+-- shows the light of Launchnik's record button from picking the record clip
+-- in record mode until the recording is over, without Shift too.
 return function(device)
   local makeLight = surface.makeLight
   local playButton = device.controls.play
   local recordButton = device.controls.record
+  local playShowsRecording = device.controls.playShowsRecording == true
+
+  local function playLight()
+    local playing = state.get "transport.playing"
+    local colour = playing and col.config.green.vibrant or col.config.green.dim
+    return makeLight(playButton, colour, playing and pulsing or nil)
+  end
 
   return function()
     local events = {}
+    local launchnikState = launchnik.state
 
-    if state.hasChanged "transport.playing" then
-      local playing = state.update "transport.playing"
-      local colour = playing and col.config.green.vibrant or col.config.green.dim
-      local behaviour = playing and pulsing or nil
-      table.insert(events, makeLight(playButton, colour, behaviour))
+    local playingChanged = state.hasChanged "transport.playing"
+    if playingChanged then
+      state.update "transport.playing"
+    end
+
+    local shownRecordLight = launchnikState.playButtonRecordLight
+    local recordKey = nil
+    if playShowsRecording and recordLight.isRecording(launchnikState) then
+      recordKey = recordLight.key(launchnikState)
+    end
+    launchnikState.playButtonRecordLight = recordKey
+    if recordKey then
+      if recordKey ~= shownRecordLight then
+        for _, light in ipairs(recordLight.lights(playButton, recordKey)) do
+          table.insert(events, light)
+        end
+      end
+    elseif playingChanged or shownRecordLight then
+      table.insert(events, playLight())
     end
 
     -- a surface whose record button stands for Launchnik's has none for

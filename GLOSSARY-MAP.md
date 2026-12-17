@@ -19,7 +19,7 @@
   them in its own way and has lights of three colours only
 - [Launchpad MK2](./src/lpmk2/GLOSSARY.md): does the same with the Launchpad
   MK2, which has the buttons of the Mini and the colours of the later
-  Launchpads
+  Launchpads, with a Shift layer of its own
 
 ## Relationships
 
@@ -38,8 +38,10 @@
   (`src/lpcommon/config/sixteenButtonControls.lua`). The Mini's device
   turns its own numbers into the places the codec knows, and the codec's
   palette colours into red, amber and green (`src/lpm/lib/midi`).
-- **Launchpad MK2 ↔ Launchpad Mini**: the same controls, without a logo
-  that lights up (`src/lpcommon/config/sixteenButtonControlsWithoutLogo.lua`).
+- **Launchpad MK2 ↔ Launchpad Mini**: the same buttons, without a logo that
+  lights up, but other controls: the MK2 has its clear, duplicate and quantise
+  buttons, Launchnik's record button and a function select button for live
+  on its Shift layer (`src/lpmk2/config/controls.lua`).
   The MK2's device turns the control changes of its top row into the places
   the codec knows (`src/lpmk2/lib/midi`); its colours are the codec's own.
 - **Launchpad Mini [MK3] ↔ Launchpad X**: the same device but for its name

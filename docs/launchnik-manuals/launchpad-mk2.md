@@ -17,7 +17,7 @@ pre-release, the codecs and Launchnik have to match exactly.
 3. [The Launchpad at a glance](#the-launchpad-at-a-glance)
 4. [Launching clips](#launching-clips)
 5. [Launching scenes and reading the interval meter](#launching-scenes-and-reading-the-interval-meter)
-6. [Play and record](#play-and-record)
+6. [Starting and stopping the song](#starting-and-stopping-the-song)
 7. [The Mixer button: your Shift key](#the-mixer-button-your-shift-key)
 8. [Stop, mute, solo and live](#stop-mute-solo-and-live)
 9. [Fill-ins](#fill-ins)
@@ -25,11 +25,12 @@ pre-release, the codecs and Launchnik have to match exactly.
 11. [Changing the switch interval](#changing-the-switch-interval)
 12. [Clearing clips](#clearing-clips)
 13. [Duplicating clips and scenes](#duplicating-clips-and-scenes)
-14. [Quantising recordings](#quantising-recordings)
-15. [What the MK2 cannot do](#what-the-mk2-cannot-do)
-16. [Tips for playing live](#tips-for-playing-live)
-17. [Troubleshooting](#troubleshooting)
-18. [Quick reference](#quick-reference)
+14. [Recording clips](#recording-clips)
+15. [Quantising recordings](#quantising-recordings)
+16. [What the MK2 cannot do](#what-the-mk2-cannot-do)
+17. [Tips for playing live](#tips-for-playing-live)
+18. [Troubleshooting](#troubleshooting)
+19. [Quick reference](#quick-reference)
 
 ---
 
@@ -110,23 +111,23 @@ track you select. See [Tips for playing live](#tips-for-playing-live).
 
 ```
    ▲      ▼      ◀      ▶   Session  User 1  User 2  Mixer
-  Play  Fill-in  Back  Fwd   Setup   Clear    Dupl.  Shift
+  Play  Fill-in  Back  Fwd   Setup     –       –     Shift
  ┌───┬───┬───┬───┬───┬───┬───┬───┐
- │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │  ●  scene 1
+ │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │  ●  scene 1   (Shift: –)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 2
+ │   │   │   │   │   │   │   │   │  ●  scene 2   (Shift: CLEAR)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 3
+ │   │   │   │   │   │   │   │   │  ●  scene 3   (Shift: DUPLICATE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │ launch buttons    │   │  ●  scene 4
+ │   │   │ launch buttons    │   │  ●  scene 4   (Shift: QUANTISE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │ tracks 1–8 →      │   │  ●  scene 5
+ │   │   │ tracks 1–8 →      │   │  ●  scene 5   (Shift: STOP)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 6   (Shift: STOP)
+ │   │   │   │   │   │   │   │   │  ●  scene 6   (Shift: MUTE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
  │   │   │   │   │   │   │   │   │  ●  scene 7   (Shift: SOLO)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 8   (Shift: MUTE)
+ │   │   │   │   │   │   │   │   │  ●  scene 8   (Shift: LIVE)
  └───┴───┴───┴───┴───┴───┴───┴───┘
    (Shift: the bottom row of pads are the function buttons)
 ```
@@ -143,8 +144,7 @@ they do something else:
 | ◀ (left arrow) | Back button |
 | ▶ (right arrow) | Forward button |
 | Session | Setup button; its light shows which mode Launchnik is in |
-| User 1 | Clear button |
-| User 2 | Duplicate button |
+| User 1, User 2 | Nothing |
 | Mixer | Shift: hold it to reach the buttons below |
 
 **While you hold Mixer:**
@@ -152,15 +152,19 @@ they do something else:
 | Button | What it does with Launchnik |
 |---|---|
 | The bottom row of pads | The function buttons of tracks 1 to 8 (stop, mute, solo or live) |
-| 6th round button from the top | Chooses the function **stop** |
-| 7th round button from the top | Chooses the function **solo** |
-| 8th round button (the bottom one) | Chooses the function **mute** |
-| ▲ (up arrow) | Switches Reason's recording on and off |
-| User 2 | Quantise button |
+| 1st round button (the top one) | Nothing |
+| 2nd round button | Clear button |
+| 3rd round button | Duplicate button |
+| 4th round button | Quantise button |
+| 5th round button | Chooses the function **stop** |
+| 6th round button | Chooses the function **mute** |
+| 7th round button | Chooses the function **solo** |
+| 8th round button (the bottom one) | Chooses the function **live** |
+| ▲ (up arrow) | Launchnik's record button |
 
 Launchnik has more buttons than the MK2, so a few of them live on this
 **Shift layer**. Remember that the captions printed on the round buttons
-(Stop, Mute, Solo, Record Arm and so on) mean nothing here. Go by position.
+(Volume, Pan, Stop, Mute and so on) mean nothing here. Go by position.
 
 ---
 
@@ -225,18 +229,18 @@ position is. Before the start of the song, and with the interval set to
 
 ---
 
-## Play and record
+## Starting and stopping the song
 
 | Button | What it does | Its light |
 |---|---|---|
-| ▲ | Starts Reason's transport; when it is playing, stops it | dim green when stopped, bright pulsing green when playing |
-| Mixer + ▲ | Switches Reason's recording on and off | dim red when off, bright pulsing red when recording |
-
-These are Reason's own transport buttons. Mixer + ▲ does **not** use
-Launchnik's record button for recording clips into Launchnik Rec'n'Run. See
-[What the MK2 cannot do](#what-the-mk2-cannot-do).
+| ▲ | Starts Reason's transport; when it is playing, stops it | dim green when stopped, bright pulsing green when playing; red or flashing red from record mode until the recording is over (see [Recording clips](#recording-clips)) |
 
 Remember: when the transport stops, any clip still queued starts at once.
+
+The MK2 has no button for Reason's own recording; use Reason's transport
+panel or your computer keyboard for that. Mixer + ▲ is Launchnik's record
+button, for recording clips with Launchnik Rec'n'Run (see
+[Recording clips](#recording-clips)).
 
 ---
 
@@ -245,10 +249,11 @@ Remember: when the transport stops, any clip still queued starts at once.
 Hold **Mixer** (the last button of the top row) and some pads and buttons
 take on another job. While you hold it:
 
-- The bottom row of pads and the three lowest round buttons show the lights
-  of their Shift jobs, the function buttons and the function select
-  buttons.
-- Let go of Mixer and they show the clips and the interval meter again.
+- The bottom row of pads, the round buttons and ▲ show the lights of their
+  Shift jobs: the function buttons, the clear, duplicate and quantise
+  buttons, the function select buttons and Launchnik's record button.
+- Let go of Mixer and they show the clips, the interval meter and the play
+  button again.
 
 A pad or button you press while holding Mixer stays in its Shift job until
 you let go of it, even if you let go of Mixer first. You can therefore
@@ -266,22 +271,24 @@ On the MK2:
 
 - the function buttons are the **bottom row of pads while you hold
   Mixer**;
-- you choose the function with the **three lowest round buttons while you
+- you choose the function with the **lowest four round buttons while you
   hold Mixer**.
+
+Let go of Mixer and the bottom row launches clips again, whatever function
+you have chosen.
 
 ### Choosing the function
 
 | Hold Mixer and press… | Function | Function buttons light… |
 |---|---|---|
-| 6th round button from the top | **Stop** | red |
-| 7th round button from the top | **Solo** | blue |
-| 8th round button (bottom) | **Mute** | yellow |
-| the one that is already lit | **Live** | cyan |
+| 5th round button from the top | **Stop** | red |
+| 6th round button | **Mute** | yellow |
+| 7th round button | **Solo** | blue |
+| 8th round button (bottom) | **Live** | cyan |
 
-The chosen function's button lights in its colour; the other two are dim
-white. Pressing the lit one again takes you to **live**, in which all three
-are dim white, as with a Launchpad in Ableton Live. A song always opens in
-live.
+While you hold Mixer, the chosen function's round button lights in its
+colour; the other three are dim white. Pressing the lit one again chooses
+**live**, as on Launchnik's panel. A song always opens in live.
 
 Choosing a function never changes what is playing. It only changes what the
 function buttons do.
@@ -317,8 +324,8 @@ it plays.
 
 ### Solo
 
-Hold Mixer and press a track's function button to **solo** it. Every other
-track goes silent at once:
+Hold Mixer and press a track's function button to **solo** it. Every
+other track goes silent at once:
 
 - Like mutes, solos end by themselves at the next switch point.
 - You can solo several tracks at once.
@@ -383,7 +390,7 @@ it. Its light shows where you are:
 | blue | landing editing |
 | pink | intro editing |
 | turquoise | outro editing, or quantise mode |
-| red | clear mode |
+| red | clear mode or record mode |
 | fuchsia | duplicate mode |
 | cyan | quantise setup |
 
@@ -517,37 +524,42 @@ in clip picking if you are unsure.
 
 ## Clearing clips
 
-Press **User 1** (the clear button) to enter **clear mode**. User 1 and
-Session turn red:
+The clear button is the **2nd round button while you hold Mixer**. Hold
+Mixer and press it to enter **clear mode**. The button (while you hold
+Mixer) and Session turn red, and:
 
 - every pad with a clip flashes in its colour;
 - every round button whose scene holds a clip flashes red.
 
-Then press:
+Then let go of Mixer and press:
 
 - **a pad** to clear that clip. If it was playing, its track stops at once.
 - **a round button** to clear its whole scene.
 
 Launchnik goes back to launch mode. Clearing is one step in Reason's undo
 history, and a cleared clip keeps its settings: switch it on again in setup
-mode and it comes back as it was. Press User 1 again, Session or ◀ to leave
-clear mode without clearing anything.
+mode and it comes back as it was. Press the clear button again, Session or
+◀ to leave clear mode without clearing anything.
 
-**Double-tap User 1** in launch mode (the second tap within 0.4 seconds) to
-tell Launchnik
-Rec'n'Run to undo your last recording, as its UNDO button does. Double-tap
-again to undo the one before.
+**Undo a recording:** hold Mixer and double-tap the 2nd round button in
+launch mode (the second tap within 0.4 seconds) to tell Launchnik Rec'n'Run
+to undo your last recording, as its UNDO button does. Double-tap again to
+undo the one before.
+
+> **Careful:** keep Mixer held for **both** taps. Without Mixer, the second
+> tap is a press of the scene button, and in clear mode that clears scene 2.
 
 ---
 
 ## Duplicating clips and scenes
 
-Press **User 2** (the duplicate button) to enter **duplicate mode**. User 2
-and Session turn fuchsia.
+The duplicate button is the **3rd round button while you hold Mixer**. Hold
+Mixer and press it to enter **duplicate mode**. The button (while you hold
+Mixer) and Session turn fuchsia.
 
 1. **Pick the source.** Pads with clips flash in their colour, and scenes
    with clips flash fuchsia. Press the pad or round button you want to
-   copy.
+   copy, without Mixer.
 2. **Pick the destination.** Press where the copy goes: another pad, or
    another round button if you copied a scene.
 
@@ -556,7 +568,7 @@ values, transitions, fill-in, landing, intro and outro. Whatever it held
 before is replaced. Names are not copied. Launchnik then goes back to
 launch mode.
 
-Press User 2 again, Session or ◀ to leave without copying.
+Press the duplicate button again, Session or ◀ to leave without copying.
 
 On a track whose output A is in Rec'n'Run mode, you can only copy a clip to
 another pad of the same track, and Rec'n'Run copies its recording along
@@ -564,17 +576,69 @@ with it.
 
 ---
 
+## Recording clips
+
+With Launchnik Rec'n'Run you can record what you play on a MIDI keyboard
+into a clip, all from the Launchpad. Launchnik's README explains how to
+connect Rec'n'Run. On the Launchpad you need:
+
+- a **live** track (hold Mixer, press the 8th round button for the
+  function live, then the track's bottom pad, so that it lights bright
+  cyan);
+- whose output A is in **Rec'n'Run mode**.
+
+Launchnik's record button is **▲ while you hold Mixer**. Hold Mixer to see
+its light:
+
+| ▲ with Mixer held | Meaning |
+|---|---|
+| dark | No track can record. |
+| dim white | Press to enter record mode. |
+| red | Record mode: pick the clip to record into. |
+| flashing red | The clip waits for the switch point to start recording. |
+| red | Recording. |
+
+From record mode until the recording is over, ▲ shows this light **without
+Mixer too**, so you can see at a glance when the take starts and ends. Once
+the recording is over, or you leave record mode without picking a clip, ▲
+shows the play button again.
+
+1. Hold Mixer and press ▲. ▲ and Session turn red, and Launchnik is in
+   **record mode**: every pad of a track that can record flashes, in its clip's
+   colour or, if empty, in white.
+2. Press the pad to record into. It is launched, as usual; an empty one
+   gets a new clip. Launchnik goes back to launch mode, and the pad
+   flashes.
+3. ▲ flashes red. At the next switch point, Rec'n'Run starts recording
+   into the clip, and ▲ turns steady red. At the switch point after that
+   the recording stops, Rec'n'Run plays on what you recorded, and ▲ is
+   green again.
+
+Hold Mixer and press ▲ again to call recording off before it starts, or to
+end it at once. ◀ leaves record mode without picking anything.
+
+Messed up the take? Hold Mixer and double-tap the 2nd round button (see
+[Clearing clips](#clearing-clips)). Remember to click a button on Rec'n'Run
+(such as KEEP) before you save the song.
+
+If no track can record, Mixer + ▲ only shows a hint on Launchnik's big
+display, saying what is missing.
+
+---
+
 ## Quantising recordings
 
 This is for tracks recorded with Launchnik Rec'n'Run, whose output A is in
-Rec'n'Run mode. The quantise button is **User 2 while you hold Mixer**.
+Rec'n'Run mode. The quantise button is the **4th round button while you
+hold Mixer**.
 
 ### Quantising a clip
 
-1. Hold Mixer and press User 2. The button and Session turn turquoise.
-   Pads with Rec'n'Run clips flash, and so do their scenes' round buttons.
-2. Press a pad to quantise its recording, or a round button to quantise
-   every one in its scene.
+1. Hold Mixer and press the 4th round button. The button (while you hold
+   Mixer) and Session turn turquoise. Pads with Rec'n'Run clips flash, and
+   so do their scenes' round buttons.
+2. Press a pad to quantise its recording, or, without Mixer, a round button
+   to quantise every one in its scene.
 
 Rec'n'Run keeps your notes as you played them and quantises them as it
 plays them back, so you can change your mind later. Remember to click a
@@ -585,8 +649,9 @@ shows a hint on Launchnik's big display.
 
 ### Baking
 
-**Hold Mixer and double-tap User 2** in launch mode (the second tap within
-0.4 seconds, Mixer still held) to bake the last recording: Rec'n'Run
+**Hold Mixer and double-tap the 4th round button** in launch mode (the
+second tap within 0.4 seconds, Mixer held for both taps: without it, the
+second tap quantises scene 4) to bake the last recording: Rec'n'Run
 fixes the notes recorded so far where their quantisation puts them. You
 can then quantise the next overdub differently, for example kick drum on
 1/4, then hi-hats on 1/8.
@@ -594,7 +659,8 @@ can then quantise the next overdub differently, for example kick drum on
 ### Quantise setup: the default quantisation
 
 1. Press **Session** to enter clip picking.
-2. Hold Mixer and press User 2. Session and User 2 turn cyan.
+2. Hold Mixer and press the 4th round button. Session and the button turn
+   cyan.
 3. The top two rows of pads are now the settings:
 
 | | Pad 1 | Pads 2–7 | Pad 8 |
@@ -604,7 +670,8 @@ can then quantise the next overdub differently, for example kick drum on
 
 Pad 8 of row 1 steps through OFF (dim red), ON (bright green) and AUTO
 (bright orange). With AUTO, new recordings are quantised by themselves once
-they are over. ◀, or Mixer + User 2, takes you back to clip picking;
+they are over. ◀, or Mixer + the 4th round button, takes you back to clip
+picking;
 Session back to launch mode.
 
 ---
@@ -614,12 +681,8 @@ Session back to launch mode.
 A few of Launchnik's features are only on the panel, or only on the bigger
 Launchpads:
 
-- **Recording clips (Launchnik's record mode).** The MK2 has no button for
-  Launchnik's record button. To pick a clip to record into with Rec'n'Run,
-  click Launchnik's record button with the mouse. Once the record clip is
-  picked, the rest of the take needs no mouse: launching, fill-ins, undoing
-  with a double-tap on User 1. Mixer + ▲ is Reason's record button, not
-  Launchnik's.
+- **Reason's recording.** The MK2 has no button for switching Reason's own
+  recording on and off. Mixer + ▲ is Launchnik's record button.
 - **Showing a clip without launching it.** On the Launchpad Pro models,
   Shift + pad shows a clip on Launchnik's big display without launching it.
   On the MK2, Mixer is needed for the Shift layer, so this is not available.
@@ -650,8 +713,8 @@ makes it.
 point, so you can see what is coming. Got it wrong? Press another pad on
 the same track, or the playing pad to cancel.
 
-**Breaks without stress.** Choose mute or solo once, before the set
-(Mixer + bottom or 7th round button). During the song, hold Mixer and tap a
+**Breaks without stress.** Choose mute or solo once, before the song
+(Mixer + 6th or 7th round button). During the song, hold Mixer and tap a
 track's bottom pad to drop it out. It comes back by itself at the next
 switch point, exactly on the downbeat.
 
@@ -701,30 +764,37 @@ restart Reason.
 The song is not playing through a switch point. Start the transport, or
 check your loop (see [Tips for playing live](#tips-for-playing-live)).
 
-**The bottom row and the lowest round buttons change colour when I hold
-Mixer.**
-That is the Shift layer showing the function buttons and function select
-buttons. Let go of Mixer to see the clips and the interval meter again.
+**The round buttons and the bottom row change colour when I hold Mixer.**
+That is the Shift layer showing the buttons it holds. Let go of Mixer to
+see the clips and the interval meter again.
+
+**I double-tapped to undo, and scene 2 was cleared.**
+Mixer was not held for the second tap. Keep it held for both taps. Undo the
+clear in Reason (Edit > Undo) to get the clips back.
 
 ---
 
 ## Quick reference
 
 ```
-TOP ROW         ▲        ▼        ◀       ▶       Session   User 1   User 2      Mixer
-alone           Play/    Fill-in  Back    Forward Setup     Clear    Duplicate   (Shift)
+TOP ROW         ▲         ▼        ◀       ▶       Session   User 1  User 2  Mixer
+alone           Play/     Fill-in  Back    Forward Setup     –       –       (Shift)
                 Stop
-with Mixer      Record   –        –       –       –         –        Quantise    –
+with Mixer      Launchnik –        –       –       –         –       –       –
+                record
 
 ROUND BUTTONS   launch scene 1–8 (top to bottom)
                 in clip picking: switch interval 16 / 8 / 4 / 2 / 1 bar, ½ bar, beat, immediate
-with Mixer      6th: STOP   7th: SOLO   8th: MUTE   (press the lit one again: LIVE)
+with Mixer      1st: –   2nd: CLEAR   3rd: DUPLICATE   4th: QUANTISE
+                5th: STOP   6th: MUTE   7th: SOLO   8th: LIVE
+                (pressing the lit one again: LIVE)
 
 PADS            launch clips (column = track, row = scene)
 with Mixer      bottom row: function buttons of tracks 1–8
 
-DOUBLE-TAPS     User 1: undo last Rec'n'Run recording
-                Mixer + User 2: bake last recording
+DOUBLE-TAPS     Mixer + 2nd round button: undo last Rec'n'Run recording
+(Mixer held     Mixer + 4th round button: bake last recording
+ for both)
 
 HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to clip picking
 ```
@@ -738,7 +808,7 @@ HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to 
 | blue | landing editing |
 | pink | intro editing |
 | turquoise | outro editing / quantise mode |
-| red | clear mode |
+| red | clear mode, record mode |
 | fuchsia | duplicate mode |
 | cyan | quantise setup |
 

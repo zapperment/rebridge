@@ -42,7 +42,6 @@ local functionStop = 0
 local functionMute = 1
 local functionSolo = 2
 local functionLive = 3
-local functionSelectCount = 3
 
 local setupLaunchMode = 0
 local setupClipPicking = 1
@@ -753,10 +752,11 @@ local function functionButton(func, track, trackHasClips, pressed, isLive)
 end
 
 -- a press of the function select button of function button (stop, mute or
--- solo) while current is chosen: chooses its function, or live if that is
--- chosen already
+-- solo, or live on a surface with a function select button for it, the
+-- Launchpad MK2) while current is chosen: chooses its function, or live if
+-- that is chosen already
 local function functionSelectButton(current, button)
-  if button < 0 or button >= functionSelectCount then
+  if button < 0 or button > functionLive then
     return nil
   end
   return { kind = "function", value = button == current and functionLive or button }

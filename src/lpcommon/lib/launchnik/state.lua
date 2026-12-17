@@ -53,7 +53,13 @@ function state.reset()
   -- the quantisation item: Launchnik's default quantisation and quantise
   -- setting (see launchnik.press.packQuantisation)
   state.quantisation = 76
-  state.recordButtonColour = 0
+  -- what the record button last showed (see
+  -- remote/deliverMidi/recordLight.lua), which is dark to begin with; and,
+  -- on a surface whose play button shows the record button's light from
+  -- picking the record clip until the recording is over, what that last
+  -- showed: the record button's light, or nil for the play button's
+  state.recordButtonLight = "off"
+  state.playButtonRecordLight = nil
   -- the colours last delivered to the fill-in button and the forward button,
   -- which are dark to begin with
   state.fillInButtonColour = 0

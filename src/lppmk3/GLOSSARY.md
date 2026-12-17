@@ -136,11 +136,12 @@ whose shifted function the surface calls Capture MIDI. It stands for the
 record button of Launchnik: pressing it means what a click on that button
 means, which Launchnik's record state tells the codec, and it shows the same
 light: dark where a press cannot enter record mode, dim white while it can,
-vibrant red in record mode and while a record clip is armed or recording.
+vibrant red in record mode and while a record clip is recording, flashing
+red while one is armed.
 While no live track's output A is in Rec'n'Run mode, a press only makes
 Launchnik show an alert box. A press of a pad in record mode picks the
-record clip. It does not switch Reason's recording; the other Launchpads keep a
-button for that.
+record clip. It does not switch Reason's recording; the other Launchpads but the
+Launchpad MK2 keep a button for that.
 _Avoid_: Capture MIDI button (in prose about Launchnik), transport record
 
 **Duplicate button**:
