@@ -113,21 +113,21 @@ track you select. See [Tips for playing live](#tips-for-playing-live).
    ▲      ▼      ◀      ▶   Session  User 1  User 2  Mixer
   Play  Fill-in  Back  Fwd   Setup     –       –     Shift
  ┌───┬───┬───┬───┬───┬───┬───┬───┐
- │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │  ●  scene 1   (Shift: –)
+ │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │  ● Volume     scene 1   (Shift: –)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 2   (Shift: CLEAR)
+ │   │   │   │   │   │   │   │   │  ● Pan        scene 2   (Shift: CLEAR)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 3   (Shift: DUPLICATE)
+ │   │   │   │   │   │   │   │   │  ● Send A     scene 3   (Shift: DUPLICATE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │ launch buttons    │   │  ●  scene 4   (Shift: QUANTISE)
+ │   │   │ launch buttons    │   │  ● Send B     scene 4   (Shift: QUANTISE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │ tracks 1–8 →      │   │  ●  scene 5   (Shift: STOP)
+ │   │   │ tracks 1–8 →      │   │  ● Stop       scene 5   (Shift: STOP)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 6   (Shift: MUTE)
+ │   │   │   │   │   │   │   │   │  ● Mute       scene 6   (Shift: MUTE)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 7   (Shift: SOLO)
+ │   │   │   │   │   │   │   │   │  ● Solo       scene 7   (Shift: SOLO)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ●  scene 8   (Shift: LIVE)
+ │   │   │   │   │   │   │   │   │  ● Record Arm scene 8   (Shift: LIVE)
  └───┴───┴───┴───┴───┴───┴───┴───┘
    (Shift: the bottom row of pads are the function buttons)
 ```
@@ -152,19 +152,22 @@ they do something else:
 | Button | What it does with Launchnik |
 |---|---|
 | The bottom row of pads | The function buttons of tracks 1 to 8 (stop, mute, solo or live) |
-| 1st round button (the top one) | Nothing |
-| 2nd round button | Clear button |
-| 3rd round button | Duplicate button |
-| 4th round button | Quantise button |
-| 5th round button | Chooses the function **stop** |
-| 6th round button | Chooses the function **mute** |
-| 7th round button | Chooses the function **solo** |
-| 8th round button (the bottom one) | Chooses the function **live** |
+| 1st round button (Volume, the top one) | Nothing |
+| 2nd round button (Pan) | Clear button |
+| 3rd round button (Send A) | Duplicate button |
+| 4th round button (Send B) | Quantise button |
+| 5th round button (Stop) | Chooses the function **stop** |
+| 6th round button (Mute) | Chooses the function **mute** |
+| 7th round button (Solo) | Chooses the function **solo** |
+| 8th round button (Record Arm, the bottom one) | Chooses the function **live** |
 | ▲ (up arrow) | Launchnik's record button |
 
 Launchnik has more buttons than the MK2, so a few of them live on this
-**Shift layer**. Remember that the captions printed on the round buttons
-(Volume, Pan, Stop, Mute and so on) mean nothing here. Go by position.
+**Shift layer**. The captions printed on the round buttons, from the top
+Volume, Pan, Send A, Send B, Stop, Mute, Solo and Record Arm, are Novation's.
+Stop, Mute and Solo do what they say while you hold Mixer; for the others,
+go by position: Volume does nothing, Pan is clear, Send A duplicate, Send B
+quantise and Record Arm live.
 
 ---
 

@@ -377,11 +377,12 @@ While Mixer is held down:
 
   pads of the bottom row  function buttons of the eight tracks
   scene buttons, from the top:
-    1st                   nothing
-    2nd                   clear button (double-tap: undo)
-    3rd                   duplicate button
-    4th                   quantise button (double-tap: bake)
-    5th to 8th            choose the function: stop, mute, solo, live
+    Volume                nothing
+    Pan                   clear button (double-tap: undo)
+    Send A                duplicate button
+    Send B                quantise button (double-tap: bake)
+    Stop, Mute, Solo      choose the function: stop, mute, solo
+    Record Arm            choose the function live
   Up arrow                Launchnik's record button: red in record mode,
                           flashing red while the clip waits to record,
                           red while it records (also without Mixer)

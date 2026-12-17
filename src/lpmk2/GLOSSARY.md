@@ -44,7 +44,8 @@ _Avoid_: Mixer button (in prose about Launchnik), modifier
 
 **Shift layer**:
 As on the Mini [MK3], but with other controls: the pads of the bottom row
-are the function buttons; the scene buttons are, from the top, nothing, the
+are the function buttons; the scene buttons, printed Volume, Pan, Send A,
+Send B, Stop, Mute, Solo and Record Arm from the top, are nothing, the
 clear button, the duplicate button, the quantise button, and the function
 select buttons for stop, mute, solo and live; the arrow pointing up is the
 record button. The top scene button is dark on the Shift layer.
