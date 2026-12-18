@@ -10,6 +10,10 @@ return {
   const = const,
   controls = controls,
   midi = midi,
+  -- the user picks the MIDI channel of the programmer layout on the surface's
+  -- setup page; the codec lights the pads and buttons by SysEx message, which
+  -- has no channel, and takes their presses on any channel
+  anyMidiChannel = true,
   prepareForUse = function()
     return {
       -- standalone mode, rather than Ableton Live mode, and in it the
