@@ -38,6 +38,11 @@ return function(device)
       return false
     end
     local status, value = ret.x, ret.z
+    -- a device whose user picks the MIDI channel on the surface itself
+    -- receives from any channel
+    if device.anyMidiChannel and status >= noteOff and status < 240 then
+      status = status - status % 16
+    end
     -- a pad that is let go may send a note off rather than a note on with
     -- velocity 0
     if status == noteOff then
