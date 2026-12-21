@@ -105,6 +105,9 @@ return function(device)
   local clearButton = controls.clear
   local duplicateButton = controls.duplicate
   local quantiseButton = controls.quantise
+  -- on surfaces with a button of its own for undo, a double-tap on the clear
+  -- button is no undo
+  local undoButton = controls.undo
   -- Launchnik's record button, on surfaces that have a button for it
   local recordButton = controls.launchnikRecord
   local setupButton = controls.setup
@@ -252,10 +255,11 @@ return function(device)
       return true
     end
     -- a second tap soon after the one that entered clear mode is a
-    -- double-tap, which leaves it and tells Launchnik to undo
+    -- double-tap, which leaves it and tells Launchnik to undo, unless the
+    -- surface has an undo button
     if isButton and control == clearButton then
       local now = remote.get_time_ms()
-      local doubleTap = state.clearPressedAt ~= nil and now - state.clearPressedAt < press.doubleTapMilliseconds
+      local doubleTap = not undoButton and state.clearPressedAt ~= nil and now - state.clearPressedAt < press.doubleTapMilliseconds
       state.clearPressedAt = state.setup == press.setupLaunchMode and now or nil
       if doubleTap and state.setup == press.setupClearMode then
         for _, change in ipairs(press.clearButtonDoubleTap(state.setup, state.duplicate)) do
@@ -284,6 +288,12 @@ return function(device)
         return true
       end
       write(input, press.quantiseButton(state.setup, hasRecNRunTrack, state.duplicate))
+      return true
+    end
+    if undoButton and isButton and control == undoButton then
+      if value > 0 then
+        write(input, press.undoButton(state.setup, press.hasRecNRunTrack(state.cvModes), state.duplicate))
+      end
       return true
     end
     if recordButton and isButton and control == recordButton then

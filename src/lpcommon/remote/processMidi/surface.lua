@@ -10,10 +10,9 @@ local controlChange = 176
 
 -- makes the handler of the MIDI of the remote surface (Launchpad) given (see
 -- src/lppmk3/device.lua): pads and buttons arrive on its MIDI port; what
--- arrives on another port is the device's to handle, if it handles any, and
--- is swallowed otherwise: a port used in both directions, like an IAC bus,
--- sends back whatever the codec sends to it, and the colour events of the
--- buttons would otherwise count as presses of them
+-- arrives on another port is swallowed: a port used in both directions, like
+-- an IAC bus, sends back whatever the codec sends to it, and the colour
+-- events of the buttons would otherwise count as presses of them
 --
 -- The handlers of the pads and buttons get an input rather than the MIDI
 -- event: its time stamp, the control that was pressed or let go (which, with
@@ -28,9 +27,6 @@ return function(device)
 
   return function(event)
     if event.port ~= const.ports.surface then
-      if device.processOtherPort then
-        device.processOtherPort(event)
-      end
       return true
     end
     local ret = remote.match_midi("xx yy zz", event)

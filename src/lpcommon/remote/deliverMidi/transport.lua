@@ -9,8 +9,11 @@ local pulsing = const.colourBehaviour.pulsing
 
 -- makes what the codec calls regularly to work out the lights (see
 -- lib/surface/makeLight.lua) of the play and record buttons of the device
--- given: dim and static while off, bright and pulsing while on; each change
--- is delivered once
+-- given: dim and static while off, bright and pulsing while on; and of its
+-- click button, on surfaces that have one: dim white while Reason's
+-- metronome is off, like the other buttons beside it, vibrant yellow while
+-- it is on, static either way, so as not to draw the eye from the interval
+-- meter; each change is delivered once
 --
 -- On a surface whose play button is Launchnik's record button with Shift
 -- held (controls.playShowsRecording, the Launchpad MK2), the play button
@@ -20,6 +23,7 @@ return function(device)
   local makeLight = surface.makeLight
   local playButton = device.controls.play
   local recordButton = device.controls.record
+  local clickButton = device.controls.click
   local playShowsRecording = device.controls.playShowsRecording == true
 
   local function playLight()
@@ -60,6 +64,11 @@ return function(device)
       local colour = recording and col.config.red.vibrant or col.config.red.dim
       local behaviour = recording and pulsing or nil
       table.insert(events, makeLight(recordButton, colour, behaviour))
+    end
+
+    if clickButton and state.hasChanged "transport.click" then
+      local click = state.update "transport.click"
+      table.insert(events, makeLight(clickButton, click and col.config.yellow.vibrant or col.config.white.dim))
     end
 
     return events

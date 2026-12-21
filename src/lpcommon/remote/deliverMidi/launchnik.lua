@@ -134,6 +134,17 @@ local function quantiseButtonColour(state)
   return col.config.off
 end
 
+-- the undo button, on surfaces with a button of its own for undo, is dim
+-- white in launch mode while a track's output A is in Rec'n'Run mode, and
+-- dark elsewhere, where it does nothing, and while no Launchnik is mapped
+
+local function undoButtonColour(state)
+  if state.mapped and state.setup == launchnik.press.setupLaunchMode and launchnik.press.hasRecNRunTrack(state.cvModes) then
+    return col.config.white.dim
+  end
+  return col.config.off
+end
+
 -- Launchnik's colours in its order, each with the palette entries for dim and
 -- vibrant; white has no entry called vibrant
 local palette = {
@@ -328,6 +339,9 @@ return function(device)
     -- only surfaces with a button for it have a quantise button
     if controls.quantise then
       state.quantiseButtonColour = deliverColour(events, controls.quantise, quantiseButtonColour(state), state.quantiseButtonColour)
+    end
+    if controls.undo then
+      state.undoButtonColour = deliverColour(events, controls.undo, undoButtonColour(state), state.undoButtonColour)
     end
     -- only surfaces with a button of their own for it have a record button
     if controls.launchnikRecord then

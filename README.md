@@ -92,10 +92,10 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it (Launchnik 1.0.0d31 or later). An empty pad and a scene button do nothing while *Shift* is held.
 - The eight track buttons in the upper row beneath the pads stand for Launchnik's function buttons and light up as they do. In the live function, which a song opens with, they are the live buttons: dim cyan, or vibrant cyan while their track is live, and a press switches the track live or not (Launchnik 1.0.0d38 or later). In the stop function they are the stop buttons: dark for a track without clips, dim red while it is stopped, vibrant red while a clip plays, flashing while it is about to stop. In mute and solo function they are yellow and blue.
 - The buttons Mute, Solo and Stop Clip in the lower row choose the function and show which one is chosen. Press the one that is lit to choose live, in which none of them is lit, as with a Launchpad in Ableton Live.
-- The Setup button at the bottom left stands for Launchnik's setup button and acts when it is released. The Novation logo shows the colour of the step of setup mode: green, yellow, red or blue, and white in launch mode.
+- *Session*, in the top row, stands for Launchnik's setup button and acts when it is released, as on the Launchpad Pro and the Launchpad MK2. It and the Novation logo show Launchnik's mode colour: white in launch mode, and a colour of its own for each step of setup mode. The surface's own *Setup* button, at the bottom left, does nothing.
 - The button with the arrow pointing left, beside Shift, stands for Launchnik's back button and lights up as it does: vibrant white in clip picking, vibrant green in clip editing, vibrant yellow in fill-in editing, vibrant red in landing editing, dark in launch mode, where it does nothing.
 - The button above the second column of pads stands for Launchnik's forward button and lights up as it does: vibrant red in clip editing and vibrant blue in fill-in editing of a launch button that holds a clip, dark otherwise. It leads on to fill-in editing and from there to landing editing, where the pads stand for the clip's landing. In fill-in editing and landing editing the pad in row 2, column 8 switches the one-bar pattern of the fill-in or landing on and off.
-- The button to the left of the sixth row of pads stands for Launchnik's fill-in button: holding it holds that button down. It is dim white, and vibrant red while a fill-in plays.
+- The arrow pointing down, at the top of the left-hand column, stands for Launchnik's fill-in button, as on the other Launchpads: holding it holds that button down. It is dim white, and vibrant orange while a fill-in plays. *Fixed Length* does nothing.
 - The *Record* button at the bottom of the left-hand column (*Capture MIDI* with *Shift*) stands for Launchnik's record button (Launchnik 1.0.0d43 or later) and lights up as it does: dim white, vibrant red while you pick the clip to record into, flashing red while the clip waits for the switch point at which it starts recording, and vibrant red again until the recording is over. Press it, then a pad of a live track, to record into that clip from the next switch point to the one after it with Launchnik Rec'n'Run. It no longer switches Reason's recording on and off; *Play* still starts and stops the transport.
 - The *Duplicate* button stands for Launchnik's duplicate button. On a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d44 or later), a pad can only be copied onto a pad of the same track, and Launchnik tells Launchnik Rec'n'Run to copy the recording along with it.
 - In clear mode, on a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d46 or later), clearing a pad that holds a clip, or its scene, also tells Launchnik Rec'n'Run to erase the recording of the pad's pattern.
@@ -105,7 +105,9 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - The *Quantise* button, beside the fifth row of pads, stands for Launchnik's quantise button and lights up as it does: dim white in launch mode and in step 1 of setup mode, vibrant turquoise in quantise mode, vibrant cyan in quantise setup, dark elsewhere and while no track's output A is in Launchnik's Rec'n'Run mode. In quantise mode, the pads of clips on tracks whose output A is in Rec'n'Run mode flash, and pressing one, or a scene button, gives the recording of that pattern Launchnik's default quantisation (Launchnik 1.0.0d47 or later). In step 1 of setup mode it opens quantise setup, where the top two rows of pads set the quantise setting, the grid, triplets and the shuffle, as on Launchnik's panel (Launchnik 1.0.0d50 or later).
 - Flashing pads flash at the Launchpad's own tempo, not in step with Reason.
 
-When adding the surface in Reason's settings (model “Launchpad Pro \[MK3\] for Launchnik”), set **two** input ports: "Input (LPProMK3 MIDI)" to the Launchpad's MIDI port and "Input (LPProMK3 DAW)" to its DAW port. The Setup button only reaches the codec through the DAW port.
+When adding the surface in Reason's settings (model “Launchpad Pro \[MK3\] for Launchnik”), set its input and output to the Launchpad's MIDI port, “LPProMK3 MIDI”.
+
+The user guide [docs/launchnik-manuals/launchpad-pro-mk3.md](docs/launchnik-manuals/launchpad-pro-mk3.md) describes every button.
 
 ## Installing the Launchpad codecs
 
@@ -273,15 +275,18 @@ If you are working on the build and installation scripts, you can use the `.env.
 
 ## Launchpad Pro with Launchnik
 
-The original Launchpad Pro, which came before the Launchpad Pro \[MK3\], controls Launchnik in the same way, with the same code. It has fewer buttons, so some of Launchnik's buttons are on buttons with a different caption:
+The original Launchpad Pro, which came before the Launchpad Pro \[MK3\], controls Launchnik in the same way, with the same code. Its buttons are laid out mostly by the captions printed on them:
 
-- *Session* stands for Launchnik's setup button, which acts when it is released; the surface's own *Setup* button sends nothing the codec could use.
-- The *Left* and *Right* arrows stand for the back and forward buttons.
-- *Delete*, *Duplicate* and *Quantise* stand for the clear, duplicate and fill-in buttons, and *Undo*, above *Delete*, for the quantise button.
-- *Double* and *Record* start and stop Reason's transport and switch recording on and off.
-- The row of buttons beneath the grid are the function buttons of the eight tracks. Hold *Shift* and press *Mute*, *Solo* or *Stop Clip* in that row to choose their function, or the one that is lit to choose live; while *Shift* is held, the row shows which function is chosen.
+- *Session* stands for Launchnik's setup button, which acts when it is released, and shows Launchnik's mode colour, as the LED on the front edge of the surface does; the surface's own *Setup* button sends nothing the codec could use.
+- The arrows *Up* and *Down* start and stop Reason's transport and stand for the fill-in button; *Left* and *Right* stand for the back and forward buttons.
+- *Click* switches Reason's metronome on and off: dim white while it is off, bright yellow while it is on.
+- *Undo* tells Launchnik to undo the last recording, in launch mode; a double-tap on *Delete* does not undo on this surface.
+- *Delete*, *Quantise*, *Duplicate* and *Record* stand for Launchnik's clear, quantise, duplicate and record buttons. There is no button for Reason's recording.
+- The row of buttons beneath the grid are the function buttons of the eight tracks. Hold *Shift* and press *Track Select*, *Mute*, *Solo* or *Stop Clip* in that row to choose live, mute, solo or stop; while *Shift* is held, the row shows which function is chosen.
 - Hold *Shift* and press a pad in launch mode to see its clip in Launchnik's big display without launching it, as on the Launchpad Pro [MK3].
-- The LED on the front edge of the surface shows Launchnik's mode colour.
+- *Double*, *Note*, *Device* and *User* do nothing and are dark.
+
+The user guide [docs/launchnik-manuals/launchpad-pro.md](docs/launchnik-manuals/launchpad-pro.md) describes every button.
 
 When adding the surface in Reason's settings (model “Launchpad Pro for Launchnik”), set its input and output to the Launchpad's standalone port: “Launchpad Pro Standalone Port” on a Mac, “MIDIIN2 (Launchpad Pro)” and “MIDIOUT2 (Launchpad Pro)” on Windows.
 

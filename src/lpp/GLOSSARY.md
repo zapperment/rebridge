@@ -3,9 +3,9 @@
 Vocabulary of the Launchpad Pro remote codec for Reason. It drives
 Launchnik as the Launchpad Pro [MK3] codec does, from the same code in
 `src/lpcommon`, and uses the words of the [MK3] glossary
-(`src/lppmk3/CONTEXT.md`), which this one only adds to: where the Launchpad
-Pro lacks a button the [MK3] has, a button with the closest caption stands
-in.
+(`src/lppmk3/GLOSSARY.md`), which this one only adds to. The buttons are
+laid out as the user guide (`docs/launchnik-manuals/launchpad-pro.md`)
+describes them, mostly by the captions printed on them.
 
 ## Language
 
@@ -27,18 +27,18 @@ the [MK3].
 
 **Shift layer**:
 The controls that buttons stand for while Shift is held, and whose lights
-they show for as long as it is (see `src/lpmmk3/CONTEXT.md`).
+they show for as long as it is (see `src/lppmk3/GLOSSARY.md`).
 
 **Function select button**:
-The function button printed Mute (CC 3), Solo (CC 4) or Stop Clip (CC 8) on
-the Shift layer, where the other five buttons of the row are dark and do
-nothing.
+The function button printed Track Select (CC 2), Mute (CC 3), Solo (CC 4) or
+Stop Clip (CC 8) on the Shift layer, for the functions live, mute, solo and
+stop; the other four buttons of the row are dark there and do nothing.
 _Avoid_: mode button
 
 **Setup button**:
 The Session button in the top row (CC 95). The surface's own Setup button
-sends nothing in programmer layout. It acts when it is let go, and has no
-light.
+sends nothing in programmer layout. It acts when it is let go, and shows
+Launchnik's mode colour, as the logo does.
 _Avoid_: settings button, Session button (in prose about Launchnik)
 
 **Logo**:
@@ -46,19 +46,27 @@ The LED on the front edge of the surface (LED 99), which shows Launchnik's
 mode colour as the [MK3]'s Novation logo does.
 _Avoid_: side LED
 
-**Back button**, **Forward button**:
-The buttons with the arrows pointing left (CC 93) and right (CC 94) in the top
-row.
+**Play button**, **Fill-in button**, **Back button**, **Forward button**:
+The buttons with the arrows pointing up (CC 91), down (CC 92), left (CC 93)
+and right (CC 94) in the top row. The play button starts and stops Reason's
+transport.
 
-**Clear button**, **Duplicate button**, **Fill-in button**:
-The buttons printed Delete (CC 50), Duplicate (CC 30) and Quantise (CC 40) in
-the left-hand column.
+**Clear button**, **Quantise button**, **Duplicate button**, **Record button**:
+The buttons printed Delete (CC 50), Quantise (CC 40), Duplicate (CC 30) and
+Record (CC 10) in the left-hand column: Launchnik's buttons of the same names.
+The surface has no button for Reason's recording.
 
-**Quantise button**:
-The button printed Undo (CC 60) in the left-hand column, above Delete: the
-button printed Quantise is the fill-in button.
-_Avoid_: undo button (in prose about Launchnik)
+**Undo button**:
+The button printed Undo (CC 60) in the left-hand column. A tap in launch mode
+tells Launchnik to undo the last recording, as the double-tap on the clear
+button does on the other Launchpads, which the Launchpad Pro does without.
+_Avoid_: undo double-tap (on this surface)
 
-**Play button**, **Record button**:
-The buttons printed Double (CC 20) and Record (CC 10) in the left-hand column,
-which start and stop Reason's transport and switch its recording on and off.
+**Click button**:
+The button printed Click (CC 70) in the left-hand column, which switches
+Reason's metronome on and off.
+_Avoid_: metronome button
+
+**Unused button**:
+A button that does nothing with Launchnik and stays dark: Double in the
+left-hand column, and Note, Device and User in the top row.

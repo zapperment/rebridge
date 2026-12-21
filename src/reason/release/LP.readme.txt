@@ -120,13 +120,13 @@ recording.
 Ports
 -----
 
-The codec needs BOTH input ports:
+Set the ports to the Launchpad's MIDI port, not its DAW port:
 
   Input (LPProMK3 MIDI)   the Launchpad's MIDI port
-  Input (LPProMK3 DAW)    the Launchpad's DAW port
   Output (LPProMK3 MIDI)  the Launchpad's MIDI port
 
-The Setup button only reaches the codec through the DAW port.
+Session, in the top row, is Launchnik's setup button; the Launchpad's own
+Setup button, at the bottom left, does nothing.
 
 
 Launchpad Pro
@@ -152,21 +152,28 @@ Set the ports to the Launchpad's second, "standalone" port:
 Buttons
 -------
 
-The Launchpad Pro has fewer buttons than the Launchpad Pro [MK3], so some
-of Launchnik's buttons are on buttons with a different caption:
+The Launchpad Pro's buttons are laid out mostly by the captions printed on
+them:
 
-  Session                 Launchnik's setup button (acts when let go)
+  Session                 Launchnik's setup button (acts when let go);
+                          shows the mode colour
+  Up arrow                play (Reason's transport)
+  Down arrow              fill-in button
   Left / Right arrows     back and forward buttons
+  Click                   Reason's metronome on and off
+  Undo                    undo the last recording (launch mode)
   Delete                  clear button
+  Quantise                quantise button; double-tap to bake
   Duplicate               duplicate button
-  Quantise                fill-in button (held for as long as it is)
-  Undo                    quantise button
-  Double / Record         play / record (Reason's transport)
+  Record                  Launchnik's record button
   row beneath the grid    function buttons of the eight tracks
-  Shift + Mute, Solo or Stop Clip
-                          choose the function of the function buttons
+  Shift + Track Select, Mute, Solo or Stop Clip
+                          choose live, mute, solo or stop
+  Shift + pad             show the clip without launching it
   scene buttons (right)   Launchnik's scene buttons
   LED on the front edge   Launchnik's mode colour
+  Double, Note, Device, User
+                          nothing
 
 
 Launchpad Mini [MK3]
