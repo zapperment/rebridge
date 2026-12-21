@@ -787,8 +787,12 @@ return function(device, suffix)
   end
 
   -- a second tap within 400 ms of the one that entered clear mode leaves it
-  -- and writes the undo for Launchnik
+  -- and writes the undo for Launchnik, on surfaces without an undo button of
+  -- their own
   function TestProcessLaunchnik:testDoubleTapOnTheClearButtonUndoes()
+    if c.undo then
+      return
+    end
     state.duplicate = 5
     lu.assertEquals(tapClear(1000), { [items.setup.index] = press.setupClearMode })
     lu.assertEquals(tapClear(1399), {
@@ -801,6 +805,18 @@ return function(device, suffix)
       [items.setup.index] = press.setupLaunchMode,
       [items.duplicate.index] = press.undoOf(press.undoOf(5)),
     })
+  end
+
+  -- on a surface with an undo button of its own (the Launchpad Pro), a
+  -- double-tap on the clear button enters clear mode and leaves it again,
+  -- without undoing
+  function TestProcessLaunchnik:testDoubleTapOnTheClearButtonDoesNotUndoBesideAnUndoButton()
+    if not c.undo then
+      return
+    end
+    state.duplicate = 5
+    lu.assertEquals(tapClear(1000), { [items.setup.index] = press.setupClearMode })
+    lu.assertEquals(tapClear(1100), { [items.setup.index] = press.setupLaunchMode })
   end
 
   function TestProcessLaunchnik:testSlowSecondTapOnTheClearButtonOnlyLeavesClearMode()

@@ -1,7 +1,7 @@
 # Playing Launchnik with the Launchpad MK2
 
 This guide shows you how to play Launchnik live in Reason with a Novation
-Launchpad MK2: launching clips and scenes, dropping tracks out and back in,
+Launchpad MK2: launching clips and scenes, dropping tracks out and back in,  
 firing fill-ins, and setting up clips, all without touching the mouse.
 
 It describes the remote codecs for Launchnik, version 1.0.0d53, which work
@@ -50,7 +50,7 @@ and the Launchpad shows it; press a pad and the panel shows it.
 
 Launchnik changes patterns only at **switch points**, every four bars unless
 you choose another length. Whatever you launch therefore always comes in on
-time, however sloppily you hit the pad.
+time, regardless of the time you hit the pad.
 
 ---
 
@@ -68,8 +68,8 @@ time, however sloppily you hit the pad.
 
 The `readme.txt` inside the zip explains, step by step, where the files go
 on a Mac and on Windows. Install **all** the files in the zip, even though
-you only have the MK2: one file lists every Launchpad model, and Reason
-expects to find the codecs of all of them.
+you only have the MK2 model: one file lists every Launchpad model, and 
+Reason expects to find the codecs of all of them.
 
 ### Adding the Launchpad in Reason
 

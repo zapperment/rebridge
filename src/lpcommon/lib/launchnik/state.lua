@@ -36,11 +36,13 @@ function state.reset()
   -- the colour last delivered to the logo, which is dark to begin with
   state.logoColour = 0
   -- the colours last delivered to the back button, the clear button, the
-  -- duplicate button and the quantise button, which are dark to begin with
+  -- duplicate button, the quantise button and the undo button, which are
+  -- dark to begin with
   state.backButtonColour = 0
   state.clearButtonColour = 0
   state.duplicateButtonColour = 0
   state.quantiseButtonColour = 0
+  state.undoButtonColour = 0
   -- the record item, which a pick in record mode flips (see
   -- launchnik.press.recordPick), and the record state, which says what a
   -- press of the record button means and what it shows; the colour last

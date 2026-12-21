@@ -108,6 +108,16 @@ return function(device, suffix)
     return events
   end
 
+  -- the event that lights the undo button in the colour given, on surfaces
+  -- with a button of its own for undo (the Launchpad Pro), as a list, which
+  -- is empty on the others
+  local function undoLight(colour)
+    if not c.undo then
+      return {}
+    end
+    return { makeColourEvent(c.undo, colour) }
+  end
+
   -- the events with which the function select buttons light up when a
   -- Launchnik is mapped, followed by the given ones
   local function mappedFunctionSelect(...)
@@ -421,21 +431,21 @@ return function(device, suffix)
   function TestLaunchnikLights:testLogoTurnsWhiteWhenLaunchnikIsMapped()
     lu.assertEquals(deliverLaunchnik(), {})
     report { setup = 0, track1cvmodea = 3 }
-    lu.assertEquals(deliverLaunchnik(), mappedFunctionSelect(
+    lu.assertEquals(deliverLaunchnik(), concat(mappedFunctionSelect(
       makeColourEvent(c.logo, colours.white.bright),
       makeColourEvent(c.clear, colours.white.dim),
       makeColourEvent(c.duplicate, colours.white.dim),
       makeColourEvent(c.quantise, colours.white.dim)
-    ))
+    ), undoLight(colours.white.dim)))
     report { setup = 0 }
     lu.assertEquals(deliverLaunchnik(), {})
     report({ setup = 0 }, false)
-    lu.assertEquals(deliverLaunchnik(), unmappedFunctionSelect(
+    lu.assertEquals(deliverLaunchnik(), concat(unmappedFunctionSelect(
       makeColourEvent(c.logo, colours.off),
       makeColourEvent(c.clear, colours.off),
       makeColourEvent(c.duplicate, colours.off),
       makeColourEvent(c.quantise, colours.off)
-    ))
+    ), undoLight(colours.off)))
   end
 
   -- while no Launchnik is mapped, its items are disabled
@@ -576,14 +586,15 @@ return function(device, suffix)
     report { setup = 0, fillinlight = 8, forwardlight = 8, track1cvmodea = 3 }
     deliverLaunchnik()
     report({ setup = 0, fillinlight = 8, forwardlight = 8 }, false)
-    lu.assertEquals(deliverLaunchnik(), unmappedFunctionSelect(
+    lu.assertEquals(deliverLaunchnik(), concat(unmappedFunctionSelect(
       makeColourEvent(c.logo, colours.off),
       makeColourEvent(c.clear, colours.off),
       makeColourEvent(c.duplicate, colours.off),
-      makeColourEvent(c.quantise, colours.off),
+      makeColourEvent(c.quantise, colours.off)
+    ), undoLight(colours.off), {
       makeColourEvent(c.fillIn, colours.off),
-      makeColourEvent(c.forward, colours.off)
-    ))
+      makeColourEvent(c.forward, colours.off),
+    }))
   end
 
   -- in clear mode every launch button with something to clear flashes in its
@@ -637,13 +648,14 @@ return function(device, suffix)
     report { setup = 0, track4cvmodea = 3 }
     deliverLaunchnik()
     report { setup = launchnik.press.setupQuantiseMode }
-    lu.assertEquals(deliverLaunchnik(), {
+    -- the undo button, which only works in launch mode, goes dark
+    lu.assertEquals(deliverLaunchnik(), concat({
       makeColourEvent(c.logo, colours.turquoise.vibrant),
       makeColourEvent(c.back, colours.white.bright),
       makeColourEvent(c.clear, colours.off),
       makeColourEvent(c.duplicate, colours.off),
       makeColourEvent(c.quantise, colours.turquoise.vibrant),
-    })
+    }, undoLight(colours.off)))
     -- in clear mode, duplicate mode, record mode and the editing steps it is
     -- dark; in clip picking dim white
     for _, setup in ipairs({ 322, 323, 396, 2 }) do

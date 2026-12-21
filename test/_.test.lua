@@ -50,6 +50,7 @@ require "test.lpp.TestDevice"
 require "test.lpp.TestFunctionSelect"
 require "test.lpp.TestMakeColourEvent"
 require "test.lpp.TestMidiChannel"
+require "test.lpp.TestLeftHandColumn"
 require "test.lpp.TestProcessSetupButton"
 
 -- Launchpad Mini [MK3] and Launchpad X

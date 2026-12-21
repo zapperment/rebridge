@@ -889,6 +889,23 @@ local function quantiseButtonDoubleTap(setup, hasRecNRunTrack, currentDuplicate)
   return changes
 end
 
+-- a press of the undo button, on surfaces with a button of its own for
+-- undo rather than a double-tap on the clear button (the Launchpad Pro): in
+-- launch mode, the duplicate item, which holds currentDuplicate, that tells
+-- Launchnik to send the undo message, while a track's output A is in
+-- Rec'n'Run mode, hasRecNRunTrack, and a refused quantise otherwise, so that
+-- Launchnik shows the same alert box as for the quantise button; elsewhere
+-- it does nothing, so returns nil
+local function undoButton(setup, hasRecNRunTrack, currentDuplicate)
+  if setup ~= setupLaunchMode then
+    return nil
+  end
+  if not hasRecNRunTrack then
+    return { kind = "duplicate", value = refusedQuantiseOf(currentDuplicate) }
+  end
+  return { kind = "duplicate", value = undoOf(currentDuplicate) }
+end
+
 -- whether any track's output A is in Rec'n'Run mode, given the CV modes by
 -- track and output
 local function hasRecNRunTrack(cvModes)
@@ -1140,6 +1157,7 @@ return {
   refusedQuantiseOf = refusedQuantiseOf,
   bakeOf = bakeOf,
   quantiseButtonDoubleTap = quantiseButtonDoubleTap,
+  undoButton = undoButton,
   duplicateButton = duplicateButton,
   quantiseButton = quantiseButton,
   backButton = backButton,

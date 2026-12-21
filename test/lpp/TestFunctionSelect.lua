@@ -8,8 +8,8 @@ local makeHarness = require "test.lpcommon.surfaceHarness"
 
 -- The Launchpad Pro has one row of buttons beneath the grid, control
 -- changes 1 to 8: the function buttons. With Shift held, the buttons of that
--- row printed Mute (3), Solo (4) and Stop Clip (8) are the function select
--- buttons, and the row shows their lights instead.
+-- row printed Track Select (2), Mute (3), Solo (4) and Stop Clip (8) are the
+-- function select buttons, and the row shows their lights instead.
 TestFunctionSelectLPP = {}
 
 local state = launchnik.state
@@ -18,10 +18,10 @@ local makeColourEvent = device.midi.makeColourEvent
 local surface = makeHarness(device)
 
 -- the row as it shows the function select buttons
-local function functionSelectRow(mute, solo, stop)
+local function functionSelectRow(live, mute, solo, stop)
   return {
     makeColourEvent(1, colours.off),
-    makeColourEvent(2, colours.off),
+    makeColourEvent(2, live),
     makeColourEvent(3, mute),
     makeColourEvent(4, solo),
     makeColourEvent(5, colours.off),
@@ -46,10 +46,11 @@ function TestFunctionSelectLPP:testWithoutShiftTheRowIsTheFunctionButtons()
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.track3mute.index, value = 1 } })
 end
 
-function TestFunctionSelectLPP:testWithShiftMuteSoloAndStopClipChooseTheFunction()
+function TestFunctionSelectLPP:testWithShiftTrackSelectMuteSoloAndStopClipChooseTheFunction()
   state.present[press.buttonIndex(3, 1)] = true
+  state["function"] = press.functionMute
   surface.holdShift(true)
-  for control, func in pairs({ [3] = press.functionMute, [4] = press.functionSolo, [8] = press.functionStop }) do
+  for control, func in pairs({ [2] = press.functionLive, [4] = press.functionSolo, [8] = press.functionStop }) do
     remote.clearMocks()
     lu.assertTrue(surface.button(control, 127))
     lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = func } })
@@ -62,6 +63,15 @@ function TestFunctionSelectLPP:testWithShiftMuteSoloAndStopClipChooseTheFunction
   lu.assertTrue(surface.button(1, 127))
   lu.assertTrue(surface.button(1, 0))
   lu.assertEquals(surface.handledInputs(), {})
+end
+
+-- pressing the button of the function already chosen chooses live, as on
+-- Launchnik's panel
+function TestFunctionSelectLPP:testWithShiftTheChosenFunctionChoosesLive()
+  state["function"] = press.functionMute
+  surface.holdShift(true)
+  surface.button(3, 127)
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = press.functionLive } })
 end
 
 -- a function button pressed before Shift is let go of as it was pressed
@@ -99,7 +109,7 @@ function TestFunctionSelectLPP:testRowShowsTheFunctionSelectButtonsWhileShiftIsH
   })
 
   surface.holdShift(true)
-  lu.assertEquals(surface.deliver(), functionSelectRow(colours.white.dim, colours.white.dim, colours.red.vibrant))
+  lu.assertEquals(surface.deliver(), functionSelectRow(colours.white.dim, colours.white.dim, colours.white.dim, colours.red.vibrant))
   lu.assertEquals(surface.deliver(), {})
 
   -- a new function shows on the function select buttons while Shift is held
@@ -129,5 +139,5 @@ end
 
 function TestFunctionSelectLPP:testRowIsDarkWithShiftWhileNoLaunchnikIsMapped()
   surface.holdShift(true)
-  lu.assertEquals(surface.deliver(), functionSelectRow(colours.off, colours.off, colours.off))
+  lu.assertEquals(surface.deliver(), functionSelectRow(colours.off, colours.off, colours.off, colours.off))
 end
