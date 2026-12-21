@@ -19,8 +19,10 @@ local items = {
 -- editing, 130..193 = landing editing, 194..257 = intro editing, 258..321 =
 -- outro editing, 322 = clear mode, 323 = source picking, 324..387 =
 -- destination picking for a launch button and 388..395 for a scene as the
--- source, 396 = record mode, 397 = quantise mode, 398 = quantise setup
-items.setup = { input = "value", output = "value", min = 0, max = 398, launchnik = { kind = "setup" } }
+-- source, 396 = record mode, 397 = quantise mode, 398 = quantise setup, and
+-- with patterns 399 = clear mode, 400 = source picking, 401..464 =
+-- destination picking for a launch button and 465..472 for a scene
+items.setup = { input = "value", output = "value", min = 0, max = 472, launchnik = { kind = "setup" } }
 
 -- the record clip picked in record mode: 0 = none, which calls off or ends
 -- recording, otherwise 1..64 for a launch button, counted down track 1
@@ -28,13 +30,13 @@ items.setup = { input = "value", output = "value", min = 0, max = 398, launchnik
 -- launchnik.press.recordPick)
 items.record = { input = "value", output = "value", min = 0, max = 128, launchnik = { kind = "record" } }
 -- what Launchnik's record button stands for, which tells what a press means:
--- 0 = inactive, 1 = no track can record (no live track's output A is in
--- Rec'n'Run mode), 2 = ready, 3 = record mode, 4 = armed, 5 = recording
+-- 0 = inactive, 1 = no track can record (none is live), 2 = ready, 3 =
+-- record mode, 4 = armed, 5 = recording
 items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "recordstate" } }
 -- written with every duplicate, clear, quantise, undo and refused press, so
 -- that Launchnik can tell Rec'n'Run to copy, erase or quantise patterns, or
 -- to undo, or show an alert box (see launchnik.press.duplicateOfButton)
-items.duplicate = { input = "value", output = "value", min = 0, max = 1956, launchnik = { kind = "duplicate" } }
+items.duplicate = { input = "value", output = "value", min = 0, max = 3693, launchnik = { kind = "duplicate" } }
 -- the default quantisation and the quantise setting as one number, which
 -- quantise setup changes (see launchnik.press.packQuantisation)
 items.quantisation = { input = "value", output = "value", min = 0, max = 431, launchnik = { kind = "quantisation" } }

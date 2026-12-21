@@ -19,7 +19,7 @@ local function logoColour(state)
   if state.setup == launchnik.press.setupClipPicking then
     return col.config.green.vibrant
   end
-  if state.setup == launchnik.press.setupClearMode or state.setup == launchnik.press.setupRecordMode then
+  if launchnik.press.isClearMode(state.setup) or state.setup == launchnik.press.setupRecordMode then
     return col.config.red.vibrant
   end
   if launchnik.press.isDuplicateMode(state.setup) then
@@ -58,7 +58,7 @@ local function backButtonColour(state)
   if not state.mapped or state.setup == launchnik.press.setupLaunchMode then
     return col.config.off
   end
-  if state.setup == launchnik.press.setupClipPicking or state.setup == launchnik.press.setupClearMode or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode or state.setup == launchnik.press.setupQuantiseMode then
+  if state.setup == launchnik.press.setupClipPicking or launchnik.press.isClearMode(state.setup) or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode or state.setup == launchnik.press.setupQuantiseMode then
     return col.config.white.bright
   end
   if launchnik.press.isFillInEditing(state.setup) then
@@ -88,7 +88,7 @@ local function clearButtonColour(state)
   if state.setup == launchnik.press.setupLaunchMode then
     return col.config.white.dim
   end
-  if state.setup == launchnik.press.setupClearMode then
+  if launchnik.press.isClearMode(state.setup) then
     return col.config.red.vibrant
   end
   return col.config.off
@@ -113,8 +113,8 @@ local function duplicateButtonColour(state)
 end
 
 -- the quantise button shows the light of Launchnik's quantise button, which
--- depends on the setup state and the CV modes: dim white in launch mode and
--- clip picking while a track's output A is in Rec'n'Run mode, vibrant
+-- depends on the setup state and which tracks are live: dim white in launch
+-- mode and clip picking while a track is live, vibrant
 -- turquoise in quantise mode, vibrant cyan in quantise setup, dark elsewhere,
 -- where it does nothing; it is dark while no Launchnik is mapped
 
@@ -128,18 +128,17 @@ local function quantiseButtonColour(state)
   if state.setup == launchnik.press.setupQuantiseSetup then
     return col.config.cyan.vibrant
   end
-  if (state.setup == launchnik.press.setupLaunchMode or state.setup == launchnik.press.setupClipPicking) and launchnik.press.hasRecNRunTrack(state.cvModes) then
+  if (state.setup == launchnik.press.setupLaunchMode or state.setup == launchnik.press.setupClipPicking) and launchnik.press.hasLiveTrack(state.live) then
     return col.config.white.dim
   end
   return col.config.off
 end
 
 -- the undo button, on surfaces with a button of its own for undo, is dim
--- white in launch mode while a track's output A is in Rec'n'Run mode, and
--- dark elsewhere, where it does nothing, and while no Launchnik is mapped
+-- white in launch mode while a track is live, and dark elsewhere, where it does nothing, and while no Launchnik is mapped
 
 local function undoButtonColour(state)
-  if state.mapped and state.setup == launchnik.press.setupLaunchMode and launchnik.press.hasRecNRunTrack(state.cvModes) then
+  if state.mapped and state.setup == launchnik.press.setupLaunchMode and launchnik.press.hasLiveTrack(state.live) then
     return col.config.white.dim
   end
   return col.config.off

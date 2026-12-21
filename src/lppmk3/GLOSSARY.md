@@ -128,7 +128,9 @@ click on that button means, and it shows the same light: dim white in launch
 mode, vibrant red in clear mode, off in setup mode, duplicate mode and
 quantise mode. A double-tap in launch mode, the second tap within 400
 milliseconds of the first, means what a double-click means: it enters clear
-mode and leaves it again, and tells Launchnik to send the undo message.
+mode and leaves it again, and tells Launchnik to send the undo message. With
+Shift held, a press enters Launchnik's clear mode with patterns, as a click
+with the shift key does on the panel.
 _Avoid_: delete button, side button
 
 **Record button**:
@@ -139,8 +141,7 @@ means, which Launchnik's record state tells the codec, and it shows the same
 light: dark where a press cannot enter record mode, dim white while it can,
 vibrant red in record mode and while a record clip is recording, flashing
 red while one is armed.
-While no live track's output A is in Rec'n'Run mode, a press only makes
-Launchnik show an alert box. A press of a pad in record mode picks the
+While no track is live, a press only makes Launchnik show an alert box. A press of a pad in record mode picks the
 record clip. It does not switch Reason's recording; the other Launchpads but the
 Launchpad MK2 keep a button for that.
 _Avoid_: Capture MIDI button (in prose about Launchnik), transport record
@@ -150,7 +151,8 @@ The button in the left-hand column beside the fourth row of pads from the top
 (CC 50). It stands for the duplicate button of Launchnik: pressing it means
 what a click on that button means, and it shows the same light: dim white in
 launch mode, vibrant fuchsia in duplicate mode, off in setup mode, clear
-mode and quantise mode.
+mode and quantise mode. With Shift held, a press enters Launchnik's duplicate
+mode with patterns.
 _Avoid_: copy button, side button
 
 **Quantise button**:
@@ -159,8 +161,8 @@ captioned Quantise (CC 40). It stands for the quantise button of Launchnik:
 pressing it means what a click on that button means, and it shows the same
 light: dim white in launch mode and clip picking, vibrant turquoise in
 quantise mode, vibrant cyan in quantise setup, off elsewhere and while no
-track's output A is in Launchnik's Rec'n'Run mode. A press of a pad or scene
-button in quantise mode picks what Launchnik Rec'n'Run quantises; in quantise
+track is live. A press of a pad or scene button in quantise mode picks what
+Launchnik Rec'n'Run quantises; in quantise
 setup the pads of the top two rows set Launchnik's default quantisation. A
 double-tap in launch mode, the second tap within 400 milliseconds of the
 first, means what a double-click means: it enters quantise mode and leaves it

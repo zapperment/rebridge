@@ -2,8 +2,8 @@
 
 This guide shows you how to play Launchnik live in Reason with a Novation Launchpad Pro: launching clips and scenes, dropping tracks out and back in, firing fill-ins, and setting up clips, all without touching the mouse.
 
-It describes the remote codecs for Launchnik, version 1.0.0d53, which work
-with Launchnik 1.0.0d53 and only that version. While Launchnik is in
+It describes the remote codecs for Launchnik, version 1.0.0d54, which work
+with Launchnik 1.0.0d54 and only that version. While Launchnik is in
 pre-release, the codecs and Launchnik have to match exactly.
 
 ---
@@ -56,7 +56,7 @@ time, regardless of the time you hit the pad.
 ### What you need
 
 - Reason 14 or later, the stand-alone application (not Reason Rack Plugin)
-- Launchnik, version 1.0.0d53 exactly
+- Launchnik, version 1.0.0d54 exactly
 - a Launchpad Pro, connected by USB
 - the zip "Launchpad remote codecs for Launchnik", from
 [https://github.com/zapperment/rebridge/releases/tag/lp-latest](https://github.com/zapperment/rebridge/releases/tag/lp-latest)
@@ -540,17 +540,24 @@ history, and a cleared clip keeps its settings: switch it on again in setup
 mode and it comes back as it was. Press the Delete button again, or the 
 Session button, or ◀ to leave clear mode without clearing anything.
 
-If a Launchnik Rec'n'Run or Launchnik Lupo is connected and the CV output
-mode of CV out A is "Rec'n'Run", then the pattern is also deleted on the
-connected device.
+If a Launchnik Rec'n'Run or Launchnik Lupo is connected and CV output A is
+in Rec'n'Run mode, the recording is also deleted on the connected device.
+
+**Clearing with patterns:** hold Shift and press Delete to enter clear mode
+with patterns. Clearing a clip on a track whose output A is in pattern mode
+then also deletes, on the connected device, the recording of the pattern the
+clip selects. Only pads whose clip selects a pattern flash; pressing a pad of
+a track whose output A is unipolar or bipolar, or whose clip selects no
+pattern, clears nothing and only shows a hint on Launchnik's big display. A
+round button on the right clears its whole scene as usual. Tracks in
+Rec'n'Run mode work the same with or without Shift.
 
 **Undo a recording:** tap Undo (round button on the left) in launch mode 
 to tell a connected Launchnik Rec'n'Run or Launchnik Lupo to undo your 
 last recording, as its UNDO button does. Tap Undo again to undo the one 
 before.
 
-Undo lights dim white in launch mode while a track's output A is in
-Rec'n'Run mode; otherwise it is dark, and a tap only shows a hint on
+Undo lights dim white in launch mode while a track is live; otherwise it is dark, and a tap only shows a hint on
 Launchnik's big display. In the other modes it does nothing.
 
 ---
@@ -578,6 +585,17 @@ On a track whose output A is in Rec'n'Run mode, you can only copy a clip to
 another pad of the same track, and a connected Rec'n'Run or Lupo device 
 copies its recording along with it.
 
+**Duplicating with patterns:** hold Shift and press Duplicate to enter
+duplicate mode with patterns. A clip on a track whose output A is in pattern
+mode can then only be copied to another pad of the same track, and the
+connected device copies the recording of the pattern the clip selects onto
+the pattern of the destination's row; the copy then selects that pattern.
+Only pads whose clip has such a pattern flash as sources; pressing a pad of a
+track whose output A is unipolar or bipolar, or whose clip selects no
+pattern, only shows a hint on Launchnik's big display. A round button on the
+right copies its whole scene as usual. Tracks in Rec'n'Run mode work the same
+with or without Shift.
+
 ---
 
 ## Recording clips
@@ -588,8 +606,10 @@ connect Rec'n'Run. On the Launchpad you need:
 
 - a **live** track: hold Shift and press Track Select, beneath the grid,
   to choose the function live; then, without Shift, press the track's
-  function button beneath the grid, so that it lights bright cyan;
-- whose output A is in **Rec'n'Run mode**.
+  function button beneath the grid, so that it lights bright cyan.
+
+With output A in Rec'n'Run mode, each clip records into the pattern of its
+row; in pattern mode, into the pattern the clip selects.
 
 Launchnik's record button is the round button with the circle on the lower
 left. Its light:
@@ -627,13 +647,13 @@ Launchnik's big display, saying what is missing.
 
 ## Quantising recordings
 
-This is for tracks recorded with Launchnik Rec'n'Run, whose output A is in
-Rec'n'Run mode. The quantise button is one of the round buttons on the left.
+This is for live tracks recorded with Launchnik Rec'n'Run whose output A is
+in Rec'n'Run mode or pattern mode. The quantise button is one of the round buttons on the left.
 
 ### Quantising a clip
 
-1. Press the Quantise button. The button and Session turn turquoise. Pads
-   with Rec'n'Run clips flash, and so do their scenes' round buttons.
+1. Press the Quantise button. The button and Session turn turquoise. Pads of live
+   tracks whose clips have a Rec'n'Run pattern flash, and so do their scenes' round buttons.
 2. Press a pad to quantise its recording, or a round button on the right 
    to quantise every one in a scene.
 
@@ -641,8 +661,10 @@ Rec'n'Run keeps your notes as you played them and quantises them as it
 plays them back, so you can change your mind later. Remember to click a
 button on Rec'n'Run (such as KEEP) before you save the song.
 
-If no track is set up for Rec'n'Run, the button is dark and a press only
-shows a hint on Launchnik's big display.
+If no track is live, the button is dark and a press only shows a hint on
+Launchnik's big display. A pad of a live track whose output A is unipolar or
+bipolar, or whose clip selects no pattern, stays dark, and pressing it only
+shows a hint.
 
 ### Baking
 
@@ -757,9 +779,9 @@ TOP ROW         ▲          ▼        ◀      ▶        Session  Note  Devic
 LEFT COLUMN     Shift      hold for the functions below
 (top to bottom) Click      Reason's metronome on/off
                 Undo       undo last recording (launch mode)
-                Delete     CLEAR
+                Delete     CLEAR; with Shift: clear with patterns
                 Quantise   QUANTISE; double-tap: bake last recording
-                Duplicate  DUPLICATE
+                Duplicate  DUPLICATE; with Shift: duplicate with patterns
                 Double     –
                 Record     Launchnik record
 

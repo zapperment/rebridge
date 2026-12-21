@@ -40,10 +40,10 @@ function TestLeftHandColumnLPP:tearDown()
   surface.reset()
 end
 
--- in launch mode, with a track whose output A is in Rec'n'Run mode, a tap
+-- in launch mode, with a live track, a tap
 -- on Undo tells Launchnik to undo, and each tap after that once more
 function TestLeftHandColumnLPP:testUndoUndoesInLaunchMode()
-  surface.report { setup = 0, track2cvmodea = 3, duplicate = 5 }
+  surface.report { setup = 0, track2live = 1, duplicate = 5 }
   lu.assertTrue(surface.button(undo, 127))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.duplicate.index, value = press.undoOf(5) } })
   remote.clearMocks()
@@ -55,8 +55,8 @@ function TestLeftHandColumnLPP:testUndoUndoesInLaunchMode()
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.duplicate.index, value = press.undoOf(press.undoOf(5)) } })
 end
 
--- without such a track, Launchnik shows the alert box of the quantise button
-function TestLeftHandColumnLPP:testUndoWithoutRecNRunTrackShowsTheAlert()
+-- without a live track, Launchnik shows the alert box of the quantise button
+function TestLeftHandColumnLPP:testUndoWithoutLiveTrackShowsTheAlert()
   surface.report { setup = 0, duplicate = 5 }
   surface.button(undo, 127)
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.duplicate.index, value = press.refusedQuantiseOf(5) } })
@@ -65,7 +65,7 @@ end
 -- outside launch mode it does nothing
 function TestLeftHandColumnLPP:testUndoDoesNothingOutsideLaunchMode()
   for _, setup in ipairs({ press.setupClipPicking, press.setupClearMode, press.setupSourcePicking, press.setupRecordMode, press.setupQuantiseMode, 2 }) do
-    surface.report { setup = setup, track2cvmodea = 3 }
+    surface.report { setup = setup, track2live = 1 }
     remote.clearMocks()
     lu.assertTrue(surface.button(undo, 127))
     lu.assertEquals(surface.handledInputs(), {}, "setup " .. setup)
@@ -77,20 +77,20 @@ end
 function TestLeftHandColumnLPP:testUndoLightsWhereItUndoes()
   surface.deliver()
   lu.assertEquals(state.undoButtonColour, colours.off)
-  surface.report { setup = 0, track2cvmodea = 3 }
+  surface.report { setup = 0, track2live = 1 }
   lu.assertTrue(holds(surface.deliver(), makeColourEvent(undo, colours.white.dim)))
   surface.report { setup = press.setupClearMode }
   lu.assertTrue(holds(surface.deliver(), makeColourEvent(undo, colours.off)))
   surface.report { setup = 0 }
   lu.assertTrue(holds(surface.deliver(), makeColourEvent(undo, colours.white.dim)))
-  surface.report { track2cvmodea = 2 }
+  surface.report { track2live = 0 }
   lu.assertTrue(holds(surface.deliver(), makeColourEvent(undo, colours.off)))
 end
 
 -- a double-tap on Delete only enters clear mode and leaves it again: Undo
 -- is the button for undoing
 function TestLeftHandColumnLPP:testDoubleTapOnDeleteDoesNotUndo()
-  surface.report { setup = 0, track2cvmodea = 3, duplicate = 5 }
+  surface.report { setup = 0, track2live = 1, duplicate = 5 }
   remote.mock "get_time_ms":impl(function() return 1000 end)
   surface.button(c.clear, 127)
   surface.button(c.clear, 0)

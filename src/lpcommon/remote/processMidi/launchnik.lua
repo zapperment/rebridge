@@ -117,6 +117,10 @@ return function(device)
   -- whether a pad pressed with Shift held is a show press: only on surfaces
   -- that have a Shift button of their own
   local shiftShows = controls.shiftShows == true
+  -- with Shift held, Clear and Duplicate enter their modes with patterns
+  -- (see ADR 0023 of the Launchnik repository), on surfaces with a Shift
+  -- button of their own
+  local shiftWithPatterns = controls.shiftWithPatterns == true
 
   local function processPadsAndTrackButtons(input)
     local control, value = input.control, input.value
@@ -199,8 +203,9 @@ return function(device)
         end
         return true
       end
-      if state.setup == press.setupClearMode then
-        for _, change in ipairs(press.clearModeLaunchButton(state.setup, track, row, state.present[press.buttonIndex(track, row)], state.colours[press.buttonIndex(track, row)], state.duplicate)) do
+      if press.isClearMode(state.setup) then
+        local index = press.buttonIndex(track, row)
+        for _, change in ipairs(press.clearModeLaunchButton(state.setup, track, row, state.present[index], state.colours[index], state.cvModes[track][1], state.patterns[index][1], state.duplicate)) do
           write(input, change)
         end
         return true
@@ -210,8 +215,8 @@ return function(device)
         return true
       end
       if state.setup == press.setupQuantiseMode then
-        local quantisable = press.canQuantise(state.present[press.buttonIndex(track, row)], state.cvModes[track][1])
-        for _, change in ipairs(press.quantiseModeLaunchButton(state.setup, track, row, quantisable, state.duplicate)) do
+        local index = press.buttonIndex(track, row)
+        for _, change in ipairs(press.quantiseModeLaunchButton(state.setup, track, row, state.live[track], state.present[index], state.cvModes[track][1], state.patterns[index][1], state.duplicate)) do
           write(input, change)
         end
         return true
@@ -261,17 +266,17 @@ return function(device)
       local now = remote.get_time_ms()
       local doubleTap = not undoButton and state.clearPressedAt ~= nil and now - state.clearPressedAt < press.doubleTapMilliseconds
       state.clearPressedAt = state.setup == press.setupLaunchMode and now or nil
-      if doubleTap and state.setup == press.setupClearMode then
+      if doubleTap and press.isClearMode(state.setup) then
         for _, change in ipairs(press.clearButtonDoubleTap(state.setup, state.duplicate)) do
           write(input, change)
         end
         return true
       end
-      write(input, press.clearButton(state.setup))
+      write(input, press.clearButton(state.setup, shiftWithPatterns and shift.isShifted() == true))
       return true
     end
     if isButton and control == duplicateButton then
-      write(input, press.duplicateButton(state.setup))
+      write(input, press.duplicateButton(state.setup, shiftWithPatterns and shift.isShifted() == true))
       return true
     end
     -- likewise a double-tap on the quantise button leaves quantise mode and
@@ -280,19 +285,19 @@ return function(device)
       local now = remote.get_time_ms()
       local doubleTap = state.quantisePressedAt ~= nil and now - state.quantisePressedAt < press.doubleTapMilliseconds
       state.quantisePressedAt = state.setup == press.setupLaunchMode and now or nil
-      local hasRecNRunTrack = press.hasRecNRunTrack(state.cvModes)
+      local hasLiveTrack = press.hasLiveTrack(state.live)
       if doubleTap and state.setup == press.setupQuantiseMode then
-        for _, change in ipairs(press.quantiseButtonDoubleTap(state.setup, hasRecNRunTrack, state.duplicate)) do
+        for _, change in ipairs(press.quantiseButtonDoubleTap(state.setup, hasLiveTrack, state.duplicate)) do
           write(input, change)
         end
         return true
       end
-      write(input, press.quantiseButton(state.setup, hasRecNRunTrack, state.duplicate))
+      write(input, press.quantiseButton(state.setup, hasLiveTrack, state.duplicate))
       return true
     end
     if undoButton and isButton and control == undoButton then
       if value > 0 then
-        write(input, press.undoButton(state.setup, press.hasRecNRunTrack(state.cvModes), state.duplicate))
+        write(input, press.undoButton(state.setup, press.hasLiveTrack(state.live), state.duplicate))
       end
       return true
     end
@@ -315,10 +320,13 @@ return function(device)
       end
       if state.setup == press.setupQuantiseMode then
         local quantisable = false
+        local holdsLiveClip = false
         for track = 1, 8 do
-          quantisable = quantisable or press.canQuantise(holdsClip[track], state.cvModes[track][1])
+          local pattern = state.patterns[press.buttonIndex(track, scene)][1]
+          quantisable = quantisable or press.canQuantise(state.live[track], holdsClip[track], state.cvModes[track][1], scene, pattern)
+          holdsLiveClip = holdsLiveClip or (state.live[track] and holdsClip[track])
         end
-        for _, change in ipairs(press.quantiseModeSceneButton(state.setup, scene, quantisable, state.duplicate)) do
+        for _, change in ipairs(press.quantiseModeSceneButton(state.setup, scene, quantisable, holdsLiveClip, state.duplicate)) do
           write(input, change)
         end
         return true
@@ -326,10 +334,12 @@ return function(device)
       if press.isDuplicateMode(state.setup) then
         local source = press.sourceScene(state.setup) or scene
         local sources = {}
+        local cvModes = {}
         for track = 1, 8 do
           sources[track] = state.button(press.buttonIndex(track, source))
+          cvModes[track] = state.cvModes[track][1]
         end
-        for _, change in ipairs(press.duplicateModeSceneButton(state.setup, scene, sceneHoldsClip, sources, state.duplicate)) do
+        for _, change in ipairs(press.duplicateModeSceneButton(state.setup, scene, sceneHoldsClip, sources, state.duplicate, cvModes)) do
           write(input, change)
         end
         return true

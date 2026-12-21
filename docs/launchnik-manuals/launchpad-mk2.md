@@ -4,8 +4,8 @@ This guide shows you how to play Launchnik live in Reason with a Novation
 Launchpad MK2: launching clips and scenes, dropping tracks out and back in,  
 firing fill-ins, and setting up clips, all without touching the mouse.
 
-It describes the remote codecs for Launchnik, version 1.0.0d53, which work
-with Launchnik 1.0.0d53 and only that version. While Launchnik is in
+It describes the remote codecs for Launchnik, version 1.0.0d54, which work
+with Launchnik 1.0.0d54 and only that version. While Launchnik is in
 pre-release, the codecs and Launchnik have to match exactly.
 
 ---
@@ -59,7 +59,7 @@ time, regardless of the time you hit the pad.
 ### What you need
 
 - Reason 14 or later, the stand-alone application (not Reason Rack Plugin)
-- Launchnik, version 1.0.0d53 exactly
+- Launchnik, version 1.0.0d54 exactly
 - a Launchpad MK2, connected by USB
 - the zip "Launchpad remote codecs for Launchnik", from
   https://github.com/zapperment/rebridge/releases/tag/lp-latest
@@ -589,8 +589,10 @@ connect Rec'n'Run. On the Launchpad you need:
 
 - a **live** track (hold Mixer, press the 8th round button for the
   function live, then the track's bottom pad, so that it lights bright
-  cyan);
-- whose output A is in **Rec'n'Run mode**.
+  cyan).
+
+With output A in Rec'n'Run mode, each clip records into the pattern of its
+row; in pattern mode, into the pattern the clip selects.
 
 Launchnik's record button is **▲ while you hold Mixer**. Hold Mixer to see
 its light:
@@ -633,14 +635,15 @@ display, saying what is missing.
 
 ## Quantising recordings
 
-This is for tracks recorded with Launchnik Rec'n'Run, whose output A is in
-Rec'n'Run mode. The quantise button is the **4th round button while you
+This is for live tracks recorded with Launchnik Rec'n'Run whose output A is
+in Rec'n'Run mode or pattern mode. The quantise button is the **4th round button while you
 hold Mixer**.
 
 ### Quantising a clip
 
 1. Hold Mixer and press the 4th round button. The button (while you hold
-   Mixer) and Session turn turquoise. Pads with Rec'n'Run clips flash, and
+   Mixer) and Session turn turquoise. Pads of live
+   tracks whose clips have a Rec'n'Run pattern flash, and
    so do their scenes' round buttons.
 2. Press a pad to quantise its recording, or, without Mixer, a round button
    to quantise every one in its scene.
@@ -649,8 +652,10 @@ Rec'n'Run keeps your notes as you played them and quantises them as it
 plays them back, so you can change your mind later. Remember to click a
 button on Rec'n'Run (such as KEEP) before you save the song.
 
-If no track is set up for Rec'n'Run, the button is dark and a press only
-shows a hint on Launchnik's big display.
+If no track is live, the button is dark and a press only shows a hint on
+Launchnik's big display. A pad of a live track whose output A is unipolar or
+bipolar, or whose clip selects no pattern, stays dark, and pressing it only
+shows a hint.
 
 ### Baking
 
@@ -692,6 +697,12 @@ Launchpads:
   Shift + pad shows a clip on Launchnik's big display without launching it.
   On the MK2, Mixer is needed for the Shift layer, so this is not available.
   Shift-click the launch button on the panel instead.
+- **Clearing and duplicating with patterns.** On a track whose output A is
+  in pattern mode, clearing or copying a clip leaves Launchnik Rec'n'Run's
+  recording alone on the MK2. To clear or copy the recording along with the
+  clip, use the panel (hold the shift key while clicking CLEAR or DUPLICATE)
+  or a Launchpad Pro, whose Shift button does the same. Tracks in Rec'n'Run
+  mode are not affected: there, the recording is always cleared and copied.
 - **Names, patches and output modes.** Track, clip and scene names, loading
   and saving patches, and the CV output modes on the back panel can only be
   changed with the mouse.
