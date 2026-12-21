@@ -115,7 +115,8 @@ The 8x8 pads stand for Launchnik's launch buttons, and the buttons around
 them for its function, scene, setup, back, forward, fill-in, clear,
 duplicate, quantise and record buttons. The Record button at the bottom of
 the left-hand column stands for Launchnik's record button, not for Reason's
-recording.
+recording. Hold Shift and press Clear or Duplicate to enter Launchnik's clear
+mode or duplicate mode with patterns, as a shift-click does on the panel.
 
 Ports
 -----
@@ -162,9 +163,10 @@ them:
   Left / Right arrows     back and forward buttons
   Click                   Reason's metronome on and off
   Undo                    undo the last recording (launch mode)
-  Delete                  clear button
+  Delete                  clear button; with Shift: clear with patterns
   Quantise                quantise button; double-tap to bake
-  Duplicate               duplicate button
+  Duplicate               duplicate button; with Shift: duplicate with
+                          patterns
   Record                  Launchnik's record button
   row beneath the grid    function buttons of the eight tracks
   Shift + Track Select, Mute, Solo or Stop Clip

@@ -139,6 +139,7 @@ end
 
 function TestShiftLayerLPMK2:testWithShiftTheFourthSceneButtonIsTheQuantiseButton()
   state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
   surface.holdShift(true)
   lu.assertTrue(tap(59))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode } })
@@ -147,6 +148,7 @@ end
 -- in clip picking, the quantise button leads to quantise setup
 function TestShiftLayerLPMK2:testWithShiftTheFourthSceneButtonOpensQuantiseSetup()
   state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
   state.setup = press.setupClipPicking
   surface.holdShift(true)
   tap(59)
@@ -170,6 +172,7 @@ end
 
 function TestShiftLayerLPMK2:testADoubleTapOfTheQuantiseButtonBakes()
   state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
   surface.holdShift(true)
   tap(59)
   state.setup = press.setupQuantiseMode
@@ -234,7 +237,7 @@ function TestShiftLayerLPMK2:testShiftShowsTheButtonsOfTheShiftLayer()
     playButton = 1,
     recordstate = press.recordReady,
     -- a track in Rec'n'Run mode, so that the quantise button is lit
-    track1cvmodea = press.cvModeRecNRun,
+    track1live = 1,
     scene2light = 4,
   }
   local events = surface.deliver()

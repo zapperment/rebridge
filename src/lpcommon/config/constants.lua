@@ -9,7 +9,7 @@ return tbl.merge(const, {
   -- changes only when the codecs change. The version in the codec definitions
   -- (src/reason/codecs/novation/Launchpad for Launchnik*.luacodec) follows it,
   -- with dN as the third number
-  softwareVersion = "1.0.0d53",
+  softwareVersion = "1.0.0d54",
   -- the MIDI ports of the codec: the Launchpad itself and, in the dev version
   -- only, the log
   ports = {

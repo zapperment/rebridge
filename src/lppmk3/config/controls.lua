@@ -9,6 +9,9 @@ return {
   -- with Shift held, a pad shows its clip in Launchnik's big display
   -- instead of launching it
   shiftShows = true,
+  -- with Shift held, Clear and Duplicate enter Launchnik's clear mode and
+  -- duplicate mode with patterns
+  shiftWithPatterns = true,
   -- the button with the arrow pointing left, beside Shift
   back = 91,
   -- the button with the arrow pointing right, above the second column of pads

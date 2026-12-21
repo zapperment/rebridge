@@ -430,7 +430,7 @@ return function(device, suffix)
   -- is being mapped that lights the logo
   function TestLaunchnikLights:testLogoTurnsWhiteWhenLaunchnikIsMapped()
     lu.assertEquals(deliverLaunchnik(), {})
-    report { setup = 0, track1cvmodea = 3 }
+    report { setup = 0, track1live = 1 }
     lu.assertEquals(deliverLaunchnik(), concat(mappedFunctionSelect(
       makeColourEvent(c.logo, colours.white.bright),
       makeColourEvent(c.clear, colours.white.dim),
@@ -583,7 +583,7 @@ return function(device, suffix)
   end
 
   function TestLaunchnikLights:testFillInButtonsGoDarkWhenLaunchnikIsNoLongerMapped()
-    report { setup = 0, fillinlight = 8, forwardlight = 8, track1cvmodea = 3 }
+    report { setup = 0, fillinlight = 8, forwardlight = 8, track1live = 1 }
     deliverLaunchnik()
     report({ setup = 0, fillinlight = 8, forwardlight = 8 }, false)
     lu.assertEquals(deliverLaunchnik(), concat(unmappedFunctionSelect(
@@ -645,7 +645,7 @@ return function(device, suffix)
   -- in quantise mode the logo and the quantise button are turquoise, the back
   -- button vibrant white and the clear and duplicate buttons dark
   function TestLaunchnikLights:testQuantiseModeWearsTurquoise()
-    report { setup = 0, track4cvmodea = 3 }
+    report { setup = 0, track4live = 1 }
     deliverLaunchnik()
     report { setup = launchnik.press.setupQuantiseMode }
     -- the undo button, which only works in launch mode, goes dark
@@ -669,8 +669,8 @@ return function(device, suffix)
     report { setup = 0 }
     deliverLaunchnik()
     lu.assertEquals(state.quantiseButtonColour, colours.white.dim)
-    -- without a track in Rec'n'Run mode it is dark
-    report { track4cvmodea = 2 }
+    -- without a live track it is dark
+    report { track4live = 0 }
     deliverLaunchnik()
     lu.assertEquals(state.quantiseButtonColour, colours.off)
   end
@@ -678,7 +678,7 @@ return function(device, suffix)
   -- in quantise setup the logo and the quantise button are cyan, the back
   -- button green, as it goes back to clip picking
   function TestLaunchnikLights:testQuantiseSetupWearsCyan()
-    report { setup = 0, track2cvmodea = 3 }
+    report { setup = 0, track2live = 1 }
     deliverLaunchnik()
     report { setup = launchnik.press.setupQuantiseSetup }
     deliverLaunchnik()

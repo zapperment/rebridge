@@ -12,6 +12,9 @@ return {
   -- with Shift held, a pad shows its clip in Launchnik's big display
   -- instead of launching it
   shiftShows = true,
+  -- with Shift held, Clear and Duplicate enter Launchnik's clear mode and
+  -- duplicate mode with patterns
+  shiftWithPatterns = true,
   -- the buttons with the arrows of the top row: up is Reason's play button,
   -- down the fill-in button, left and right the back and forward buttons
   play = 91,

@@ -54,11 +54,13 @@ transport.
 **Clear button**, **Quantise button**, **Duplicate button**, **Record button**:
 The buttons printed Delete (CC 50), Quantise (CC 40), Duplicate (CC 30) and
 Record (CC 10) in the left-hand column: Launchnik's buttons of the same names.
-The surface has no button for Reason's recording.
+With Shift held, the clear button and the duplicate button enter Launchnik's
+clear mode and duplicate mode with patterns, as a click with the shift key
+does on the panel. The surface has no button for Reason's recording.
 
 **Undo button**:
-The button printed Undo (CC 60) in the left-hand column. A tap in launch mode
-tells Launchnik to undo the last recording, as the double-tap on the clear
+The button printed Undo (CC 60) in the left-hand column. A tap in launch mode,
+while a track is live, tells Launchnik to undo the last recording, as the double-tap on the clear
 button does on the other Launchpads, which the Launchpad Pro does without.
 _Avoid_: undo double-tap (on this surface)
 

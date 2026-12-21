@@ -2,7 +2,7 @@
 -- which models exist. The version is the codec version, that of the
 -- Launchnik version the codecs work with (softwareVersion in
 -- src/lpcommon/config/constants.lua, whose dN is the third number)
-version = { 1, 0, 53 }
+version = { 1, 0, 54 }
 
 function remote_supported_control_surfaces()
   local surfaces = {

@@ -108,11 +108,11 @@ return function(device, suffix)
   -- the host scales an item's range onto the remotable's, so the ranges have to
   -- be those of Launchnik's Remote items for the values to arrive unchanged
   function TestProcessLaunchnik:testItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 398 })
+    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 472 })
     lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
     lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
     lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
-    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 1956 })
+    lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 3693 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
     lu.assertEquals({ items.forwardlight.min, items.forwardlight.max }, { 0, 42 })
@@ -955,6 +955,7 @@ return function(device, suffix)
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedQuantiseOf(5) })
     remote.clearMocks()
     state.cvModes[5][1] = press.cvModeRecNRun
+    state.live[5] = true
     setTime(5000)
     lu.assertTrue(receive(controlChange, c.quantise, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode })
@@ -996,6 +997,7 @@ return function(device, suffix)
   function TestProcessLaunchnik:testDoubleTapOnTheQuantiseButtonBakes()
     state.duplicate = 5
     state.cvModes[2][1] = press.cvModeRecNRun
+    state.live[2] = true
     lu.assertEquals(tapQuantise(1000), { [items.setup.index] = press.setupQuantiseMode })
     lu.assertEquals(tapQuantise(1399), {
       [items.setup.index] = press.setupLaunchMode,
@@ -1029,6 +1031,7 @@ return function(device, suffix)
     state.setup = press.setupQuantiseMode
     state.present[press.buttonIndex(3, 2)] = true
     state.cvModes[3][1] = press.cvModeRecNRun
+    state.live[3] = true
     state.duplicate = press.clearOfButton(1, 1, 0)
     lu.assertTrue(receive(noteOn, pad(3, 2), 127))
     local calls = remote.mock "handle_input".calls
@@ -1042,6 +1045,7 @@ return function(device, suffix)
   function TestProcessLaunchnik:testPadInQuantiseModeThatCannotBeQuantisedDoesNothing()
     state.setup = press.setupQuantiseMode
     state.cvModes[3][1] = press.cvModeRecNRun
+    state.live[3] = true
     state.present[press.buttonIndex(4, 2)] = true
     lu.assertTrue(receive(noteOn, pad(3, 2), 127))
     lu.assertTrue(receive(noteOn, pad(4, 2), 127))
@@ -1056,6 +1060,7 @@ return function(device, suffix)
     lu.assertTrue(receive(controlChange, 89, 127))
     lu.assertEquals(#remote.mock "handle_input".calls, 0)
     state.cvModes[2][1] = press.cvModeRecNRun
+    state.live[2] = true
     lu.assertTrue(receive(controlChange, 89, 127))
     local calls = remote.mock "handle_input".calls
     lu.assertEquals(#calls, 2)
@@ -1073,6 +1078,85 @@ return function(device, suffix)
     state.setup = press.setupFirstClipDestinationPicking + press.buttonIndex(3, 2)
     lu.assertTrue(receive(controlChange, c.duplicate, 127))
     lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  end
+
+  -- on the Launchpad Pro and the Launchpad Pro [MK3], Clear and Duplicate
+  -- with Shift held enter clear mode and duplicate mode with patterns (see
+  -- ADR 0023 of the Launchnik repository); the other surfaces have no Shift
+  -- button of their own, and their Shift layers give the buttons other
+  -- meanings
+  function TestProcessLaunchnik:testClearAndDuplicateWithShiftHeldEnterTheModesWithPatterns()
+    if not c.shiftWithPatterns then
+      lu.assertNil(c.shiftWithPatterns)
+      return
+    end
+    shift.setShifted(true)
+    setTime(1000)
+    lu.assertTrue(receive(controlChange, c.clear, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupClearModeWithPatterns })
+    remote.clearMocks()
+    lu.assertTrue(receive(controlChange, c.duplicate, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupSourcePickingWithPatterns })
+    -- the buttons leave the modes with patterns, with or without Shift
+    remote.clearMocks()
+    setTime(5000)
+    state.setup = press.setupClearModeWithPatterns
+    lu.assertTrue(receive(controlChange, c.clear, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+    remote.clearMocks()
+    shift.setShifted(false)
+    state.setup = press.setupSourcePickingWithPatterns
+    lu.assertTrue(receive(controlChange, c.duplicate, 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  end
+
+  -- in clear mode with patterns, a pad whose clip has a Rec'n'Run pattern is
+  -- cleared with patterns; one without is refused, with an alert
+  function TestProcessLaunchnik:testPadInClearModeWithPatterns()
+    state.setup = press.setupClearModeWithPatterns
+    state.present[press.buttonIndex(3, 2)] = true
+    state.patterns[press.buttonIndex(3, 2)][1] = 4
+    state.present[press.buttonIndex(4, 2)] = true
+    state.cvModes[4][1] = press.cvModeUnipolar
+    lu.assertTrue(receive(noteOn, pad(3, 2), 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 3)
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.duplicate.index, value = press.clearOfButton(3, 2, 0, true) })
+    receive(noteOn, pad(3, 2), 0)
+    remote.clearMocks()
+    lu.assertTrue(receive(noteOn, pad(4, 2), 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedClearPatternOf(0) })
+  end
+
+  -- duplicate mode with patterns refuses a source without a Rec'n'Run
+  -- pattern, keeps a pattern track's copies on its track and gives the copy
+  -- the pattern of its row on output A
+  function TestProcessLaunchnik:testPadsInDuplicateModeWithPatterns()
+    state.setup = press.setupSourcePickingWithPatterns
+    state.present[press.buttonIndex(3, 2)] = true
+    state.patterns[press.buttonIndex(3, 2)][1] = 4
+    state.present[press.buttonIndex(4, 2)] = true
+    state.cvModes[4][1] = press.cvModeBipolar
+    lu.assertTrue(receive(noteOn, pad(4, 2), 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedDuplicatePatternOf(0) })
+    receive(noteOn, pad(4, 2), 0)
+    remote.clearMocks()
+    lu.assertTrue(receive(noteOn, pad(3, 2), 127))
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupFirstClipDestinationPickingWithPatterns + press.buttonIndex(3, 2) })
+    receive(noteOn, pad(3, 2), 0)
+    state.setup = press.setupFirstClipDestinationPickingWithPatterns + press.buttonIndex(3, 2)
+    remote.clearMocks()
+    lu.assertTrue(receive(noteOn, pad(5, 6), 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+    receive(noteOn, pad(5, 6), 0)
+    lu.assertTrue(receive(noteOn, pad(3, 6), 127))
+    local copied = {}
+    for _, call in ipairs(remote.mock "handle_input".calls) do
+      copied[call[1].item] = call[1].value
+    end
+    lu.assertEquals((press.unpackOutputSettings(copied[items.track3clip6a.index])), 5)
+    lu.assertEquals(copied[items.duplicate.index], press.duplicateOfButton(3, 2, 6, 0, true))
+    lu.assertEquals(copied[items.setup.index], press.setupLaunchMode)
   end
 
   function TestProcessLaunchnik:testDuplicateButtonDoesNothingInSetupModeAndClearMode()
@@ -1160,6 +1244,7 @@ return function(device, suffix)
   function TestProcessLaunchnik:testPadInDestinationPickingStaysOnARecNRunTrack()
     reportSource()
     state.cvModes[3][1] = press.cvModeRecNRun
+    state.live[3] = true
     state.setup = press.setupFirstClipDestinationPicking + press.buttonIndex(3, 2)
     lu.assertTrue(receive(noteOn, pad(5, 7), 127))
     lu.assertEquals(#remote.mock "handle_input".calls, 0)
@@ -1237,6 +1322,7 @@ return function(device, suffix)
       state.setup = press.setupRecordMode
       state.live[2] = true
       state.cvModes[2][1] = press.cvModeRecNRun
+      state.live[2] = true
       state.record = 0
       local index = press.buttonIndex(2, 5)
       state.present[index] = true
@@ -1256,6 +1342,7 @@ return function(device, suffix)
       state.setup = press.setupRecordMode
       state.live[2] = true
       state.cvModes[2][1] = press.cvModeRecNRun
+      state.live[2] = true
       state.record = 0
       local index = press.buttonIndex(2, 5)
       state.present[index] = false

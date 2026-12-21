@@ -62,12 +62,18 @@ local setupFirstSceneDestinationPicking = 388
 local setupRecordMode = 396
 local setupQuantiseMode = 397
 local setupQuantiseSetup = 398
-local setupCount = 399
+-- clear mode and duplicate mode once more, with patterns, entered with Shift
+-- held (see ADR 0023 of the Launchnik repository)
+local setupClearModeWithPatterns = 399
+local setupSourcePickingWithPatterns = 400
+local setupFirstClipDestinationPickingWithPatterns = 401
+local setupFirstSceneDestinationPickingWithPatterns = 465
+local setupCount = 473
 
 -- what Launchnik's record button stands for, its Remote item Record State,
 -- which says what a press of it means (see CLauncher::ERecordState)
 local recordInactive = 0
--- no track can record: none is live with its output A in Rec'n'Run mode
+-- no track can record: none is live
 local recordNoTrack = 1
 local recordReady = 2
 local recordPicking = 3
@@ -262,10 +268,25 @@ local function isOutroEditing(setup)
   return setup >= setupFirstOutroEditing and setup < setupClearMode
 end
 
+-- whether a setup state is clear mode, with or without patterns
+local function isClearMode(setup)
+  return setup == setupClearMode or setup == setupClearModeWithPatterns
+end
+
 -- whether a setup state is one of duplicate mode: source picking or
--- destination picking
+-- destination picking, with or without patterns
 local function isDuplicateMode(setup)
-  return setup >= setupSourcePicking and setup < setupRecordMode
+  return (setup >= setupSourcePicking and setup < setupRecordMode) or (setup >= setupSourcePickingWithPatterns and setup < setupCount)
+end
+
+-- whether a setup state is source picking, with or without patterns
+local function isSourcePicking(setup)
+  return setup == setupSourcePicking or setup == setupSourcePickingWithPatterns
+end
+
+-- whether a setup state is clear mode or duplicate mode with patterns
+local function withPatterns(setup)
+  return setup >= setupClearModeWithPatterns and setup < setupCount
 end
 
 -- the index of the launch button that is the source in destination picking,
@@ -273,6 +294,9 @@ end
 local function sourceButton(setup)
   if setup >= setupFirstClipDestinationPicking and setup < setupFirstSceneDestinationPicking then
     return setup - setupFirstClipDestinationPicking
+  end
+  if setup >= setupFirstClipDestinationPickingWithPatterns and setup < setupFirstSceneDestinationPickingWithPatterns then
+    return setup - setupFirstClipDestinationPickingWithPatterns
   end
   return nil
 end
@@ -282,6 +306,9 @@ end
 local function sourceScene(setup)
   if setup >= setupFirstSceneDestinationPicking and setup < setupRecordMode then
     return setup - setupFirstSceneDestinationPicking + 1
+  end
+  if setup >= setupFirstSceneDestinationPickingWithPatterns and setup < setupCount then
+    return setup - setupFirstSceneDestinationPickingWithPatterns + 1
   end
   return nil
 end
@@ -408,13 +435,21 @@ end
 -- could not do what it does, which tells Launchnik to show an alert box (see
 -- ADR 0021 of the Launchnik repository); and 651, a double-tap on the
 -- quantise button, which tells Launchnik to send the bake message (see ADR
--- 0022 of the Launchnik repository)
+-- 0022 of the Launchnik repository); above that, from 652, the duplicates
+-- and clears with patterns, laid out as those from 0, and 1228, 1229 and
+-- 1230, a pick refused for want of a Rec'n'Run pattern in quantise mode, and
+-- in clear mode and duplicate mode with patterns (see ADR 0023 of the
+-- Launchnik repository)
 local quantiseFirst = 9 * 64
 local undoPair = quantiseFirst + 9 * 8
 local refusedRecordPair = undoPair + 1
 local refusedQuantisePair = refusedRecordPair + 1
 local bakePair = refusedQuantisePair + 1
-local duplicatePairCount = bakePair + 1
+local withPatternsFirst = bakePair + 1
+local refusedQuantisePatternPair = withPatternsFirst + quantiseFirst
+local refusedClearPatternPair = refusedQuantisePatternPair + 1
+local refusedDuplicatePatternPair = refusedClearPatternPair + 1
+local duplicatePairCount = refusedDuplicatePatternPair + 1
 local duplicateCounts = 3
 local duplicateMax = duplicateCounts * duplicatePairCount
 local function withNextCount(pair, current)
@@ -425,31 +460,33 @@ local function withNextCount(pair, current)
   return 1 + count * duplicatePairCount + pair
 end
 
-local function duplicateItem(target, sourceRow, destinationRow, current)
-  return withNextCount(target * 64 + (sourceRow - 1) * 8 + (destinationRow - 1), current)
+local function duplicateItem(target, sourceRow, destinationRow, current, patterns)
+  local first = patterns and withPatternsFirst or 0
+  return withNextCount(first + target * 64 + (sourceRow - 1) * 8 + (destinationRow - 1), current)
 end
 
 -- the duplicate item that copying the launch button of track in sourceRow
 -- onto the one in destinationRow writes, and copying the scene sourceScene
--- onto destinationScene, while the item holds current
-local function duplicateOfButton(track, sourceRow, destinationRow, current)
-  return duplicateItem(track - 1, sourceRow, destinationRow, current)
+-- onto destinationScene, while the item holds current; with patterns if
+-- patterns is true
+local function duplicateOfButton(track, sourceRow, destinationRow, current, patterns)
+  return duplicateItem(track - 1, sourceRow, destinationRow, current, patterns)
 end
 
-local function duplicateOfScene(sourceScene, destinationScene, current)
-  return duplicateItem(8, sourceScene, destinationScene, current)
+local function duplicateOfScene(sourceScene, destinationScene, current, patterns)
+  return duplicateItem(8, sourceScene, destinationScene, current, patterns)
 end
 
 -- the duplicate item that clearing the launch button of track in row writes,
 -- and clearing the scene, while the item holds current: the row as both the
 -- source's and the destination's, which no duplicate can be (see ADR 0017 of
 -- the Launchnik repository)
-local function clearOfButton(track, row, current)
-  return duplicateItem(track - 1, row, row, current)
+local function clearOfButton(track, row, current, patterns)
+  return duplicateItem(track - 1, row, row, current, patterns)
 end
 
-local function clearOfScene(scene, current)
-  return duplicateItem(8, scene, scene, current)
+local function clearOfScene(scene, current, patterns)
+  return duplicateItem(8, scene, scene, current, patterns)
 end
 
 -- the duplicate item that quantising the launch button of track in row
@@ -478,26 +515,61 @@ local function refusedQuantiseOf(current)
   return withNextCount(refusedQuantisePair, current)
 end
 
+-- the duplicate item that a pick refused for want of a Rec'n'Run pattern
+-- writes while the item holds current: in quantise mode, and in clear mode
+-- and duplicate mode with patterns
+local function refusedQuantisePatternOf(current)
+  return withNextCount(refusedQuantisePatternPair, current)
+end
+
+local function refusedClearPatternOf(current)
+  return withNextCount(refusedClearPatternPair, current)
+end
+
+local function refusedDuplicatePatternOf(current)
+  return withNextCount(refusedDuplicatePatternPair, current)
+end
+
 -- the duplicate item that a double-tap on the quantise button writes while
 -- the item holds current
 local function bakeOf(current)
   return withNextCount(bakePair, current)
 end
 
--- whether quantise mode can pick a launch button: it holds a clip, and its
--- track's output A is in Rec'n'Run mode, cvMode
-local function canQuantise(holdsClip, cvMode)
-  return holdsClip == true and cvMode == cvModeRecNRun
+-- the Rec'n'Run pattern of a clip in row, whose track's output A is in
+-- cvMode and which holds pattern for it (0..7 or noPattern): its row in
+-- Rec'n'Run mode, its pattern, 1..8, in pattern mode, and 0 for none, with
+-- no pattern or in another CV mode; quantising, baking, and clearing and
+-- duplicating with patterns act on it
+local function recNRunPattern(cvMode, row, pattern)
+  if cvMode == cvModeRecNRun then
+    return row
+  end
+  if cvMode == cvModePattern and pattern ~= nil and pattern >= 0 and pattern < patternCount then
+    return pattern + 1
+  end
+  return 0
 end
 
--- a press of a launch button in quantise mode, if it can be quantised,
--- writes the duplicate item, which holds currentDuplicate, with the
--- quantise, so that its track sends the quantise message, and returns to
--- launch mode; any other launch button does nothing; returns a list of
--- changes, empty outside quantise mode
-local function quantiseModeLaunchButton(setup, track, row, quantisable, currentDuplicate)
-  if setup ~= setupQuantiseMode or not quantisable then
+-- whether quantise mode can pick a launch button: its track is live, isLive,
+-- it holds a clip, and the clip has a Rec'n'Run pattern
+local function canQuantise(isLive, holdsClip, cvMode, row, pattern)
+  return isLive == true and holdsClip == true and recNRunPattern(cvMode, row, pattern) ~= 0
+end
+
+-- a press of a launch button in quantise mode, if it can be quantised (see
+-- canQuantise), writes the duplicate item, which holds currentDuplicate, with
+-- the quantise, so that its track sends the quantise message, and returns to
+-- launch mode; a clip of a live track without a Rec'n'Run pattern writes a
+-- refused quantise instead, so that Launchnik shows an alert box; any other
+-- launch button does nothing; returns a list of changes, empty outside
+-- quantise mode
+local function quantiseModeLaunchButton(setup, track, row, isLive, holdsClip, cvMode, pattern, currentDuplicate)
+  if setup ~= setupQuantiseMode or not isLive or not holdsClip then
     return {}
+  end
+  if not canQuantise(isLive, holdsClip, cvMode, row, pattern) then
+    return { { kind = "duplicate", value = refusedQuantisePatternOf(currentDuplicate) } }
   end
   return {
     { kind = "duplicate", value = quantiseOfButton(track, row, currentDuplicate) },
@@ -506,9 +578,17 @@ local function quantiseModeLaunchButton(setup, track, row, quantisable, currentD
 end
 
 -- the same for a scene button, if a launch button of its scene can be
--- quantised, quantisable: every such launch button of the scene at once
-local function quantiseModeSceneButton(setup, scene, quantisable, currentDuplicate)
-  if setup ~= setupQuantiseMode or not quantisable then
+-- quantised, quantisable: every such launch button of the scene at once; if
+-- none can, but one of a live track holds a clip, holdsLiveClip, a refused
+-- quantise
+local function quantiseModeSceneButton(setup, scene, quantisable, holdsLiveClip, currentDuplicate)
+  if setup ~= setupQuantiseMode then
+    return {}
+  end
+  if not quantisable then
+    if holdsLiveClip then
+      return { { kind = "duplicate", value = refusedQuantisePatternOf(currentDuplicate) } }
+    end
     return {}
   end
   return {
@@ -520,16 +600,24 @@ end
 -- a press of a launch button in clear mode empties it, if it holds a clip, as
 -- SET/CLEAR does in clip editing, keeping its colour, pressedColour, writes
 -- the duplicate item, which holds currentDuplicate, with the clear, so that a
--- track in Rec'n'Run mode sends the clear message, and returns to launch
--- mode; returns a list of changes, empty outside clear mode
-local function clearModeLaunchButton(setup, track, row, pressedHoldsClip, pressedColour, currentDuplicate)
-  if setup ~= setupClearMode then
+-- track in Rec'n'Run mode, or with patterns in pattern mode, sends the clear
+-- message, and returns to launch mode; with patterns, a clip without a
+-- Rec'n'Run pattern (its track's output A is in cvMode, and it holds pattern
+-- for it) is not cleared: the press writes a refused clear instead, so that
+-- Launchnik shows an alert box, and clear mode stays; returns a list of
+-- changes, empty outside clear mode
+local function clearModeLaunchButton(setup, track, row, pressedHoldsClip, pressedColour, cvMode, pattern, currentDuplicate)
+  if not isClearMode(setup) then
     return {}
+  end
+  local patterns = withPatterns(setup)
+  if pressedHoldsClip and patterns and recNRunPattern(cvMode, row, pattern) == 0 then
+    return { { kind = "duplicate", value = refusedClearPatternOf(currentDuplicate) } }
   end
   local changes = {}
   if pressedHoldsClip then
     table.insert(changes, { kind = "switches", index = buttonIndex(track, row), value = packSwitches(false, pressedColour, false, false) })
-    table.insert(changes, { kind = "duplicate", value = clearOfButton(track, row, currentDuplicate) })
+    table.insert(changes, { kind = "duplicate", value = clearOfButton(track, row, currentDuplicate, patterns) })
   end
   table.insert(changes, { kind = "setup", value = setupLaunchMode })
   return changes
@@ -548,14 +636,15 @@ end
 
 -- whether a launch button on track may be the destination of the launch
 -- button index source, whose track's output A is in sourceCVMode: in
--- Rec'n'Run mode only a launch button of the same track may
-local function canDuplicateOnto(source, sourceCVMode, track)
-  return sourceCVMode ~= cvModeRecNRun or math.floor(source / 8) + 1 == track
+-- Rec'n'Run mode, and with patterns in pattern mode, only a launch button of
+-- the same track may
+local function canDuplicateOnto(source, sourceCVMode, track, patterns)
+  local keptToTrack = sourceCVMode == cvModeRecNRun or (patterns == true and sourceCVMode == cvModePattern)
+  return not keptToTrack or math.floor(source / 8) + 1 == track
 end
 
 -- a press of a launch button in record mode picks it as the record clip, if
--- its track can record: it is live, isLive, and output A of pressed is in
--- Rec'n'Run mode. It launches the clip, turns an empty launch
+-- its track can record: it is live, isLive. It launches the clip, turns an empty launch
 -- button on with a new clip in its colour, as SET/CLEAR does, arms it,
 -- writing the record item, which holds currentPick, and returns to launch
 -- mode; pressed is the clip of the launch button pressed, as edited makes it.
@@ -564,7 +653,7 @@ end
 -- settings are kept. Returns a list of changes, empty outside record mode or
 -- on a track that cannot record
 local function recordModeLaunchButton(setup, track, row, pressed, isLive, currentPick)
-  if setup ~= setupRecordMode or not isLive or pressed.cvModes[1] ~= cvModeRecNRun then
+  if setup ~= setupRecordMode or not isLive then
     return {}
   end
   local index = buttonIndex(track, row)
@@ -613,8 +702,9 @@ local settingsPrefixes = { clip = "", fillIn = "fillin", landing = "landing", in
 -- what makes a launch button, destination, exactly like source, which holds
 -- for each of clip, fillIn, landing, intro and outro: present, colour, and
 -- patterns, unipolar, bipolar and transitions by output; of all but clip also
--- oneBarPattern; returns a list of changes
-local function copyButton(source, destination)
+-- oneBarPattern; with rowPattern, the clip plays the pattern of its own row
+-- on output A; returns a list of changes
+local function copyButton(source, destination, rowPattern)
   local changes = {}
   for _, field in ipairs({ "clip", "fillIn", "landing", "intro", "outro" }) do
     local prefix = settingsPrefixes[field]
@@ -623,35 +713,58 @@ local function copyButton(source, destination)
     local setUp = prefix ~= "" and settings.setUp
     table.insert(changes, { kind = prefix .. "switches", index = destination, value = packSwitches(settings.present, settings.colour, oneBar, setUp) })
     for output = 1, outputCount do
-      local value = packOutputSettings(settings.patterns[output], settings.unipolar[output], settings.bipolar[output], settings.transitions[output])
+      local pattern = settings.patterns[output]
+      if rowPattern and field == "clip" and output == 1 then
+        pattern = destination % 8
+      end
+      local value = packOutputSettings(pattern, settings.unipolar[output], settings.bipolar[output], settings.transitions[output])
       table.insert(changes, { kind = prefix .. "output", index = destination, output = output, value = value })
     end
   end
   return changes
 end
 
+-- whether a duplicate, with patterns if patterns is true, gives the copy of
+-- source, whose track's output A is in sourceCVMode, the pattern of its own
+-- row on output A, the one Rec'n'Run copies the source's pattern onto: with
+-- patterns in pattern mode, if the source holds a clip with a pattern
+local function copiesRowPattern(patterns, sourceCVMode, source)
+  local pattern = source.clip.patterns[1]
+  return patterns == true and sourceCVMode == cvModePattern and source.clip.present == true and pattern ~= nil and pattern >= 0
+end
+
 -- a press of a launch button in duplicate mode: in source picking it picks
--- the launch button as the source, if it holds a clip; in destination picking
--- for a launch button it makes the pressed one exactly like the source,
--- source, as copyButton describes it, writes the duplicate item, which holds
--- currentDuplicate, and returns to launch mode; a press of the source itself
--- does nothing, nor does a press on another track while output A of the
--- source's track is in Rec'n'Run mode, sourceCVMode, nor a press with a scene
--- as the source or outside duplicate mode; returns a list of changes
+-- the launch button as the source, if it holds a clip; source and
+-- sourceCVMode are then the pressed launch button and its track's output A;
+-- with patterns, a clip without a Rec'n'Run pattern writes a refused
+-- duplicate instead, so that Launchnik shows an alert box; in destination
+-- picking for a launch button it makes the pressed one exactly like the
+-- source, source, as copyButton describes it, writes the duplicate item,
+-- which holds currentDuplicate, and returns to launch mode; a press of the
+-- source itself does nothing, nor does a press on another track while output
+-- A of the source's track, sourceCVMode, is in Rec'n'Run mode, or with
+-- patterns in pattern mode, nor a press with a scene as the source or
+-- outside duplicate mode; with patterns in pattern mode the copy plays the
+-- pattern of its own row on output A; returns a list of changes
 local function duplicateModeLaunchButton(setup, track, row, pressedHoldsClip, source, sourceCVMode, currentDuplicate)
-  if setup == setupSourcePicking then
+  local patterns = withPatterns(setup)
+  if isSourcePicking(setup) then
+    if pressedHoldsClip and patterns and recNRunPattern(sourceCVMode, row, source.clip.patterns[1]) == 0 then
+      return { { kind = "duplicate", value = refusedDuplicatePatternOf(currentDuplicate) } }
+    end
     if pressedHoldsClip then
-      return { { kind = "setup", value = setupFirstClipDestinationPicking + buttonIndex(track, row) } }
+      local first = patterns and setupFirstClipDestinationPickingWithPatterns or setupFirstClipDestinationPicking
+      return { { kind = "setup", value = first + buttonIndex(track, row) } }
     end
     return {}
   end
   local sourceIndex = sourceButton(setup)
   local pressed = buttonIndex(track, row)
-  if sourceIndex == nil or pressed == sourceIndex or not canDuplicateOnto(sourceIndex, sourceCVMode, track) then
+  if sourceIndex == nil or pressed == sourceIndex or not canDuplicateOnto(sourceIndex, sourceCVMode, track, patterns) then
     return {}
   end
-  local changes = copyButton(source, pressed)
-  table.insert(changes, { kind = "duplicate", value = duplicateOfButton(track, sourceIndex % 8 + 1, row, currentDuplicate) })
+  local changes = copyButton(source, pressed, copiesRowPattern(patterns, sourceCVMode, source))
+  table.insert(changes, { kind = "duplicate", value = duplicateOfButton(track, sourceIndex % 8 + 1, row, currentDuplicate, patterns) })
   table.insert(changes, { kind = "setup", value = setupLaunchMode })
   return changes
 end
@@ -663,11 +776,15 @@ end
 -- included, writes the duplicate item, which holds currentDuplicate, and
 -- returns to launch mode; a press of the source itself does
 -- nothing, as does a press with a launch button as the source or outside
--- duplicate mode; returns a list of changes
-local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources, currentDuplicate)
-  if setup == setupSourcePicking then
+-- duplicate mode; with patterns, the copies on tracks whose output A, by
+-- track in cvModes, is in pattern mode play the pattern of their own row
+-- there; returns a list of changes
+local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources, currentDuplicate, cvModes)
+  local patterns = withPatterns(setup)
+  if isSourcePicking(setup) then
     if sceneHoldsClip then
-      return { { kind = "setup", value = setupFirstSceneDestinationPicking + scene - 1 } }
+      local first = patterns and setupFirstSceneDestinationPickingWithPatterns or setupFirstSceneDestinationPicking
+      return { { kind = "setup", value = first + scene - 1 } }
     end
     return {}
   end
@@ -677,11 +794,12 @@ local function duplicateModeSceneButton(setup, scene, sceneHoldsClip, sources, c
   end
   local changes = {}
   for track = 1, 8 do
-    for _, change in ipairs(copyButton(sources[track], buttonIndex(track, scene))) do
+    local rowPattern = cvModes ~= nil and copiesRowPattern(patterns, cvModes[track], sources[track])
+    for _, change in ipairs(copyButton(sources[track], buttonIndex(track, scene), rowPattern)) do
       table.insert(changes, change)
     end
   end
-  table.insert(changes, { kind = "duplicate", value = duplicateOfScene(source, scene, currentDuplicate) })
+  table.insert(changes, { kind = "duplicate", value = duplicateOfScene(source, scene, currentDuplicate, patterns) })
   table.insert(changes, { kind = "setup", value = setupLaunchMode })
   return changes
 end
@@ -782,14 +900,14 @@ local function sceneButton(setup, scene, holdsClip, colours, currentDuplicate)
       { kind = "setup", value = setupLaunchMode },
     }
   end
-  if setup == setupClearMode then
+  if isClearMode(setup) then
     for track = 1, 8 do
       if holdsClip[track] then
         table.insert(changes, { kind = "switches", index = buttonIndex(track, scene), value = packSwitches(false, colours[track], false, false) })
       end
     end
     if #changes > 0 then
-      table.insert(changes, { kind = "duplicate", value = clearOfScene(scene, currentDuplicate) })
+      table.insert(changes, { kind = "duplicate", value = clearOfScene(scene, currentDuplicate, withPatterns(setup)) })
     end
     table.insert(changes, { kind = "setup", value = setupLaunchMode })
     return changes
@@ -813,13 +931,14 @@ local function setupButton(setup)
   return { kind = "setup", value = inSetupMode and setupLaunchMode or setupClipPicking }
 end
 
--- from launch mode to clear mode and back; in setup mode and duplicate mode it
--- does nothing, so returns nil
-local function clearButton(setup)
+-- from launch mode to clear mode, with patterns if patterns is true (Shift
+-- held), and back; in setup mode and duplicate mode it does nothing, so
+-- returns nil
+local function clearButton(setup, patterns)
   if setup == setupLaunchMode then
-    return { kind = "setup", value = setupClearMode }
+    return { kind = "setup", value = patterns and setupClearModeWithPatterns or setupClearMode }
   end
-  if setup == setupClearMode then
+  if isClearMode(setup) then
     return { kind = "setup", value = setupLaunchMode }
   end
   return nil
@@ -837,27 +956,27 @@ local function clearButtonDoubleTap(setup, currentDuplicate)
   if change then
     table.insert(changes, change)
   end
-  if setup == setupClearMode then
+  if isClearMode(setup) then
     table.insert(changes, { kind = "duplicate", value = undoOf(currentDuplicate) })
   end
   return changes
 end
 
 -- from launch mode to quantise mode and back, and from clip picking to
--- quantise setup and back, but only while a track's output A is in
--- Rec'n'Run mode, hasRecNRunTrack (quantise mode and quantise setup are
--- always left); in launch mode without such a track, it writes the
+-- quantise setup and back, but only while a track is live, hasLiveTrack
+-- (quantise mode and quantise setup are always left); in launch mode
+-- without such a track, it writes the
 -- duplicate item, which holds currentDuplicate, with a refused quantise, so
 -- that Launchnik shows an alert box; elsewhere it does nothing, so returns
 -- nil
-local function quantiseButton(setup, hasRecNRunTrack, currentDuplicate)
+local function quantiseButton(setup, hasLiveTrack, currentDuplicate)
   if setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
   if setup == setupQuantiseSetup then
     return { kind = "setup", value = setupClipPicking }
   end
-  if not hasRecNRunTrack then
+  if not hasLiveTrack then
     if setup == setupLaunchMode then
       return { kind = "duplicate", value = refusedQuantiseOf(currentDuplicate) }
     end
@@ -877,9 +996,9 @@ end
 -- entered, back to launch mode and the duplicate item, which holds
 -- currentDuplicate, that tells Launchnik to send the bake message; elsewhere
 -- what quantiseButton does; returns a list of changes
-local function quantiseButtonDoubleTap(setup, hasRecNRunTrack, currentDuplicate)
+local function quantiseButtonDoubleTap(setup, hasLiveTrack, currentDuplicate)
   local changes = {}
-  local change = quantiseButton(setup, hasRecNRunTrack, currentDuplicate)
+  local change = quantiseButton(setup, hasLiveTrack, currentDuplicate)
   if change then
     table.insert(changes, change)
   end
@@ -892,25 +1011,23 @@ end
 -- a press of the undo button, on surfaces with a button of its own for
 -- undo rather than a double-tap on the clear button (the Launchpad Pro): in
 -- launch mode, the duplicate item, which holds currentDuplicate, that tells
--- Launchnik to send the undo message, while a track's output A is in
--- Rec'n'Run mode, hasRecNRunTrack, and a refused quantise otherwise, so that
--- Launchnik shows the same alert box as for the quantise button; elsewhere
--- it does nothing, so returns nil
-local function undoButton(setup, hasRecNRunTrack, currentDuplicate)
+-- Launchnik to send the undo message, while a track is live, hasLiveTrack,
+-- and a refused quantise otherwise, so that Launchnik shows the same alert
+-- box as for the quantise button; elsewhere it does nothing, so returns nil
+local function undoButton(setup, hasLiveTrack, currentDuplicate)
   if setup ~= setupLaunchMode then
     return nil
   end
-  if not hasRecNRunTrack then
+  if not hasLiveTrack then
     return { kind = "duplicate", value = refusedQuantiseOf(currentDuplicate) }
   end
   return { kind = "duplicate", value = undoOf(currentDuplicate) }
 end
 
--- whether any track's output A is in Rec'n'Run mode, given the CV modes by
--- track and output
-local function hasRecNRunTrack(cvModes)
+-- whether any track is live, given whether each is, by track
+local function hasLiveTrack(live)
   for track = 1, 8 do
-    if cvModes[track] and cvModes[track][1] == cvModeRecNRun then
+    if live[track] then
       return true
     end
   end
@@ -978,11 +1095,12 @@ local function quantiseSetupLaunchButton(setup, track, row, current)
   return { kind = "quantisation", value = after }
 end
 
--- from launch mode to duplicate mode, and from either step of it back; in
--- setup mode and clear mode it does nothing, so returns nil
-local function duplicateButton(setup)
+-- from launch mode to duplicate mode, with patterns if patterns is true
+-- (Shift held), and from either step of it back; in setup mode and clear
+-- mode it does nothing, so returns nil
+local function duplicateButton(setup, patterns)
   if setup == setupLaunchMode then
-    return { kind = "setup", value = setupSourcePicking }
+    return { kind = "setup", value = patterns and setupSourcePickingWithPatterns or setupSourcePicking }
   end
   if isDuplicateMode(setup) then
     return { kind = "setup", value = setupLaunchMode }
@@ -1000,7 +1118,7 @@ local function backButton(setup)
   if setup == setupLaunchMode then
     return nil
   end
-  if setup == setupClearMode or isDuplicateMode(setup) or setup == setupRecordMode or setup == setupQuantiseMode then
+  if isClearMode(setup) or isDuplicateMode(setup) or setup == setupRecordMode or setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
   if isOutroEditing(setup) then
@@ -1076,7 +1194,19 @@ return {
   setupRecordMode = setupRecordMode,
   setupQuantiseMode = setupQuantiseMode,
   setupQuantiseSetup = setupQuantiseSetup,
-  hasRecNRunTrack = hasRecNRunTrack,
+  setupClearModeWithPatterns = setupClearModeWithPatterns,
+  setupSourcePickingWithPatterns = setupSourcePickingWithPatterns,
+  setupFirstClipDestinationPickingWithPatterns = setupFirstClipDestinationPickingWithPatterns,
+  setupFirstSceneDestinationPickingWithPatterns = setupFirstSceneDestinationPickingWithPatterns,
+  isClearMode = isClearMode,
+  isSourcePicking = isSourcePicking,
+  withPatterns = withPatterns,
+  recNRunPattern = recNRunPattern,
+  copiesRowPattern = copiesRowPattern,
+  refusedQuantisePatternOf = refusedQuantisePatternOf,
+  refusedClearPatternOf = refusedClearPatternOf,
+  refusedDuplicatePatternOf = refusedDuplicatePatternOf,
+  hasLiveTrack = hasLiveTrack,
   quantiseOff = quantiseOff,
   quantiseOn = quantiseOn,
   quantiseAuto = quantiseAuto,
