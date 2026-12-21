@@ -43,6 +43,7 @@ for _, entry in ipairs(require "test.lpcommon.devices") do
 end
 
 -- Launchpad Pro [MK3]
+require "test.lppmk3.TestDevice"
 require "test.lppmk3.TestProcessSetupButton"
 
 -- Launchpad Pro

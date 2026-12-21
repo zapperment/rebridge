@@ -189,8 +189,6 @@ function state.reset()
     state.landingSetUp[index] = false
     state.lights[index] = 0
   end
-  -- when the codec last switched the surface to programmer mode
-  state.preparedAt = nil
   -- when the surface's back button went down, so that letting it go can
   -- tell a hold from a click
   state.backPressedAt = nil

@@ -35,7 +35,7 @@ function TestProcessSetupButtonLPP:tearDown()
   state.reset()
 end
 
--- like the Setup button of the Launchpad Pro [MK3], it acts when it is let go
+-- it acts when it is let go
 function TestProcessSetupButtonLPP:testReleasingSetupEntersClipPicking()
   lu.assertTrue(receive(controlChange, 95, 127))
   lu.assertEquals(#remote.mock "handle_input".calls, 0)

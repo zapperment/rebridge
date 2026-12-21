@@ -83,14 +83,15 @@ together, the eight show Launchnik's interval meter.
 _Avoid_: scene launch button, side button, arrow button
 
 **Setup button**:
-The button at the bottom left of the surface. It stands for the setup button of
-Launchnik: releasing it means what a click on that button means. It has no
-light; the surface's logo shows Launchnik's mode colour instead: white in
-launch mode, green in clip picking, yellow in clip editing, orange in fill-in
-editing, blue in landing editing, pink in intro editing, turquoise in outro
-editing and quantise mode, red in clear mode and record mode, fuchsia in
-duplicate mode, cyan in quantise setup.
-_Avoid_: settings button
+The Session button in the top row (CC 93), as on the Launchpad Pro and the
+Launchpad MK2. It stands for the setup button of Launchnik: releasing it
+means what a click on that button means. It and the surface's logo show
+Launchnik's mode colour: white in launch mode, green in clip picking, yellow
+in clip editing, orange in fill-in editing, blue in landing editing, pink in
+intro editing, turquoise in outro editing and quantise mode, red in clear
+mode and record mode, fuchsia in duplicate mode, cyan in quantise setup. The
+surface's own Setup button, at the bottom left, does nothing.
+_Avoid_: settings button, Session button (in prose about Launchnik)
 
 **Back button**:
 The button with the arrow pointing left, beside Shift at the top left of the
@@ -114,8 +115,8 @@ the back button, it acts when it is let go.
 _Avoid_: right arrow, set fill-in button, fill-in setup button
 
 **Fill-in button**:
-The button in the left-hand column beside the sixth row of pads from the top.
-It stands for the fill-in button of Launchnik, which is held down for exactly
+The button with the arrow pointing down, in the left-hand column beside the
+second row of pads from the top (CC 70), as on the other Launchpads. It stands for the fill-in button of Launchnik, which is held down for exactly
 as long as this button is, and shows the same light: dim white, or vibrant
 orange while a fill-in plays.
 _Avoid_: fill button, side button
@@ -165,6 +166,13 @@ double-tap in launch mode, the second tap within 400 milliseconds of the
 first, means what a double-click means: it enters quantise mode and leaves it
 again, and tells Launchnik to send the bake message.
 _Avoid_: side button
+
+**Unused button**:
+A button that does nothing with Launchnik and stays dark: the arrow up at the
+top of the left-hand column and Fixed Length, beside the sixth row of pads;
+Note, Chord, Custom, Sequencer and Projects in the top row; the Setup button at the bottom left, which sends
+nothing; and Record Arm, Volume, Pan, Sends and Device in the lower row
+beneath the grid.
 
 **Remote codec for Launchnik**:
 The codec and its remote map, built for Reason rather than for development, as

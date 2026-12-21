@@ -3,101 +3,62 @@ local lu = test.luaUnit
 local const = require "src.lppmk3.config.constants"
 local items = require "src.lpcommon.config.items"
 local launchnik = require "src.lpcommon.lib.launchnik._"
-local processSetupButton = require "src.lppmk3.remote.processMidi.setupButton"
 local makeProcessSurface = require "src.lpcommon.remote.processMidi.surface"
 local device = require "src.lppmk3.device"
 local defineItemIndices = require "test.lpcommon.defineItemIndices"
 
-TestProcessSetupButton = {}
+-- the Session button, control change 93, stands for Launchnik's setup
+-- button, as on the Launchpad Pro and the Launchpad MK2; the surface's own
+-- Setup button does nothing
+TestProcessSetupButtonLPPMK3 = {}
 
 local processSurface = makeProcessSurface(device)
-
-local layoutReportMidi = "f0 00 20 29 02 0e 00 xx yy 00 f7"
-local programmerLayout = 17
-local settingsLayout = 18
 local state = launchnik.state
+local controlChange = 176
 
--- makes the surface's next message a report of the given layout
-local function reportLayout(layout)
+local function receive(status, data1, data2)
   remote.mock "match_midi":impl(function(midi)
-    if midi == layoutReportMidi then
-      return { x = layout, y = 0 }
+    if midi == "xx yy zz" then
+      return { x = status, y = data1, z = data2 }
     end
     return nil
   end)
+  return processSurface({ time_stamp = 0, port = const.ports.surface })
 end
 
-local function setTime(ms)
-  remote.mock "get_time_ms":impl(function()
-    return ms
-  end)
-end
-
-function TestProcessSetupButton:setUp()
+function TestProcessSetupButtonLPPMK3:setUp()
   remote.clearMocks()
   defineItemIndices()
   state.reset()
-  setTime(100000)
 end
 
-function TestProcessSetupButton:tearDown()
+function TestProcessSetupButtonLPPMK3:tearDown()
   state.reset()
 end
 
-function TestProcessSetupButton:testReleasingSetupEntersClipPicking()
-  reportLayout(programmerLayout)
-  lu.assertTrue(processSetupButton({ time_stamp = 0 }))
+-- it acts when it is let go
+function TestProcessSetupButtonLPPMK3:testReleasingSetupEntersClipPicking()
+  lu.assertTrue(receive(controlChange, 93, 127))
+  lu.assertEquals(#remote.mock "handle_input".calls, 0)
+  lu.assertTrue(receive(controlChange, 93, 0))
   local calls = remote.mock "handle_input".calls
   lu.assertEquals(#calls, 1)
   lu.assertEquals(calls[1][1].item, items.setup.index)
-  lu.assertEquals(calls[1][1].value, 1)
+  lu.assertEquals(calls[1][1].value, launchnik.press.setupClipPicking)
 end
 
-function TestProcessSetupButton:testReleasingSetupInSetupModeReturnsToLaunchMode()
+function TestProcessSetupButtonLPPMK3:testReleasingSetupInSetupModeReturnsToLaunchMode()
   state.setup = 17
-  reportLayout(programmerLayout)
-  processSetupButton({ time_stamp = 0 })
-  lu.assertEquals(remote.mock "handle_input".calls[1][1].value, 0)
+  receive(controlChange, 93, 127)
+  receive(controlChange, 93, 0)
+  lu.assertEquals(remote.mock "handle_input".calls[1][1].value, launchnik.press.setupLaunchMode)
 end
 
-function TestProcessSetupButton:testReportOfAnotherLayoutIsNotAPress()
-  reportLayout(settingsLayout)
-  lu.assertTrue(processSetupButton({ time_stamp = 0 }))
-  lu.assertEquals(#remote.mock "handle_input".calls, 0)
-end
-
--- the surface also reports the programmer layout when the codec switches it on
-function TestProcessSetupButton:testReportAnsweringTheCodecsOwnSwitchIsNotAPress()
-  state.preparedAt = 100000 - const.setupButtonQuietTime + 1
-  reportLayout(programmerLayout)
-  lu.assertTrue(processSetupButton({ time_stamp = 0 }))
-  lu.assertEquals(#remote.mock "handle_input".calls, 0)
-end
-
-function TestProcessSetupButton:testReportWellAfterTheCodecsOwnSwitchIsAPress()
-  state.preparedAt = 100000 - const.setupButtonQuietTime
-  reportLayout(programmerLayout)
-  processSetupButton({ time_stamp = 0 })
-  lu.assertEquals(#remote.mock "handle_input".calls, 1)
-end
-
-function TestProcessSetupButton:testOtherMidiIsLeftAlone()
+-- there is no other port it could arrive on
+function TestProcessSetupButtonLPPMK3:testMidiFromAnotherPortIsSwallowed()
   remote.mock "match_midi":impl(function()
-    return nil
+    return { x = controlChange, y = 93, z = 0 }
   end)
-  lu.assertFalse(processSetupButton({ time_stamp = 0 }))
-end
-
--- the report arrives on the surface's DAW port, not on the MIDI port its pads
--- and buttons use
-function TestProcessSetupButton:testReportIsTakenFromTheDawPort()
-  reportLayout(programmerLayout)
-  lu.assertTrue(processSurface({ time_stamp = 0, port = const.inputPorts.daw }))
-  lu.assertEquals(#remote.mock "handle_input".calls, 1)
-end
-
-function TestProcessSetupButton:testReportOnTheMidiPortIsNotAPress()
-  reportLayout(programmerLayout)
-  processSurface({ time_stamp = 0, port = const.ports.surface })
+  lu.assertTrue(processSurface({ time_stamp = 0, port = const.ports.log }))
   lu.assertEquals(#remote.mock "handle_input".calls, 0)
 end
