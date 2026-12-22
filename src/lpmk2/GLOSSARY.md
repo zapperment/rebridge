@@ -69,9 +69,9 @@ button.
 
 **Record button**:
 The arrow pointing up on the Shift layer. It stands for Launchnik's record
-button, not for Reason's recording, which the surface cannot switch. From
-picking the record clip in record mode until the recording is over, the
-arrow pointing up shows the record button's light without Shift too.
+button, not for Reason's recording, which the surface cannot switch. While
+record mode is on or a track is recording, the arrow pointing up shows the
+record button's light without Shift too.
 _Avoid_: transport record
 
 **Play button**:

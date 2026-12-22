@@ -19,20 +19,18 @@ local items = {
 -- editing, 130..193 = landing editing, 194..257 = intro editing, 258..321 =
 -- outro editing, 322 = clear mode, 323 = source picking, 324..387 =
 -- destination picking for a launch button and 388..395 for a scene as the
--- source, 396 = record mode, 397 = quantise mode, 398 = quantise setup, and
--- with patterns 399 = clear mode, 400 = source picking, 401..464 =
--- destination picking for a launch button and 465..472 for a scene
-items.setup = { input = "value", output = "value", min = 0, max = 472, launchnik = { kind = "setup" } }
+-- source, 396 = quantise mode, 397 = quantise setup, and with patterns 398 =
+-- clear mode, 399 = source picking, 400..463 = destination picking for a
+-- launch button and 464..471 for a scene
+items.setup = { input = "value", output = "value", min = 0, max = 471, launchnik = { kind = "setup" } }
 
--- the record clip picked in record mode: 0 = none, which calls off or ends
--- recording, otherwise 1..64 for a launch button, counted down track 1
--- first, or that plus 64; a pick flips between the two (see
--- launchnik.press.recordPick)
-items.record = { input = "value", output = "value", min = 0, max = 128, launchnik = { kind = "record" } }
--- what Launchnik's record button stands for, which tells what a press means:
--- 0 = inactive, 1 = no track can record (none is live), 2 = ready, 3 =
--- record mode, 4 = armed, 5 = recording
-items.recordstate = { output = "value", min = 0, max = 5, launchnik = { kind = "recordstate" } }
+-- 1 while record mode is on, in which launching a clip on a live track records
+-- into it, 0 otherwise
+items.recordmode = { input = "value", output = "value", min = 0, max = 1, launchnik = { kind = "recordmode" } }
+-- what Launchnik's record button shows: 0 = inactive, as the length is under
+-- one bar, so that a press does nothing, 1 = record mode is off, 2 = it is
+-- on, 3 = a track is recording, whether or not record mode is still on
+items.recordstate = { output = "value", min = 0, max = 3, launchnik = { kind = "recordstate" } }
 -- written with every duplicate, clear, quantise, undo and refused press, so
 -- that Launchnik can tell Rec'n'Run to copy, erase or quantise patterns, or
 -- to undo, or show an alert box (see launchnik.press.duplicateOfButton)
@@ -83,8 +81,10 @@ for track = 1, 8 do
   end
 
   -- the light of the track's function button, in the colour of the function:
-  -- 0 = unlit, 1 = dim, 2 = vibrant, 3 = flashing
-  items["track" .. track .. "functionlight"] = { output = "value", min = 0, max = 3, launchnik = { kind = "functionlight", track = track } }
+  -- 0 = unlit, 1 = dim, 2 = vibrant, 3 = flashing; in live function 3 is
+  -- flashing red, the track is recording, and 4 vibrant red, it is live
+  -- while record mode is on
+  items["track" .. track .. "functionlight"] = { output = "value", min = 0, max = 4, launchnik = { kind = "functionlight", track = track } }
   -- 1 while the track's mute or solo button is held down, 0 once it is let go
   items["track" .. track .. "mute"] = { input = "value", min = 0, max = 1 }
   items["track" .. track .. "solo"] = { input = "value", min = 0, max = 1 }
@@ -93,6 +93,10 @@ for track = 1, 8 do
   items["track" .. track .. "live"] = { input = "value", output = "value", min = 0, max = 1, launchnik = { kind = "live", track = track } }
   -- 1 while a launch on the track is held down, 0 once it is let go
   items["track" .. track .. "relaunch"] = { input = "value", min = 0, max = 1 }
+  -- the record clip picked on the track: 0 = none, otherwise its row, 1..8,
+  -- plus 8 times a count from 0 to 2 that every pick moves on (see
+  -- launchnik.press.recordPick)
+  items["track" .. track .. "record"] = { input = "value", output = "value", min = 0, max = 24, launchnik = { kind = "record", track = track } }
   -- 0 stops the track, 1 to 8 select the clip in that row
   items["track" .. track .. "selection"] = { input = "value", min = 0, max = 8 }
 

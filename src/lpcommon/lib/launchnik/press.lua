@@ -5,7 +5,7 @@
 -- Tracks and rows are numbered from 1. A launch button's index is 0..63,
 -- counted down track 1 first. A change names one property and its new value:
 --   { kind = "selection", track = 1..8, value = 0..8 }
---   { kind = "setup", value = 0..398 }
+--   { kind = "setup", value = 0..471 }
 --   { kind = "length", value = 0..7 }
 --   { kind = "switches", index = 0..63, value = 0..55 }
 --   { kind = "output", index = 0..63, output = 1..6, value = 0..31359 }
@@ -22,7 +22,8 @@
 --   { kind = "function", value = 0..3 }
 --   { kind = "mute" | "solo" | "relaunch" | "live", track = 1..8, value = 0..1 }
 --   { kind = "show", value = 0..64 }
---   { kind = "record", value = 0..128 }
+--   { kind = "recordmode", value = 0..1 }
+--   { kind = "record", track = 1..8, value = 0..24 }
 --   { kind = "duplicate", value = 0..1956 }
 --   { kind = "quantisation", value = 0..431 }
 -- A press of a launch button outside fill-in editing, landing editing, intro
@@ -50,7 +51,7 @@ local setupFirstFillInEditing = 66
 local setupFirstLandingEditing = 130
 local setupFirstIntroEditing = 194
 local setupFirstOutroEditing = 258
--- clear mode, duplicate mode, record mode and quantise mode are not part of
+-- clear mode, duplicate mode and quantise mode are not part of
 -- setup mode; quantise setup is, reached from clip picking with the quantise
 -- button;
 -- duplicate mode is source picking, then destination picking for a launch
@@ -59,26 +60,31 @@ local setupClearMode = 322
 local setupSourcePicking = 323
 local setupFirstClipDestinationPicking = 324
 local setupFirstSceneDestinationPicking = 388
-local setupRecordMode = 396
-local setupQuantiseMode = 397
-local setupQuantiseSetup = 398
+local setupQuantiseMode = 396
+local setupQuantiseSetup = 397
 -- clear mode and duplicate mode once more, with patterns, entered with Shift
 -- held (see ADR 0023 of the Launchnik repository)
-local setupClearModeWithPatterns = 399
-local setupSourcePickingWithPatterns = 400
-local setupFirstClipDestinationPickingWithPatterns = 401
-local setupFirstSceneDestinationPickingWithPatterns = 465
-local setupCount = 473
+local setupClearModeWithPatterns = 398
+local setupSourcePickingWithPatterns = 399
+local setupFirstClipDestinationPickingWithPatterns = 400
+local setupFirstSceneDestinationPickingWithPatterns = 464
+local setupCount = 472
 
--- what Launchnik's record button stands for, its Remote item Record State,
--- which says what a press of it means (see CLauncher::ERecordState)
+-- what Launchnik's record button shows, its Remote item Record State (see
+-- CLauncher::ERecordState); record mode itself is a switch beside the setup
+-- state, the Remote item Record Mode (see ADR 0024 of the Launchnik
+-- repository)
+-- the length is under one bar, so that nothing can be recorded and a press
+-- does nothing
 local recordInactive = 0
--- no track can record: none is live
-local recordNoTrack = 1
-local recordReady = 2
-local recordPicking = 3
-local recordArmed = 4
-local recordRecording = 5
+local recordOff = 1
+local recordOn = 2
+-- a track is recording, whether or not record mode is still on
+local recordRecording = 3
+
+-- the pick of a record clip counts from 0 to 2 (see recordPick)
+local rowCount = 8
+local recordPickCount = 3
 
 local colourWhite = 0
 
@@ -276,7 +282,7 @@ end
 -- whether a setup state is one of duplicate mode: source picking or
 -- destination picking, with or without patterns
 local function isDuplicateMode(setup)
-  return (setup >= setupSourcePicking and setup < setupRecordMode) or (setup >= setupSourcePickingWithPatterns and setup < setupCount)
+  return (setup >= setupSourcePicking and setup < setupQuantiseMode) or (setup >= setupSourcePickingWithPatterns and setup < setupCount)
 end
 
 -- whether a setup state is source picking, with or without patterns
@@ -304,7 +310,7 @@ end
 -- the scene that is the source in destination picking, or nil if there is
 -- none
 local function sourceScene(setup)
-  if setup >= setupFirstSceneDestinationPicking and setup < setupRecordMode then
+  if setup >= setupFirstSceneDestinationPicking and setup < setupQuantiseMode then
     return setup - setupFirstSceneDestinationPicking + 1
   end
   if setup >= setupFirstSceneDestinationPickingWithPatterns and setup < setupCount then
@@ -623,15 +629,16 @@ local function clearModeLaunchButton(setup, track, row, pressedHoldsClip, presse
   return changes
 end
 
--- the record item a pick of the launch button index writes while it holds
--- current: the index plus 1, or plus 65 if current is in 1..64, so that
--- picking the same launch button again is a change
-local function recordPick(index, current)
-  local pick = index + 1
-  if current >= 1 and current <= 64 then
-    return pick + 64
+-- the record item of a track that a pick of the launch button in row, 1..8,
+-- writes while it holds current: the row, plus 8 times a count from 0 to 2
+-- that every pick moves on, so that picking the same launch button again is a
+-- change, and undoing a pick is not taken for one
+local function recordPick(row, current)
+  local count = 0
+  if current > 0 then
+    count = (math.floor((current - 1) / rowCount) + 1) % recordPickCount
   end
-  return pick
+  return row + rowCount * count
 end
 
 -- whether a launch button on track may be the destination of the launch
@@ -643,17 +650,19 @@ local function canDuplicateOnto(source, sourceCVMode, track, patterns)
   return not keptToTrack or math.floor(source / 8) + 1 == track
 end
 
--- a press of a launch button in record mode picks it as the record clip, if
--- its track can record: it is live, isLive. It launches the clip, turns an empty launch
--- button on with a new clip in its colour, as SET/CLEAR does, arms it,
--- writing the record item, which holds currentPick, and returns to launch
--- mode; pressed is the clip of the launch button pressed, as edited makes it.
--- A new clip plays the pattern of its row on each CV output in pattern mode,
--- so that what is recorded into it goes to a pattern of its own; its other
--- settings are kept. Returns a list of changes, empty outside record mode or
--- on a track that cannot record
-local function recordModeLaunchButton(setup, track, row, pressed, isLive, currentPick)
-  if setup ~= setupRecordMode or not isLive then
+-- a press of a launch button in launch mode on a track that records what is
+-- launched on it, records: record mode is on, the length is a bar or more and
+-- the track is live. It launches the clip, turns an empty launch button on
+-- with a new clip in its colour, as SET/CLEAR does, and arms it, writing the
+-- record item of its track, which holds currentPick; pressed is the clip of
+-- the launch button pressed, as edited makes it. A new clip plays the pattern
+-- of its row on each CV output in pattern mode, so that what is recorded into
+-- it goes to a pattern of its own; its other settings are kept. Letting go of
+-- the button lets go of the relaunch press, as after any launch. Returns a
+-- list of changes, empty outside launch mode or on a track that does not
+-- record
+local function recordLaunchButton(setup, records, track, row, pressed, currentPick)
+  if setup ~= setupLaunchMode or not records then
     return {}
   end
   local index = buttonIndex(track, row)
@@ -668,31 +677,25 @@ local function recordModeLaunchButton(setup, track, row, pressed, isLive, curren
     end
   end
   table.insert(changes, { kind = "selection", track = track, value = row })
-  table.insert(changes, { kind = "record", value = recordPick(index, currentPick) })
-  table.insert(changes, { kind = "setup", value = setupLaunchMode })
+  table.insert(changes, { kind = "relaunch", track = track, value = 1 })
+  table.insert(changes, { kind = "record", track = track, value = recordPick(row, currentPick) })
   return changes
 end
 
--- what a press of the record button means, which the record state says: from
--- launch mode to record mode if a track can record, from record mode back,
--- and while a record clip is armed or recording, calling it off or ending
--- it; in launch mode while no track can record, it writes the duplicate
--- item, which holds currentDuplicate, with a refused record, so that
--- Launchnik shows an alert box; otherwise it does nothing, so returns nil
-local function recordButton(setup, recordState, currentDuplicate)
-  if recordState == recordReady and setup == setupLaunchMode then
-    return { kind = "setup", value = setupRecordMode }
+-- a press of the record button switches record mode, isOn, on or off, whatever
+-- the setup state is; while no track is live, switching it on also writes the
+-- duplicate item, which holds currentDuplicate, with a refused record, so that
+-- Launchnik shows an alert box; returns a list of changes, empty while the
+-- length is under one bar, which the record state says
+local function recordButton(isOn, recordState, isAnyTrackLive, currentDuplicate)
+  if recordState == recordInactive then
+    return {}
   end
-  if recordState == recordNoTrack and setup == setupLaunchMode then
-    return { kind = "duplicate", value = refusedRecordOf(currentDuplicate) }
+  local changes = { { kind = "recordmode", value = isOn and 0 or 1 } }
+  if not isOn and not isAnyTrackLive then
+    table.insert(changes, { kind = "duplicate", value = refusedRecordOf(currentDuplicate) })
   end
-  if recordState == recordPicking then
-    return { kind = "setup", value = setupLaunchMode }
-  end
-  if recordState == recordArmed or recordState == recordRecording then
-    return { kind = "record", value = 0 }
-  end
-  return nil
+  return changes
 end
 
 -- the kinds of change for the settings of a clip, a fill-in, a landing, an
@@ -1118,7 +1121,7 @@ local function backButton(setup)
   if setup == setupLaunchMode then
     return nil
   end
-  if isClearMode(setup) or isDuplicateMode(setup) or setup == setupRecordMode or setup == setupQuantiseMode then
+  if isClearMode(setup) or isDuplicateMode(setup) or setup == setupQuantiseMode then
     return { kind = "setup", value = setupLaunchMode }
   end
   if isOutroEditing(setup) then
@@ -1191,7 +1194,6 @@ return {
   setupSourcePicking = setupSourcePicking,
   setupFirstClipDestinationPicking = setupFirstClipDestinationPicking,
   setupFirstSceneDestinationPicking = setupFirstSceneDestinationPicking,
-  setupRecordMode = setupRecordMode,
   setupQuantiseMode = setupQuantiseMode,
   setupQuantiseSetup = setupQuantiseSetup,
   setupClearModeWithPatterns = setupClearModeWithPatterns,
@@ -1216,13 +1218,11 @@ return {
   quantiseSetupLaunchButton = quantiseSetupLaunchButton,
   setupCount = setupCount,
   recordInactive = recordInactive,
-  recordNoTrack = recordNoTrack,
-  recordReady = recordReady,
-  recordPicking = recordPicking,
-  recordArmed = recordArmed,
+  recordOff = recordOff,
+  recordOn = recordOn,
   recordRecording = recordRecording,
   recordPick = recordPick,
-  recordModeLaunchButton = recordModeLaunchButton,
+  recordLaunchButton = recordLaunchButton,
   recordButton = recordButton,
   functionStop = functionStop,
   functionMute = functionMute,

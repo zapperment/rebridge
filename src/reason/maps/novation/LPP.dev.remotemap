@@ -27,7 +27,7 @@ Map	fillinlight		Fill-In Light
 Map	forwardlight		Forward Light
 Map	show		Show Clip
 Map	function		Function
-Map	record		Record
+Map	recordmode		Record Mode
 Map	recordstate		Record State
 Map	duplicate		Duplicate
 Map	quantisation		Quantisation
@@ -211,6 +211,15 @@ Map	track5live		Track 5 Live
 Map	track6live		Track 6 Live
 Map	track7live		Track 7 Live
 Map	track8live		Track 8 Live
+
+Map	track1record		Track 1 Record
+Map	track2record		Track 2 Record
+Map	track3record		Track 3 Record
+Map	track4record		Track 4 Record
+Map	track5record		Track 5 Record
+Map	track6record		Track 6 Record
+Map	track7record		Track 7 Record
+Map	track8record		Track 8 Record
 
 Map	track1functionlight		Track 1 Function Light
 Map	track2functionlight		Track 2 Function Light

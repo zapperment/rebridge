@@ -23,8 +23,8 @@ return {
   -- Reason's recording
   play = 91,
   launchnikRecord = 110,
-  -- from picking the record clip in record mode until the recording is
-  -- over, Up shows the light of Launchnik's record button without Shift too
+  -- while record mode is on or a track is recording, Up shows the light of
+  -- Launchnik's record button without Shift too
   playShowsRecording = true,
   -- the button with the arrow pointing down
   fillIn = 92,

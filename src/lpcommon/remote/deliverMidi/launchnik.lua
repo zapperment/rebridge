@@ -19,7 +19,7 @@ local function logoColour(state)
   if state.setup == launchnik.press.setupClipPicking then
     return col.config.green.vibrant
   end
-  if launchnik.press.isClearMode(state.setup) or state.setup == launchnik.press.setupRecordMode then
+  if launchnik.press.isClearMode(state.setup) then
     return col.config.red.vibrant
   end
   if launchnik.press.isDuplicateMode(state.setup) then
@@ -47,9 +47,8 @@ local function logoColour(state)
 end
 
 -- the back button shows the light of Launchnik's back button, which only depends on the setup state: dark in
--- launch mode, vibrant white in clip picking, clear mode, duplicate mode,
--- record mode and quantise mode,
--- vibrant green in
+-- launch mode, vibrant white in clip picking, clear mode, duplicate mode and
+-- quantise mode, vibrant green in
 -- clip editing and quantise setup, vibrant yellow in fill-in editing, vibrant orange in landing
 -- editing, vibrant blue in intro editing, vibrant pink in outro editing; it is
 -- dark while no Launchnik is mapped
@@ -58,7 +57,7 @@ local function backButtonColour(state)
   if not state.mapped or state.setup == launchnik.press.setupLaunchMode then
     return col.config.off
   end
-  if state.setup == launchnik.press.setupClipPicking or launchnik.press.isClearMode(state.setup) or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupRecordMode or state.setup == launchnik.press.setupQuantiseMode then
+  if state.setup == launchnik.press.setupClipPicking or launchnik.press.isClearMode(state.setup) or launchnik.press.isDuplicateMode(state.setup) or state.setup == launchnik.press.setupQuantiseMode then
     return col.config.white.bright
   end
   if launchnik.press.isFillInEditing(state.setup) then
@@ -173,7 +172,10 @@ end
 
 local makeLight = surface.makeLight
 
-local dim, vibrant = 0, 1
+local dim, vibrant, flashing = 0, 1, 2
+
+-- the lights of a function button that are red in live function
+local functionLightFlashing, functionLightRecordMode = 3, 4
 
 -- a launch button's light is 0 for unlit, then dim, vibrant and flashing for
 -- each colour
@@ -262,10 +264,15 @@ return function(device)
   end
 
   -- a function button's light is 0 for unlit, then dim, vibrant and flashing,
-  -- in the colour of the function
+  -- in the colour of the function; in live function flashing, for a track
+  -- that is recording, is red, and so is one more, for a live track in record
+  -- mode, which stands still
   local function functionLightEvents(button, light, func)
     if light == 0 then
       return { makeLight(button, col.config.off) }
+    end
+    if func == launchnik.press.functionLive and light >= functionLightFlashing then
+      return colourEvents(button, col.config.red, light == functionLightRecordMode and vibrant or flashing)
     end
     return colourEvents(button, functionColours[func] or col.config.red, light - 1)
   end

@@ -89,7 +89,7 @@ means what a click on that button means. It and the surface's logo show
 Launchnik's mode colour: white in launch mode, green in clip picking, yellow
 in clip editing, orange in fill-in editing, blue in landing editing, pink in
 intro editing, turquoise in outro editing and quantise mode, red in clear
-mode and record mode, fuchsia in duplicate mode, cyan in quantise setup. The
+mode, fuchsia in duplicate mode, cyan in quantise setup. The
 surface's own Setup button, at the bottom left, does nothing.
 _Avoid_: settings button, Session button (in prose about Launchnik)
 
@@ -97,7 +97,7 @@ _Avoid_: settings button, Session button (in prose about Launchnik)
 The button with the arrow pointing left, beside Shift at the top left of the
 surface. It stands for the back button of Launchnik: pressing it means what a
 click on that button means, and it shows the same light: off in launch mode,
-vibrant white in clip picking, clear mode, duplicate mode, record mode and
+vibrant white in clip picking, clear mode, duplicate mode and
 quantise mode, vibrant green in clip editing and quantise setup,
 vibrant yellow in fill-in editing, vibrant orange in landing editing, vibrant
 blue in intro editing, vibrant pink in outro editing. Like Launchnik's, it
@@ -137,12 +137,12 @@ _Avoid_: delete button, side button
 The button at the bottom of the left-hand column, captioned Record (CC 10),
 whose shifted function the surface calls Capture MIDI. It stands for the
 record button of Launchnik: pressing it means what a click on that button
-means, which Launchnik's record state tells the codec, and it shows the same
-light: dark where a press cannot enter record mode, dim white while it can,
-vibrant red in record mode and while a record clip is recording, flashing
-red while one is armed.
-While no track is live, a press only makes Launchnik show an alert box. A press of a pad in record mode picks the
-record clip. It does not switch Reason's recording; the other Launchpads but the
+means, switching record mode on and off, and it shows the same light: dim
+white while record mode is off, vibrant red while it is on, flashing red
+while a track is recording, dark while the length is under one bar.
+While no track is live, switching record mode on also makes Launchnik show
+an alert box. In record mode, a press of a pad of a live track in launch mode
+picks the record clip of that track. It does not switch Reason's recording; the other Launchpads but the
 Launchpad MK2 keep a button for that.
 _Avoid_: Capture MIDI button (in prose about Launchnik), transport record
 

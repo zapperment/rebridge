@@ -299,7 +299,7 @@ return function(device, suffix)
     lu.assertEquals({ items["function"].min, items["function"].max }, { 0, 3 })
     for track = 1, 8 do
       local item = items["track" .. track .. "functionlight"]
-      lu.assertEquals({ item.min, item.max }, { 0, 3 })
+      lu.assertEquals({ item.min, item.max }, { 0, 4 })
       lu.assertEquals({ items["track" .. track .. "mute"].min, items["track" .. track .. "mute"].max }, { 0, 1 })
       lu.assertEquals({ items["track" .. track .. "solo"].min, items["track" .. track .. "solo"].max }, { 0, 1 })
       lu.assertEquals({ items["track" .. track .. "live"].min, items["track" .. track .. "live"].max }, { 0, 1 })
@@ -656,9 +656,9 @@ return function(device, suffix)
       makeColourEvent(c.duplicate, colours.off),
       makeColourEvent(c.quantise, colours.turquoise.vibrant),
     }, undoLight(colours.off)))
-    -- in clear mode, duplicate mode, record mode and the editing steps it is
+    -- in clear mode, duplicate mode and the editing steps it is
     -- dark; in clip picking dim white
-    for _, setup in ipairs({ 322, 323, 396, 2 }) do
+    for _, setup in ipairs({ 322, 323, 2 }) do
       report { setup = setup }
       deliverLaunchnik()
       lu.assertEquals(state.quantiseButtonColour, colours.off)
@@ -706,16 +706,35 @@ return function(device, suffix)
     lu.assertEquals(button.landing.colour, 11)
   end
 
-  function TestLaunchnikLights:testLogoIsRedInRecordMode()
-    report { setup = 396 }
-    local events = deliverLaunchnik()
-    local logo = nil
-    for _, event in ipairs(events) do
-      if event.control == c.logo then
-        logo = event
-      end
-    end
-    lu.assertEquals(logo, makeColourEvent(c.logo, colours.red.vibrant))
+  -- record mode is no setup state: it leaves the logo and the back button
+  -- alone
+  function TestLaunchnikLights:testRecordModeLeavesTheModeColourAlone()
+    report { setup = 0, recordstate = 1 }
+    deliverLaunchnik()
+    report { recordmode = 1, recordstate = 2 }
+    deliverLaunchnik()
+    lu.assertEquals(state.logoColour, colours.white.bright)
+    lu.assertEquals(state.backButtonColour, colours.off)
+  end
+
+  -- in live function the button of a live track is vibrant red while record
+  -- mode is on, and flashes red while the track records; those of the other
+  -- tracks stay cyan
+  function TestLaunchnikLights:testLiveButtonsAreRedInRecordMode()
+    report { setup = 0, ["function"] = launchnik.press.functionLive }
+    deliverLaunchnik()
+    local button = c.firstFunctionButton + 1
+    report { track2functionlight = 3 }
+    lu.assertEquals(deliverLaunchnik(), {
+      makeColourEvent(button, colours.red.dim),
+      makeColourEvent(button, colours.red.vibrant, const.colourBehaviour.flashing),
+    })
+    report { track2functionlight = 4 }
+    lu.assertEquals(deliverLaunchnik(), { makeColourEvent(button, colours.red.vibrant) })
+    report { track2functionlight = 2 }
+    lu.assertEquals(deliverLaunchnik(), { makeColourEvent(button, colours.cyan.vibrant) })
+    report { track2functionlight = 1 }
+    lu.assertEquals(deliverLaunchnik(), { makeColourEvent(button, colours.cyan.dim) })
   end
 
   -- only surfaces with a button for it have Launchnik's record button, which
@@ -724,25 +743,19 @@ return function(device, suffix)
     function TestLaunchnikLights:testRecordButtonShowsTheRecordState()
       report { setup = 0 }
       deliverLaunchnik()
-      report { recordstate = 2 }
-      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.white.dim) })
-      -- dark while no track can record
+      -- dim white while record mode is off
       report { recordstate = 1 }
-      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.off) })
-      report { recordstate = 2 }
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.white.dim) })
-      -- vibrant red in record mode
-      report { recordstate = 3 }
+      -- vibrant red while it is on
+      report { recordstate = 2 }
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.red.vibrant) })
-      -- flashing red while a record clip is armed
-      report { recordstate = 4 }
+      -- flashing red while a track is recording
+      report { recordstate = 3 }
       lu.assertEquals(deliverLaunchnik(), {
         makeColourEvent(c.launchnikRecord, colours.red.dim),
         makeColourEvent(c.launchnikRecord, colours.red.vibrant, const.colourBehaviour.flashing),
       })
-      -- static red while recording
-      report { recordstate = 5 }
-      lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.red.vibrant) })
+      -- dark while the length is under one bar
       report { recordstate = 0 }
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.off) })
     end

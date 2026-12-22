@@ -64,7 +64,7 @@ end
 
 -- outside launch mode it does nothing
 function TestLeftHandColumnLPP:testUndoDoesNothingOutsideLaunchMode()
-  for _, setup in ipairs({ press.setupClipPicking, press.setupClearMode, press.setupSourcePicking, press.setupRecordMode, press.setupQuantiseMode, 2 }) do
+  for _, setup in ipairs({ press.setupClipPicking, press.setupClearMode, press.setupSourcePicking, press.setupQuantiseMode, 2 }) do
     surface.report { setup = setup, track2live = 1 }
     remote.clearMocks()
     lu.assertTrue(surface.button(undo, 127))
@@ -157,10 +157,10 @@ end
 
 -- Record is Launchnik's record button, not Reason's
 function TestLeftHandColumnLPP:testRecordIsLaunchniksRecordButton()
-  surface.report { setup = 0, recordstate = press.recordReady }
+  surface.report { setup = 0, recordstate = press.recordOff, track2live = 1 }
   remote.clearMocks()
   surface.button(10, 127)
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupRecordMode } })
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordmode.index, value = 1 } })
 end
 
 -- Session, the setup button, shows the mode colour along with the logo

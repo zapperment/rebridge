@@ -12,7 +12,8 @@ function state.reset()
   -- 0 = launch mode, 1 = clip picking, 2..65 = clip editing, 66..129 =
   -- fill-in editing, 130..193 = landing editing, 194..257 = intro editing,
   -- 258..321 = outro editing, 322 = clear mode, 323 = source picking,
-  -- 324..387 and 388..395 = destination picking, 396 = record mode
+  -- 324..387 and 388..395 = destination picking, 396 = quantise mode, 397 =
+  -- quantise setup, 398..471 = clear mode and duplicate mode with patterns
   state.setup = 0
   state.setupChanged = false
   -- 0 = stop, 1 = mute, 2 = solo, 3 = live, which a song opens with
@@ -43,12 +44,13 @@ function state.reset()
   state.duplicateButtonColour = 0
   state.quantiseButtonColour = 0
   state.undoButtonColour = 0
-  -- the record item, which a pick in record mode flips (see
-  -- launchnik.press.recordPick), and the record state, which says what a
-  -- press of the record button means and what it shows; the colour last
-  -- delivered to the record button, which is dark to begin with
-  state.record = 0
+  -- whether record mode is on; the record state, which says whether a press
+  -- of the record button does anything and what the button shows; and the
+  -- record items by track, 1..8, which every pick of a record clip moves on
+  -- (see launchnik.press.recordPick)
+  state.recordMode = false
   state.recordState = 0
+  state.recordPicks = {}
   -- the duplicate item, which every duplicate moves on (see
   -- launchnik.press.duplicateOfButton)
   state.duplicate = 0
@@ -57,8 +59,8 @@ function state.reset()
   state.quantisation = 76
   -- what the record button last showed (see
   -- remote/deliverMidi/recordLight.lua), which is dark to begin with; and,
-  -- on a surface whose play button shows the record button's light from
-  -- picking the record clip until the recording is over, what that last
+  -- on a surface whose play button shows the record button's light while
+  -- record mode is on or a track is recording, what that last
   -- showed: the record button's light, or nil for the play button's
   state.recordButtonLight = "off"
   state.playButtonRecordLight = nil
@@ -121,6 +123,7 @@ function state.reset()
   for track = 1, 8 do
     state.functionLights[track] = 0
     state.live[track] = false
+    state.recordPicks[track] = 0
     state.cvModes[track] = {}
     for output = 1, outputCount do
       state.cvModes[track][output] = output == 1 and 2 or 1
@@ -197,6 +200,12 @@ function state.reset()
   -- told as a double-tap
   state.clearPressedAt = nil
   state.quantisePressedAt = nil
+end
+
+-- whether launching a clip on a track records into it: record mode is on, the
+-- length is a bar or more, which the record state says, and the track is live
+function state.records(track)
+  return state.recordMode and state.recordState ~= 0 and state.live[track]
 end
 
 -- everything a launch button holds, as press.copyButton takes it
