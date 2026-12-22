@@ -89,8 +89,10 @@ local function setState(hostItems)
         state.fillInLight = value
       elseif kind == "forwardlight" then
         state.forwardLight = value
+      elseif kind == "recordmode" then
+        state.recordMode = value == 1
       elseif kind == "record" then
-        state.record = value
+        state.recordPicks[item.launchnik.track] = value
       elseif kind == "recordstate" then
         state.recordState = value
       elseif kind == "duplicate" then

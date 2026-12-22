@@ -212,10 +212,11 @@ function TestShiftLayerLPMK2:testUpIsPlayAndWithShiftLaunchniksRecordButton()
   lu.assertTrue(tap(91))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
   remote.clearMocks()
-  state.recordState = press.recordReady
+  state.recordState = press.recordOff
+  state.live[1] = true
   surface.holdShift(true)
   lu.assertTrue(tap(91))
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupRecordMode } })
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordmode.index, value = 1 } })
 end
 
 function TestShiftLayerLPMK2:testUserButtonsDoNothing()
@@ -235,7 +236,7 @@ function TestShiftLayerLPMK2:testShiftShowsTheButtonsOfTheShiftLayer()
   surface.report {
     setup = 0,
     playButton = 1,
-    recordstate = press.recordReady,
+    recordstate = press.recordOff,
     -- a track in Rec'n'Run mode, so that the quantise button is lit
     track1live = 1,
     scene2light = 4,
@@ -296,51 +297,48 @@ function TestShiftLayerLPMK2:testShiftShowsTheFunctionButtons()
   lu.assertEquals(eventsAt(events, 13), { makeColourEvent(13, colours.red.vibrant, pulsing) })
 end
 
--- while a record clip is armed, Up flashes red, and while it records, it is
--- static red, without Mixer too; then it shows the play button again
-function TestShiftLayerLPMK2:testUpShowsArmingAndRecordingWithoutShift()
+-- while record mode is on, Up is static red, and while a track records, it
+-- flashes red, without Mixer too; then it shows the play button again
+function TestShiftLayerLPMK2:testUpShowsRecordModeAndRecordingWithoutShift()
   local flashing = const.colourBehaviour.flashing
-  surface.report { setup = 0, playButton = 1, recordstate = press.recordReady }
+  local flashingRed = {
+    makeColourEvent(91, colours.red.dim),
+    makeColourEvent(91, colours.red.vibrant, flashing),
+  }
+  surface.report { setup = 0, playButton = 1, recordstate = press.recordOff }
   local events = surface.deliver()
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
 
-  surface.report { recordstate = press.recordArmed }
+  surface.report { recordmode = 1, recordstate = press.recordOn }
   events = surface.deliver()
-  lu.assertEquals(eventsAt(events, 91), {
-    makeColourEvent(91, colours.red.dim),
-    makeColourEvent(91, colours.red.vibrant, flashing),
-  })
+  lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.red.vibrant) })
 
   surface.report { recordstate = press.recordRecording }
   events = surface.deliver()
-  lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.red.vibrant) })
+  lu.assertEquals(eventsAt(events, 91), flashingRed)
   -- the transport going on changes nothing meanwhile
   surface.report { playButton = 1 }
   lu.assertEquals(eventsAt(surface.deliver(), 91), {})
 
   -- with Mixer held, it shows the same, as Launchnik's record button
   surface.holdShift(true)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.red.vibrant) })
+  lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
   surface.holdShift(false)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.red.vibrant) })
+  lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
 
-  surface.report { recordstate = press.recordReady }
+  -- once the take is over it is static again, until record mode is off
+  surface.report { recordstate = press.recordOn }
+  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.red.vibrant) })
+  surface.report { recordmode = 0, recordstate = press.recordOff }
   events = surface.deliver()
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
 end
 
--- in record mode, while the record clip is being picked, Up is red without
--- Mixer too; leaving record mode without picking one brings back the play
--- button
-function TestShiftLayerLPMK2:testUpIsRedInRecordMode()
-  surface.report { setup = 0, playButton = 1, recordstate = press.recordReady }
-  surface.deliver()
-  surface.holdShift(true)
-  surface.report { setup = press.setupRecordMode, recordstate = press.recordPicking }
-  surface.deliver()
-  surface.holdShift(false)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.red.vibrant) })
-  surface.report { setup = 0, recordstate = press.recordReady }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
+-- without Mixer, Up stays Reason's play button in record mode
+function TestShiftLayerLPMK2:testUpPlaysInRecordMode()
+  surface.report { setup = 0, recordmode = 1, recordstate = press.recordOn }
+  remote.clearMocks()
+  tap(91)
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
 end
 

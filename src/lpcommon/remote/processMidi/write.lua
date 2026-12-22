@@ -18,8 +18,8 @@ local function itemName(change)
   if change.kind == "show" then
     return "show"
   end
-  if change.kind == "record" then
-    return "record"
+  if change.kind == "recordmode" then
+    return "recordmode"
   end
   if change.kind == "duplicate" then
     return "duplicate"
@@ -30,7 +30,7 @@ local function itemName(change)
   if change.kind == "function" then
     return "function"
   end
-  if change.kind == "mute" or change.kind == "solo" or change.kind == "relaunch" or change.kind == "live" then
+  if change.kind == "mute" or change.kind == "solo" or change.kind == "relaunch" or change.kind == "live" or change.kind == "record" then
     return "track" .. change.track .. change.kind
   end
   local track = math.floor(change.index / 8) + 1

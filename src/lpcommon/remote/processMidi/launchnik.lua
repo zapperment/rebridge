@@ -82,6 +82,16 @@ local function releaseRelaunches(event, tracks)
   return released
 end
 
+-- launches the clip on track and row and arms it, so that it is recorded into
+-- from the next switch point; an empty launch button gets a new clip first
+local function launchRecordClip(event, track, row)
+  local clip = state.button(press.buttonIndex(track, row)).clip
+  local pressed = press.edited(clip.present, state.cvModes[track], clip.transitions, false, clip)
+  for _, change in ipairs(press.recordLaunchButton(state.setup, state.records(track), track, row, pressed, state.recordPicks[track])) do
+    writeHeld(event, change)
+  end
+end
+
 local allTracks = { 1, 2, 3, 4, 5, 6, 7, 8 }
 
 -- makes the handler of the presses of the pads, the function buttons, the
@@ -195,12 +205,9 @@ return function(device)
         end
         return true
       end
-      if state.setup == press.setupRecordMode then
-        local clip = state.button(press.buttonIndex(track, row)).clip
-        local pressed = press.edited(clip.present, state.cvModes[track], clip.transitions, false, clip)
-        for _, change in ipairs(press.recordModeLaunchButton(state.setup, track, row, pressed, state.live[track], state.record)) do
-          write(input, change)
-        end
+      -- in record mode, a launch on a live track records
+      if state.setup == press.setupLaunchMode and state.records(track) then
+        launchRecordClip(input, track, row)
         return true
       end
       if press.isClearMode(state.setup) then
@@ -302,7 +309,9 @@ return function(device)
       return true
     end
     if recordButton and isButton and control == recordButton then
-      write(input, press.recordButton(state.setup, state.recordState, state.duplicate))
+      for _, change in ipairs(press.recordButton(state.recordMode, state.recordState, press.hasLiveTrack(state.live), state.duplicate)) do
+        write(input, change)
+      end
       return true
     end
     if isButton and isSceneButton then
@@ -344,8 +353,16 @@ return function(device)
         end
         return true
       end
+      local inLaunchMode = state.setup == press.setupLaunchMode
       for _, change in ipairs(press.sceneButton(state.setup, scene, holdsClip, colours, state.duplicate)) do
-        writeHeld(input, change)
+        -- in record mode the live tracks record into the scene instead
+        if inLaunchMode and state.records(change.track) then
+          if change.kind == "selection" then
+            launchRecordClip(input, change.track, scene)
+          end
+        else
+          writeHeld(input, change)
+        end
       end
       return true
     end

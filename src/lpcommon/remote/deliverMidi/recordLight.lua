@@ -6,32 +6,31 @@ local surface = require "src.lpcommon.lib.surface._"
 local press = launchnik.press
 
 -- The light of Launchnik's record button, which the record state says: dark
--- where a press cannot enter record mode (also while no track can record,
--- when a press only shows an alert box in Launchnik), dim white while a press
--- enters record mode, vibrant red in record mode and while recording,
--- flashing red while a record clip is armed; dark while no Launchnik is
--- mapped.
+-- while the length is under one bar, when a press does nothing, dim white
+-- while record mode is off, vibrant red while it is on, flashing red while a
+-- track is recording; dark while no Launchnik is mapped.
 local recordLight = {}
 
 -- what the record button shows for the state given, as a key that tells one
--- light from another: "off", "ready", "red" or "armed"
+-- light from another: "off", "ready", "flashing" or "red"
 function recordLight.key(state)
-  if not state.mapped or state.recordState == press.recordInactive or state.recordState == press.recordNoTrack then
+  if not state.mapped or state.recordState == press.recordInactive then
     return "off"
   end
-  if state.recordState == press.recordReady then
+  if state.recordState == press.recordOff then
     return "ready"
   end
-  if state.recordState == press.recordArmed then
-    return "armed"
+  if state.recordState == press.recordOn then
+    return "red"
   end
-  return "red"
+  return "flashing"
 end
 
--- whether Launchnik is recording, from picking the record clip in record
--- mode until the recording is over
-function recordLight.isRecording(state)
-  return state.mapped and (state.recordState == press.recordPicking or state.recordState == press.recordArmed or state.recordState == press.recordRecording)
+-- whether the record button is red, flashing or not: record mode is on or a
+-- track is recording
+function recordLight.isRed(state)
+  local key = recordLight.key(state)
+  return key == "flashing" or key == "red"
 end
 
 -- the lights (see lib/surface/makeLight.lua) that make the control given show
@@ -44,7 +43,7 @@ function recordLight.lights(control, key)
   if key == "red" then
     return { makeLight(control, col.config.red.vibrant) }
   end
-  if key == "armed" then
+  if key == "flashing" then
     return {
       makeLight(control, col.config.red.dim),
       makeLight(control, col.config.red.vibrant, const.colourBehaviour.flashing),

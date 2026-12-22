@@ -108,10 +108,12 @@ return function(device, suffix)
   -- the host scales an item's range onto the remotable's, so the ranges have to
   -- be those of Launchnik's Remote items for the values to arrive unchanged
   function TestProcessLaunchnik:testItemRangesAreThoseOfLaunchniksRemoteItems()
-    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 472 })
+    lu.assertEquals({ items.setup.min, items.setup.max }, { 0, 471 })
     lu.assertEquals({ items.quantisation.min, items.quantisation.max }, { 0, 431 })
-    lu.assertEquals({ items.record.min, items.record.max }, { 0, 128 })
-    lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 5 })
+    lu.assertEquals({ items.recordmode.min, items.recordmode.max }, { 0, 1 })
+    lu.assertEquals({ items.track8record.min, items.track8record.max }, { 0, 24 })
+    lu.assertEquals({ items.track8functionlight.min, items.track8functionlight.max }, { 0, 4 })
+    lu.assertEquals({ items.recordstate.min, items.recordstate.max }, { 0, 3 })
     lu.assertEquals({ items.duplicate.min, items.duplicate.max }, { 0, 3693 })
     lu.assertEquals({ items.fillin.min, items.fillin.max }, { 0, 1 })
     lu.assertEquals({ items.fillinlight.min, items.fillinlight.max }, { 0, 42 })
@@ -1292,71 +1294,149 @@ return function(device, suffix)
   -- only surfaces with a button of their own for it have Launchnik's record
   -- button
   if c.launchnikRecord then
-    function TestProcessLaunchnik:testRecordButtonEntersRecordMode()
-      state.recordState = press.recordReady
+    function TestProcessLaunchnik:testRecordButtonSwitchesRecordMode()
+      state.live[2] = true
+      state.recordState = press.recordOff
       lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
-      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.setup.index, value = press.setupRecordMode })
+      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.recordmode.index, value = 1 })
       remote.clearMocks()
       -- letting go does nothing
       receive(controlChange, c.launchnikRecord, 0)
       lu.assertEquals(#remote.mock "handle_input".calls, 0)
-    end
-
-    -- while no track can record, it only writes a refused record, so that
-    -- Launchnik shows an alert box
-    function TestProcessLaunchnik:testRecordButtonShowsAnAlertWhileNoTrackCanRecord()
-      state.recordState = press.recordNoTrack
-      state.duplicate = 5
-      lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
-      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.duplicate.index, value = press.refusedRecordOf(5) })
-    end
-
-    function TestProcessLaunchnik:testRecordButtonEndsRecording()
+      state.recordMode = true
       state.recordState = press.recordRecording
-      state.record = 12
       receive(controlChange, c.launchnikRecord, 127)
-      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.record.index, value = 0 })
+      lu.assertEquals(handledInput(), { time_stamp = 0, item = items.recordmode.index, value = 0 })
     end
 
-    function TestProcessLaunchnik:testPadPicksTheRecordClipInRecordMode()
-      state.setup = press.setupRecordMode
+    -- in setup mode too
+    function TestProcessLaunchnik:testRecordButtonWorksInEveryMode()
       state.live[2] = true
-      state.cvModes[2][1] = press.cvModeRecNRun
-      state.live[2] = true
-      state.record = 0
-      local index = press.buttonIndex(2, 5)
-      state.present[index] = true
-      lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+      state.recordState = press.recordOff
+      for _, setup in ipairs({ press.setupClipPicking, 2, press.setupClearMode, press.setupSourcePicking, press.setupQuantiseMode }) do
+        remote.clearMocks()
+        state.setup = setup
+        receive(controlChange, c.launchnikRecord, 127)
+        lu.assertEquals(handledInput(), { time_stamp = 0, item = items.recordmode.index, value = 1 })
+      end
+    end
+
+    -- while no track is live, it also writes a refused record, so that
+    -- Launchnik shows an alert box
+    function TestProcessLaunchnik:testRecordButtonShowsAnAlertWhileNoTrackIsLive()
+      state.recordState = press.recordOff
+      state.duplicate = 5
+      for track = 1, 8 do
+        state.live[track] = false
+      end
+      lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
       local calls = remote.mock "handle_input".calls
-      lu.assertEquals(#calls, 3)
-      lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
-      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.record.index, value = index + 1 })
-      lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
-      -- nothing on a track that is not live
-      remote.clearMocks()
-      receive(noteOn, pad(3, 5), 127)
+      lu.assertEquals(#calls, 2)
+      lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.recordmode.index, value = 1 })
+      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.duplicate.index, value = press.refusedRecordOf(5) })
+    end
+
+    function TestProcessLaunchnik:testRecordButtonDoesNothingWhileTheLengthIsUnderOneBar()
+      state.live[2] = true
+      state.recordState = press.recordInactive
+      lu.assertTrue(receive(controlChange, c.launchnikRecord, 127))
       lu.assertEquals(#remote.mock "handle_input".calls, 0)
     end
+  end
 
-    function TestProcessLaunchnik:testPadTurnsAnEmptyRecordClipOnWithThePatternOfItsRow()
-      state.setup = press.setupRecordMode
-      state.live[2] = true
-      state.cvModes[2][1] = press.cvModeRecNRun
-      state.live[2] = true
-      state.record = 0
-      local index = press.buttonIndex(2, 5)
-      state.present[index] = false
-      state.colours[index] = 4
-      -- output A is in Rec'n'Run mode, so B is put in pattern mode; the empty
-      -- launch button still has pattern 1 on it, from a clip it held before
-      state.cvModes[2][2] = press.cvModePattern
-      state.patterns[index][2] = 0
-      lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+  -- record mode can be switched on by Launchnik's panel, so that every
+  -- surface records in it
+  function TestProcessLaunchnik:testPadRecordsOnALiveTrackInRecordMode()
+    state.recordMode = true
+    state.recordState = press.recordOn
+    state.live[2] = true
+    state.recordPicks[2] = 5
+    state.present[press.buttonIndex(2, 5)] = true
+    lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 3)
+    lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2relaunch.index, value = 1 })
+    lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.track2record.index, value = 13 })
+    -- letting go lets go of the relaunch press
+    remote.clearMocks()
+    receive(noteOn, pad(2, 5), 0)
+    lu.assertEquals(handledInput(), { time_stamp = 0, item = items.track2relaunch.index, value = 0 })
+  end
+
+  -- it launches as usual on a track that is not live, while record mode is
+  -- off, and while the length is under one bar
+  function TestProcessLaunchnik:testPadLaunchesAsUsualWhereNothingRecords()
+    state.present[press.buttonIndex(2, 5)] = true
+    for _, case in ipairs({ { true, press.recordOn, false }, { false, press.recordOff, true }, { false, press.recordRecording, true }, { true, press.recordInactive, true } }) do
+      remote.clearMocks()
+      state.recordMode, state.recordState, state.live[2] = case[1], case[2], case[3]
+      receive(noteOn, pad(2, 5), 127)
       local calls = remote.mock "handle_input".calls
-      lu.assertEquals(#calls, 5)
-      lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2clip5switches.index, value = press.packSwitches(true, 4, false, false) })
-      lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2clip5b.index, value = press.packOutputSettings(4, 0, 12, 0) })
-      lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
+      lu.assertEquals(#calls, 2)
+      lu.assertEquals(calls[1][1].item, items.track2selection.index)
+      lu.assertEquals(calls[2][1].item, items.track2relaunch.index)
     end
+  end
+
+  function TestProcessLaunchnik:testPadTurnsAnEmptyRecordClipOnWithThePatternOfItsRow()
+    state.recordMode = true
+    state.recordState = press.recordOn
+    state.live[2] = true
+    state.cvModes[2][1] = press.cvModeRecNRun
+    local index = press.buttonIndex(2, 5)
+    state.present[index] = false
+    state.colours[index] = 4
+    -- output A is in Rec'n'Run mode, so B is put in pattern mode; the empty
+    -- launch button still has pattern 1 on it, from a clip it held before
+    state.cvModes[2][2] = press.cvModePattern
+    state.patterns[index][2] = 0
+    lu.assertTrue(receive(noteOn, pad(2, 5), 127))
+    local calls = remote.mock "handle_input".calls
+    lu.assertEquals(#calls, 5)
+    lu.assertEquals(calls[1][1], { time_stamp = 0, item = items.track2clip5switches.index, value = press.packSwitches(true, 4, false, false) })
+    lu.assertEquals(calls[2][1], { time_stamp = 0, item = items.track2clip5b.index, value = press.packOutputSettings(4, 0, 12, 0) })
+    lu.assertEquals(calls[3][1], { time_stamp = 0, item = items.track2selection.index, value = 5 })
+    lu.assertEquals(calls[5][1], { time_stamp = 0, item = items.track2record.index, value = 5 })
+  end
+
+  -- a scene button records into its row on every live track and launches the
+  -- others as usual
+  function TestProcessLaunchnik:testSceneButtonRecordsOnTheLiveTracks()
+    state.recordMode = true
+    state.recordState = press.recordOn
+    for track = 1, 8 do
+      state.live[track] = track == 2 or track == 7
+      state.present[press.buttonIndex(track, 3)] = track <= 3
+    end
+    lu.assertTrue(receive(controlChange, 69, 127))
+    local written = {}
+    for _, call in ipairs(remote.mock "handle_input".calls) do
+      lu.assertNil(written[call[1].item])
+      written[call[1].item] = call[1].value
+    end
+    for track = 1, 8 do
+      local name = "track" .. track
+      -- an empty launch button stops its track, unless it records
+      lu.assertEquals(written[items[name .. "selection"].index], (track <= 3 or track == 7) and 3 or 0)
+      lu.assertEquals(written[items[name .. "relaunch"].index], 1)
+      lu.assertEquals(written[items[name .. "record"].index], state.live[track] and 3 or nil)
+      -- only the empty one that records gets a clip
+      lu.assertEquals(written[items[name .. "clip3switches"].index] ~= nil, track == 7)
+    end
+    -- letting go lets go of every relaunch press
+    remote.clearMocks()
+    receive(controlChange, 69, 0)
+    lu.assertEquals(#remote.mock "handle_input".calls, 8)
+  end
+
+  -- the host reports record mode and the picks
+  function TestProcessLaunchnik:testStateRecords()
+    lu.assertFalse(state.records(2))
+    state.recordMode, state.recordState, state.live[2], state.live[3] = true, press.recordOn, true, false
+    lu.assertTrue(state.records(2))
+    lu.assertFalse(state.records(3))
+    state.recordState = press.recordInactive
+    lu.assertFalse(state.records(2))
   end
 end

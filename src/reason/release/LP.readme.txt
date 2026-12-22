@@ -167,7 +167,8 @@ them:
   Quantise                quantise button; double-tap to bake
   Duplicate               duplicate button; with Shift: duplicate with
                           patterns
-  Record                  Launchnik's record button
+  Record                  Launchnik's record button (record mode on and
+                          off)
   row beneath the grid    function buttons of the eight tracks
   Shift + Track Select, Mute, Solo or Stop Clip
                           choose live, mute, solo or stop
@@ -392,9 +393,9 @@ While Mixer is held down:
     Send B                quantise button (double-tap: bake)
     Stop, Mute, Solo      choose the function: stop, mute, solo
     Record Arm            choose the function live
-  Up arrow                Launchnik's record button: red in record mode,
-                          flashing red while the clip waits to record,
-                          red while it records (also without Mixer)
+  Up arrow                Launchnik's record button, record mode on and
+                          off: red while it is on, flashing red while
+                          a track records (also without Mixer)
 
 The pads and buttons show the lights of those buttons for as long as Mixer
 is held down, and what they showed before once it is let go.

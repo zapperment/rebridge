@@ -4,8 +4,8 @@ This guide shows you how to play Launchnik live in Reason with a Novation
 Launchpad Pro [MK3]: launching clips and scenes, dropping tracks out and back
 in, firing fill-ins, and setting up clips, all without touching the mouse.
 
-It describes the remote codecs for Launchnik, version 1.0.0d54, which work
-with Launchnik 1.0.0d54 and only that version. While Launchnik is in
+It describes the remote codecs for Launchnik, version 1.0.0d55, which work
+with Launchnik 1.0.0d55 and only that version. While Launchnik is in
 pre-release, the codecs and Launchnik have to match exactly.
 
 ---
@@ -58,7 +58,7 @@ time, regardless of the time you hit the pad.
 ### What you need
 
 - Reason 14 or later, the stand-alone application (not Reason Rack Plugin)
-- Launchnik, version 1.0.0d54 exactly
+- Launchnik, version 1.0.0d55 exactly
 - a Launchpad Pro [MK3], connected by USB
 - the zip "Launchpad remote codecs for Launchnik", from
   [https://github.com/zapperment/rebridge/releases/tag/lp-latest](https://github.com/zapperment/rebridge/releases/tag/lp-latest)
@@ -309,7 +309,8 @@ In the live function, the function buttons choose which tracks a MIDI
 keyboard plays through, for recording with Launchnik Rec'n'Run or for
 playing an instrument that understands Poly CV. Press a function button to
 make its track live (bright cyan) or not live (dim cyan). This happens at
-once, and any number of tracks can be live.
+once, and any number of tracks can be live. In record mode the live tracks'
+buttons are red instead (see [Recording clips](#recording-clips)).
 
 Choosing another function leaves the live tracks live.
 
@@ -360,7 +361,7 @@ where you are:
 | blue        | landing editing                        |
 | pink        | intro editing                          |
 | turquoise   | outro editing, or quantise mode        |
-| red         | clear mode or record mode              |
+| red         | clear mode                             |
 | fuchsia     | duplicate mode                         |
 | cyan        | quantise setup                         |
 
@@ -579,37 +580,62 @@ With output A in Rec'n'Run mode, each clip records into the pattern of its
 row; in pattern mode, into the pattern the clip selects.
 
 Launchnik's record button is **Record**, at the bottom of the left-hand
-column. Its light:
+column. It switches **record mode** on and off, and its light shows what is
+going on:
 
-| Colour       | Meaning                                                 |
-| ------------ | ------------------------------------------------------- |
-| dark         | No track can record.                                    |
-| dim white    | Press to enter record mode.                             |
-| red          | Record mode: pick the clip to record into.              |
-| flashing red | The clip waits for the switch point to start recording. |
-| red          | Recording.                                              |
+| Record | Meaning |
+|---|---|
+| dim white | Record mode is off. |
+| red | Record mode is on. |
+| flashing red | A track is recording. |
+| dark | The switch interval is shorter than one bar, so nothing can be recorded. |
 
-1. Press Record. Record, Session and the logo turn red, and Launchnik is in
-   **record mode**: every pad of a track that can record flashes, in its
-   clip's colour or, if empty, in white.
-2. Press the pad to record into. It is launched, as usual; an empty one
-   gets a new clip. Launchnik goes back to launch mode, and the pad
-   flashes.
-3. Record flashes red. At the next switch point, Rec'n'Run starts recording
-   into the clip, and Record turns steady red. At the switch point after
-   that the recording stops, Record turns dim white again, and Rec'n'Run
-   plays on what you recorded.
+In **record mode**, launching a clip on a live track records into it.
+Everything else stays as it is: the other tracks launch as usual, and so do
+fill-ins and the interval meter.
 
-Press Record again to call recording off before it starts, or to end it at
-once. ◀ leaves record mode without picking anything.
+1. Press Record. Record turns red.
+2. Press the pad to record into, on a live track. It flashes until the next
+   switch point, as usual; an empty pad gets a new clip.
+3. At the switch point, Rec'n'Run starts recording into the clip, and
+   Record flashes red.
+4. At the switch point after that the recording stops, and Rec'n'Run plays
+   on what you recorded. Record is steady red again: record mode is still on, so
+   you can go straight to the next recording.
+5. Press Record. That switches record mode off.
+
+In the function live, the function button of every live track is red in
+record mode too, and flashes red while its track records.
+
+Good to know while recording:
+
+- **Keep going without a gap.** While a track records, press the same pad
+  or another one of the track, and the next recording starts at the switch
+  point at which this one ends.
+- **Record several tracks at once.** Launch clips on several live tracks,
+  or press a scene button: it records on all live tracks and launches the
+  clips of the others.
+- **Switch record mode off early.** The recording that is running finishes
+  at its switch point. A clip still waiting to record is only launched.
+- **End a recording at once.** Make its track not live (press its function
+  button in the function live).
+- **Stop a live track.** Use the function **stop** (Stop Clip), or make the track
+  not live first: in record mode, launching an empty pad records into it
+  instead of stopping the track.
+
+You can switch record mode on and off at any time, also in setup mode, but
+pads only record in launch mode. If you stop the transport or jump to
+another place in the song, the recording ends, but record mode stays on.
 
 Messed up the take? Double-tap Clear (see [Clearing clips](#clearing-clips)).
+It undoes the recordings of all the tracks that started at the same switch
+point.
 
 Remember to click a button on Rec'n'Run (such as KEEP) before you save the
 song.
 
-If no track can record, pressing Record only shows a hint on Launchnik's big
-display, saying what is missing.
+If no track is live, record mode is switched on all the same, and
+Launchnik's big display shows a hint, saying what is missing.
 
 ---
 
@@ -766,7 +792,7 @@ LEFT COLUMN     ▲          –
                 Quantise   QUANTISE; double-tap: bake last recording
                 Fixed Len. –
                 Play       Play/Stop
-                Record     Launchnik record
+                Record     record mode on/off; red: on; flashing red: recording
                 Setup      –
 
 RIGHT COLUMN    launch scene 1–8 (top to bottom)
@@ -791,7 +817,7 @@ HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to 
 | blue | landing editing |
 | pink | intro editing |
 | turquoise | outro editing / quantise mode |
-| red | clear mode, record mode |
+| red | clear mode |
 | fuchsia | duplicate mode |
 | cyan | quantise setup |
 
