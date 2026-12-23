@@ -33,10 +33,6 @@ return function(device, suffix)
     return pressButton(c.play, value)
   end
 
-  local function pressRecordButton(value)
-    return pressButton(c.record, value)
-  end
-
   -- simulates the host reporting the state of the remotable mapped to the given
   -- button
   local function report(button, on)
@@ -48,10 +44,6 @@ return function(device, suffix)
 
   local function reportPlaying(playing)
     report("playButton", playing)
-  end
-
-  local function reportRecording(recording)
-    report("recordButton", recording)
   end
 
   -- the item triggered by the only call of remote.handle_input
@@ -67,8 +59,6 @@ return function(device, suffix)
     defineItemIndices()
     state.set("transport.playing", false)
     state.update "transport.playing"
-    state.set("transport.recording", false)
-    state.update "transport.recording"
   end
 
   function TestTransport:testPlayButtonStartsTransportWhenStopped()
@@ -100,11 +90,10 @@ return function(device, suffix)
     lu.assertFalse(state.get "transport.playing")
   end
 
-  function TestTransport:testPlayAndRecordButtonsAreLitFromTheStart()
+  function TestTransport:testPlayButtonIsLitFromTheStart()
     local StateManager = require "src.lpcommon.lib.state.StateManager"
     local stateManager = StateManager:new()
     lu.assertTrue(stateManager:hasChanged "transport.playing")
-    lu.assertTrue(stateManager:hasChanged "transport.recording")
   end
 
   function TestTransport:testPlayButtonIsDimAndStaticWhenStopped()
@@ -131,64 +120,9 @@ return function(device, suffix)
     lu.assertEquals(deliverTransport(), {})
   end
 
-  function TestTransport:testRecordButtonTogglesRecording()
-    lu.assertTrue(pressRecordButton(127))
-    lu.assertEquals(triggeredItem(), items.recordButton.index)
-    remote.clearMocks()
-    reportRecording(true)
-    pressRecordButton(127)
-    lu.assertEquals(triggeredItem(), items.recordButton.index)
-  end
-
-  function TestTransport:testReleasingRecordButtonDoesNothing()
-    lu.assertTrue(pressRecordButton(0))
+  -- Launchnik's record button is not one of the transport
+  function TestTransport:testLeavesLaunchniksRecordButtonAlone()
+    lu.assertFalse(pressButton(c.launchnikRecord, 127))
     lu.assertEquals(#remote.mock "handle_input".calls, 0)
-  end
-
-  function TestTransport:testRecordsRecordingState()
-    reportRecording(true)
-    lu.assertTrue(state.get "transport.recording")
-    reportRecording(false)
-    lu.assertFalse(state.get "transport.recording")
-  end
-
-  function TestTransport:testRecordButtonIsDimAndStaticWhenRecordingIsOff()
-    reportRecording(true)
-    state.update "transport.recording"
-    reportRecording(false)
-    lu.assertEquals(deliverTransport(), { makeColourEvent(c.record, colours.red.dim) })
-  end
-
-  function TestTransport:testRecordButtonIsBrightAndPulsingWhenRecordingIsOn()
-    reportRecording(true)
-    lu.assertEquals(deliverTransport(), {
-      makeColourEvent(c.record, colours.red.vibrant, const.colourBehaviour.pulsing),
-    })
-  end
-
-  function TestTransport:testDeliversRecordButtonOnlyOnce()
-    reportRecording(true)
-    deliverTransport()
-    lu.assertEquals(deliverTransport(), {})
-  end
-
-  -- a surface whose record button stands for Launchnik's has none for
-  -- Reason's recording: it neither switches it nor shows it
-  if not c.record then
-    TestTransport.testRecordButtonTogglesRecording = nil
-    TestTransport.testReleasingRecordButtonDoesNothing = nil
-    TestTransport.testRecordButtonIsDimAndStaticWhenRecordingIsOff = nil
-    TestTransport.testRecordButtonIsBrightAndPulsingWhenRecordingIsOn = nil
-    TestTransport.testDeliversRecordButtonOnlyOnce = nil
-
-    function TestTransport:testLaunchniksRecordButtonLeavesRecordingAlone()
-      lu.assertFalse(pressButton(c.launchnikRecord, 127))
-      lu.assertEquals(#remote.mock "handle_input".calls, 0)
-    end
-
-    function TestTransport:testRecordingIsNotShown()
-      reportRecording(true)
-      lu.assertEquals(deliverTransport(), {})
-    end
   end
 end

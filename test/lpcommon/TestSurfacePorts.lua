@@ -35,28 +35,17 @@ return function(device, suffix)
   end
 
   -- the transport's lights as the surface gets them from the start: the play
-  -- button's and, unless it only shows with Shift held, the record button's
+  -- button's
   local function transportEvents()
-    local events = { makeColourEvent(c.play, colours.green.dim) }
-    local onShiftLayer = false
-    for _, control in pairs(c.shiftLayer or {}) do
-      onShiftLayer = onShiftLayer or control == c.record
-    end
-    if c.record and not onShiftLayer then
-      table.insert(events, makeColourEvent(c.record, colours.red.dim))
-    end
-    return events
+    return { makeColourEvent(c.play, colours.green.dim) }
   end
 
-  -- makes the play and record buttons count as changed, as they do when the
-  -- codec is loaded
+  -- makes the play button count as changed, as it does when the codec is
+  -- loaded
   local function markTransportAsChanged()
     state.set("transport.playing", true)
     state.update "transport.playing"
     state.set("transport.playing", false)
-    state.set("transport.recording", true)
-    state.update "transport.recording"
-    state.set("transport.recording", false)
   end
 
   function TestSurfacePorts:setUp()
@@ -69,7 +58,6 @@ return function(device, suffix)
 
   function TestSurfacePorts:tearDown()
     state.update "transport.playing"
-    state.update "transport.recording"
   end
 
   function TestSurfacePorts:testProcessesMidiFromSurfacePort()

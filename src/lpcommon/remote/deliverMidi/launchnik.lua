@@ -308,6 +308,11 @@ return function(device)
       state.functionSelectColours[button] = deliverColour(events, button,
         functionSelectColour(state, functionSelectButtons[button]), state.functionSelectColours[button] or col.config.off)
     end
+    -- the function cycle button stands for whichever function is chosen
+    if controls.functionCycle then
+      state.functionCycleColour = deliverColour(events, controls.functionCycle,
+        functionSelectColour(state, state["function"]), state.functionCycleColour)
+    end
   end
 
   return function()

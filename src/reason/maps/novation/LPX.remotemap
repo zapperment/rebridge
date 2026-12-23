@@ -10,7 +10,6 @@ Scope	Propellerheads	Reason Document
 
 Map	playButton		Play
 Map	stopButton		Stop
-Map	recordButton		Record
 Map	clickButton		Click On/Off
 
 Scope	Zapperment	rocks.zapperment.Launchnik

@@ -82,6 +82,14 @@ function TestPress:testFunctionSelectButtonForLiveChoosesLive()
   lu.assertNil(press.functionSelectButton(press.functionStop, 4))
 end
 
+-- the Launchpad Mini [MK3] has one button that steps through the functions
+function TestPress:testFunctionCycleButtonStepsThroughTheFunctions()
+  lu.assertEquals(press.functionCycleButton(press.functionLive), { kind = "function", value = press.functionStop })
+  lu.assertEquals(press.functionCycleButton(press.functionStop), { kind = "function", value = press.functionSolo })
+  lu.assertEquals(press.functionCycleButton(press.functionSolo), { kind = "function", value = press.functionMute })
+  lu.assertEquals(press.functionCycleButton(press.functionMute), { kind = "function", value = press.functionLive })
+end
+
 function TestPress:testLiveButtonSwitchesItsTrackLive()
   lu.assertEquals(press.functionButton(press.functionLive, 4, true, true, false), { kind = "live", track = 4, value = 1 })
   lu.assertEquals(press.functionButton(press.functionLive, 4, true, true, true), { kind = "live", track = 4, value = 0 })

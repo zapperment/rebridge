@@ -1,10 +1,10 @@
 # Launchpad Mini
 
 Vocabulary of the Launchpad Mini remote codec for Reason. It drives
-Launchnik as the Launchpad Mini [MK3] codec does, with the same controls
+Launchnik as the Launchpad X codec does, with the same controls
 (`src/lpcommon/config/sixteenButtonControls.lua`) under other captions, and
 uses the words of the Pro [MK3] glossary (`src/lppmk3/CONTEXT.md`) and of
-the Mini [MK3] glossary (`src/lpmmk3/CONTEXT.md`), which this one only adds
+the Launchpad X glossary (`src/lpx/GLOSSARY.md`), which this one only adds
 to. The surface is programmed as the first Launchpad was, which sets it
 apart from the later ones in two ways: it numbers its pads and buttons
 differently, and its lights have three colours.
@@ -61,5 +61,5 @@ is the quantise button.
 
 **Back button**, **Forward button**, **Fill-in button**, **Play button**,
 **Record button**, **Function button**, **Function select button**:
-As on the Mini [MK3]: the arrows of the top row, and pads and scene buttons
+As on the Launchpad X: the arrows of the top row, and pads and scene buttons
 on the Shift layer.

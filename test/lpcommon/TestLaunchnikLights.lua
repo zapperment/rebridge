@@ -81,12 +81,15 @@ return function(device, suffix)
   -- the events with which the function select buttons light up when a
   -- Launchnik is mapped: all dim white in live function, which is the
   -- function a song opens with, but for the one for live, on a surface that
-  -- has one, which is vibrant cyan
+  -- has one, or the function cycle button, which are vibrant cyan
   local function functionSelect()
     local events = {}
     for control, func in pairs(c.functionSelectButtons) do
       local colour = func == launchnik.press.functionLive and colours.cyan.vibrant or colours.white.dim
       events[control] = makeColourEvent(control, colour)
+    end
+    if c.functionCycle then
+      events[c.functionCycle] = makeColourEvent(c.functionCycle, colours.cyan.vibrant)
     end
     local ordered = {}
     for control = 1, 127 do
@@ -101,7 +104,7 @@ return function(device, suffix)
   local function functionSelectOff()
     local events = {}
     for control = 1, 127 do
-      if c.functionSelectButtons[control] then
+      if c.functionSelectButtons[control] or control == c.functionCycle then
         table.insert(events, makeColourEvent(control, colours.off))
       end
     end
@@ -331,24 +334,38 @@ return function(device, suffix)
   end
 
   -- the function select buttons are vibrant in the
-  -- colour of their function while it is chosen, dim white otherwise
-  function TestLaunchnikLights:testFunctionSelectButtonsShowTheFunction()
-    -- in stop function, whose function buttons are red
-    state["function"] = launchnik.press.functionStop
-    report { setup = 0 }
-    deliverLaunchnik()
-    report { ["function"] = 2 }
-    local events = deliverLaunchnik()
-    lu.assertItemsEquals({ events[#events - 1], events[#events] }, {
-      makeColourEvent(functionSelectButton(launchnik.press.functionSolo), colours.blue.vibrant),
-      makeColourEvent(functionSelectButton(launchnik.press.functionStop), colours.white.dim),
-    })
-    report { ["function"] = 0 }
-    events = deliverLaunchnik()
-    lu.assertItemsEquals({ events[#events - 1], events[#events] }, {
-      makeColourEvent(functionSelectButton(launchnik.press.functionSolo), colours.white.dim),
-      makeColourEvent(functionSelectButton(launchnik.press.functionStop), colours.red.vibrant),
-    })
+  -- colour of their function while it is chosen, dim white otherwise; a
+  -- function cycle button is vibrant in the colour of the function chosen
+  if c.functionCycle then
+    function TestLaunchnikLights:testFunctionCycleButtonShowsTheFunction()
+      report { setup = 0 }
+      deliverLaunchnik()
+      for func, colour in pairs({ [0] = colours.red, [1] = colours.yellow, [2] = colours.blue }) do
+        report { ["function"] = func }
+        local events = deliverLaunchnik()
+        lu.assertEquals(events[#events], makeColourEvent(c.functionCycle, colour.vibrant))
+        lu.assertEquals(deliverLaunchnik(), {})
+      end
+    end
+  else
+    function TestLaunchnikLights:testFunctionSelectButtonsShowTheFunction()
+      -- in stop function, whose function buttons are red
+      state["function"] = launchnik.press.functionStop
+      report { setup = 0 }
+      deliverLaunchnik()
+      report { ["function"] = 2 }
+      local events = deliverLaunchnik()
+      lu.assertItemsEquals({ events[#events - 1], events[#events] }, {
+        makeColourEvent(functionSelectButton(launchnik.press.functionSolo), colours.blue.vibrant),
+        makeColourEvent(functionSelectButton(launchnik.press.functionStop), colours.white.dim),
+      })
+      report { ["function"] = 0 }
+      events = deliverLaunchnik()
+      lu.assertItemsEquals({ events[#events - 1], events[#events] }, {
+        makeColourEvent(functionSelectButton(launchnik.press.functionSolo), colours.white.dim),
+        makeColourEvent(functionSelectButton(launchnik.press.functionStop), colours.red.vibrant),
+      })
+    end
   end
 
   -- the logo shows Launchnik's mode colour: white in launch mode, green in clip

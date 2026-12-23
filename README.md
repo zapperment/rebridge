@@ -298,22 +298,25 @@ The Launchpad Mini \[MK3\] controls Launchnik with the same code, too. It has on
 - *Session* stands for Launchnik's setup button, which acts when it is released. While Reason uses the surface, holding *Session* does not open the surface's own setup page.
 - The *Left* and *Right* arrows stand for the back and forward buttons.
 - The *Up* arrow starts and stops Reason's transport; the *Down* arrow stands for the fill-in button.
-- *Drums* and *Keys* stand for the clear and duplicate buttons.
+- *Drums* and *Keys* do nothing and are dark.
 - *User* is Shift. While it is held:
-  - the duplicate button is the quantise button, and shows its light;
+  - the second, third and fourth of the buttons on the right, from the top, are the clear, duplicate and quantise buttons, and show their lights. Double-tap the clear or quantise button with Shift held for both taps;
   - the pads of the bottom row are the function buttons of the eight tracks, and show their lights;
-  - the lowest three scene buttons choose their function (stop, solo and mute, from the top) and show which one is chosen; pressing the one that is lit chooses live, in which none of them is;
-  - the *Up* arrow switches Reason's recording on and off, and shows whether it is on.
+  - the button at the bottom right, *Stop Solo Mute*, steps through their functions, as in Ableton Live: stop, solo, mute and live. It lights in the colour of the one that is chosen: red, blue, yellow or cyan;
+  - the *Up* arrow is Launchnik's record button. While record mode is on, it is red, and while a track records, it flashes red, also without Shift. The surface has no button for Reason's recording;
+  - the other buttons are dark and do nothing.
 - The Novation logo shows Launchnik's mode colour.
+
+The user guide [Playing Launchnik with the Launchpad Mini \[MK3\]](docs/launchnik-manuals/launchpad-mini-mk3.md) describes it in full.
 
 When adding the surface in Reason's settings (model “Launchpad Mini \[MK3\] for Launchnik”), set its input and output to the Launchpad's MIDI port, not its DAW port: “LPMiniMK3 MIDI Out” and “LPMiniMK3 MIDI In” on a Mac, “MIDIIN2 (LPMiniMK3 MIDI)” and “MIDIOUT2 (LPMiniMK3 MIDI)” on Windows.
 
 ## Launchpad X with Launchnik
 
-The Launchpad X has the same pads and buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in the same way. Only the captions of three buttons differ:
+The Launchpad X has the same pads and buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
 - *Note* and *Custom* stand for the clear and duplicate buttons.
-- *Capture MIDI* is Shift.
+- *Capture MIDI* is Shift. While it is held, *Custom* is the quantise button, the lowest three of the buttons on the right choose the function of the function buttons (stop, solo and mute, from the top; pressing the one that is lit chooses live, in which none of them is), the upper five stay scene buttons, and the other buttons keep doing what they do without it.
 
 The pads act however lightly they are pressed; their pressure is not used.
 
@@ -321,7 +324,7 @@ When adding the surface in Reason's settings (model “Launchpad X for Launchnik
 
 ## Launchpad Mini with Launchnik
 
-The Launchpad Mini (the original and the MK2, which differ only in looks) has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in the same way, with these differences:
+The Launchpad Mini (the original and the MK2, which differ only in looks) has its sixteen buttons in the same places as the Launchpad X, and controls Launchnik in the same way, with these differences:
 
 - *User 1* and *User 2* stand for the clear and duplicate buttons.
 - *Mixer* is Shift.

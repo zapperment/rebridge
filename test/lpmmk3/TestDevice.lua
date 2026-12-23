@@ -1,0 +1,48 @@
+local test = require "test.lib._"
+local lu = test.luaUnit
+local device = require "src.lpmmk3.device"
+
+TestDeviceLPMMK3 = {}
+
+local c = device.controls
+
+-- the codec switches the surface to programmer mode and back to live mode
+function TestDeviceLPMMK3:testSwitchesToProgrammerModeAndBack()
+  lu.assertEquals(device.prepareForUse(), { "f0 00 20 29 02 0d 0e 01 f7" })
+  lu.assertEquals(device.releaseFromUse(), { "f0 00 20 29 02 0d 0e 00 f7" })
+end
+
+function TestDeviceLPMMK3:testLightsByControlChange()
+  lu.assertEquals(device.midi.makeColourEvent(11, 5), "B0 0B 05")
+  lu.assertEquals(device.midi.makeColourEvent(99, 3, device.const.colourBehaviour.pulsing), "B2 63 03")
+end
+
+-- the top row, from the left: Up, Down, Left, Right, Session, Drums, Keys and
+-- User; Drums and Keys do nothing
+function TestDeviceLPMMK3:testTheTopRow()
+  lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.shift }, { 91, 92, 93, 94, 95, 98 })
+  lu.assertEquals(c.unused, { 96, 97 })
+  lu.assertEquals(c.logo, 99)
+end
+
+-- with Shift held, the scene buttons are, from the top: nothing, clear,
+-- duplicate, quantise, nothing three times and the function cycle button
+function TestDeviceLPMMK3:testTheShiftLayer()
+  local layer = c.shiftLayer
+  lu.assertEquals({ layer[89], layer[79], layer[69], layer[59], layer[49], layer[39], layer[29], layer[19] },
+    { false, c.clear, c.duplicate, c.quantise, false, false, false, c.functionCycle })
+  lu.assertEquals(layer[91], c.launchnikRecord)
+  for track = 1, 8 do
+    lu.assertEquals(layer[10 + track], c.firstFunctionButton + track - 1)
+  end
+  -- every control of the Shift layer has a place and a number of its own,
+  -- which nothing on the surface sends
+  local used = {}
+  for _, control in pairs(layer) do
+    if control then
+      lu.assertNil(used[control], control)
+      used[control] = true
+      lu.assertTrue(control > 99 and control <= 127, control)
+    end
+  end
+end

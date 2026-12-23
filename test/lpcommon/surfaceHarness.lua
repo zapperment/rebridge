@@ -28,7 +28,7 @@ return function(device)
     launchnik.state.reset()
     state.setShifted(false)
     surface.makeShiftLayer(device).reset()
-    for _, path in ipairs({ "transport.playing", "transport.recording", "transport.click" }) do
+    for _, path in ipairs({ "transport.playing", "transport.click" }) do
       state.set(path, false)
       state.update(path)
     end

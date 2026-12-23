@@ -44,9 +44,7 @@ function TestDeviceLPMK2:testTheTopRow()
     { 91, 92, 93, 94, 95, 98 })
   lu.assertEquals(c.unused, { 96, 97 })
   lu.assertEquals({ c.shiftLayer[79], c.shiftLayer[69], c.shiftLayer[59] }, { c.clear, c.duplicate, c.quantise })
-  -- no button for Reason's recording; Shift and Up is Launchnik's record
-  -- button
-  lu.assertNil(c.record)
+  -- Shift and Up is Launchnik's record button
   lu.assertEquals(c.shiftLayer[91], c.launchnikRecord)
 end
 

@@ -6,10 +6,9 @@ function StateManager:new()
   local instance = {
     shifted = false,
     transport = {
-      -- start out as changed, so that the play, record and click buttons are
-      -- lit from the start
+      -- start out as changed, so that the play and click buttons are lit
+      -- from the start
       playing = { current = nil, next = false },
-      recording = { current = nil, next = false },
       click = { current = nil, next = false },
     },
   }

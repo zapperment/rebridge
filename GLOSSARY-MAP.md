@@ -13,9 +13,10 @@
   Launchpad Mini [MK3], which has so few buttons that some of Launchnik's are
   on its Shift layer
 - [Launchpad X](./src/lpx/GLOSSARY.md): does the same with the Launchpad X,
-  which has the pads and buttons of the Mini [MK3] under other captions
+  which has the pads and buttons of the Mini [MK3] under other captions,
+  with a Shift layer of its own
 - [Launchpad Mini](./src/lpm/GLOSSARY.md): does the same with the
-  Launchpad Mini, which has the buttons of the Mini [MK3] but numbers
+  Launchpad Mini, which has the controls of the Launchpad X but numbers
   them in its own way and has lights of three colours only
 - [Launchpad MK2](./src/lpmk2/GLOSSARY.md): does the same with the Launchpad
   MK2, which has the buttons of the Mini and the colours of the later
@@ -34,19 +35,24 @@
   (`src/reason/codecs/novation/Launchpad for Launchnik.luacodec`) lists the
   models of all of them, so they are built, installed and released together,
   with one codec version (`src/lpcommon/config/constants.lua`).
-- **Launchpad Mini ↔ Launchpad Mini [MK3]**: the same controls
+- **Launchpad Mini ↔ Launchpad X**: the same controls
   (`src/lpcommon/config/sixteenButtonControls.lua`). The Mini's device
   turns its own numbers into the places the codec knows, and the codec's
   palette colours into red, amber and green (`src/lpm/lib/midi`).
 - **Launchpad MK2 ↔ Launchpad Mini**: the same buttons, without a logo that
   lights up, but other controls: the MK2 has its clear, duplicate and quantise
-  buttons, Launchnik's record button and a function select button for live
-  on its Shift layer (`src/lpmk2/config/controls.lua`).
+  buttons and a function select button for live on its Shift layer
+  (`src/lpmk2/config/controls.lua`).
   The MK2's device turns the control changes of its top row into the places
   the codec knows (`src/lpmk2/lib/midi`); its colours are the codec's own.
-- **Launchpad Mini [MK3] ↔ Launchpad X**: the same device but for its name
-  and the header of its system exclusive messages, made by
-  `src/lpcommon/sixteenButtonDevice.lua`.
+- **Launchpad Mini [MK3] ↔ Launchpad X**: the same device, made by
+  `src/lpcommon/sixteenButtonDevice.lua`, but for its name, the header of its
+  system exclusive messages and its controls.
+- **Launchpad Mini [MK3] ↔ Launchpad MK2**: similar Shift layers, with the
+  clear, duplicate, quantise and record buttons in the same places
+  (`src/lpmmk3/config/controls.lua`). The Mini [MK3] has one function cycle
+  button instead of function select buttons, and its buttons that stand for nothing on the Shift layer
+  are dark.
 - **The Launchpads → Launchnik**: the codec borrows Launchnik's vocabulary
   and follows its Remote items; Launchnik's glossary and decision records live
   in its own repository (https://github.com/zapperment/launchnik).

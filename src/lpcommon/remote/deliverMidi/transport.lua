@@ -8,21 +8,20 @@ local recordLight = require "src.lpcommon.remote.deliverMidi.recordLight"
 local pulsing = const.colourBehaviour.pulsing
 
 -- makes what the codec calls regularly to work out the lights (see
--- lib/surface/makeLight.lua) of the play and record buttons of the device
--- given: dim and static while off, bright and pulsing while on; and of its
+-- lib/surface/makeLight.lua) of the play button of the device given: dim
+-- and static while stopped, bright and pulsing while playing; and of its
 -- click button, on surfaces that have one: dim white while Reason's
 -- metronome is off, like the other buttons beside it, vibrant yellow while
 -- it is on, static either way, so as not to draw the eye from the interval
 -- meter; each change is delivered once
 --
 -- On a surface whose play button is Launchnik's record button with Shift
--- held (controls.playShowsRecording, the Launchpad MK2), the play button
--- shows the light of Launchnik's record button while record mode is on or a
--- track is recording, without Shift too.
+-- held (controls.playShowsRecording, all but the Launchpad Pros), the play
+-- button shows the light of Launchnik's record button while record mode is on
+-- or a track is recording, without Shift too.
 return function(device)
   local makeLight = surface.makeLight
   local playButton = device.controls.play
-  local recordButton = device.controls.record
   local clickButton = device.controls.click
   local playShowsRecording = device.controls.playShowsRecording == true
 
@@ -55,15 +54,6 @@ return function(device)
       end
     elseif playingChanged or shownRecordLight then
       table.insert(events, playLight())
-    end
-
-    -- a surface whose record button stands for Launchnik's has none for
-    -- Reason's
-    if recordButton and state.hasChanged "transport.recording" then
-      local recording = state.update "transport.recording"
-      local colour = recording and col.config.red.vibrant or col.config.red.dim
-      local behaviour = recording and pulsing or nil
-      table.insert(events, makeLight(recordButton, colour, behaviour))
     end
 
     if clickButton and state.hasChanged "transport.click" then
