@@ -11,8 +11,8 @@ local makeHarness = require "test.lpcommon.surfaceHarness"
 -- Mixer (place 98) held, the pads of the bottom row are the function buttons;
 -- the scene buttons are, from the top, nothing (89), the clear button (79),
 -- the duplicate button (69), the quantise button (59) and the function select
--- buttons for stop (49), mute (39), solo (29) and live (19); Up (91) is
--- Launchnik's record button. User 1 (96) and User 2 (97) do nothing.
+-- buttons for stop (49), mute (39) and solo (29), and nothing (19); Up (91)
+-- is Launchnik's record button. User 1 (96) and User 2 (97) do nothing.
 -- Without Mixer, the bottom row and the scene buttons are always what they
 -- are on the other Launchpads.
 TestShiftLayerLPMK2 = {}
@@ -71,8 +71,8 @@ function TestShiftLayerLPMK2:testWithShiftTheBottomRowIsTheFunctionButtons()
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.track3mute.index, value = 1 } })
 end
 
-function TestShiftLayerLPMK2:testWithShiftTheLowestFourSceneButtonsChooseTheFunction()
-  for place, func in pairs({ [49] = press.functionStop, [39] = press.functionMute, [29] = press.functionSolo, [19] = press.functionLive }) do
+function TestShiftLayerLPMK2:testWithShiftTheFunctionSelectButtonsChooseTheFunction()
+  for place, func in pairs({ [49] = press.functionStop, [39] = press.functionMute, [29] = press.functionSolo }) do
     surface.reset()
     state["function"] = func == press.functionStop and press.functionMute or press.functionStop
     surface.holdShift(true)
@@ -98,10 +98,13 @@ end
 
 -- the lit function select button chooses live, as on Launchnik's panel
 function TestShiftLayerLPMK2:testTheLitFunctionSelectButtonChoosesLive()
-  state["function"] = press.functionSolo
-  surface.holdShift(true)
-  tap(29)
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = press.functionLive } })
+  for place, func in pairs({ [49] = press.functionStop, [39] = press.functionMute, [29] = press.functionSolo }) do
+    surface.reset()
+    state["function"] = func
+    surface.holdShift(true)
+    lu.assertTrue(tap(place))
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = press.functionLive } })
+  end
 end
 
 -- without Shift, every scene button launches its scene
@@ -116,13 +119,18 @@ function TestShiftLayerLPMK2:testWithoutShiftTheSceneButtonsLaunchScenes()
   end
 end
 
-function TestShiftLayerLPMK2:testWithShiftTheTopSceneButtonDoesNothing()
-  for track = 1, 8 do
-    state.present[press.buttonIndex(track, 1)] = true
+-- the top and the bottom one, Volume and Record Arm
+function TestShiftLayerLPMK2:testWithShiftTheTopAndBottomSceneButtonsDoNothing()
+  for place, scene in pairs({ [89] = 1, [19] = 8 }) do
+    surface.reset()
+    for track = 1, 8 do
+      state.present[press.buttonIndex(track, scene)] = true
+    end
+    state["function"] = press.functionStop
+    surface.holdShift(true)
+    lu.assertTrue(tap(place))
+    lu.assertEquals(surface.handledInputs(), {})
   end
-  surface.holdShift(true)
-  lu.assertTrue(tap(89))
-  lu.assertEquals(surface.handledInputs(), {})
 end
 
 function TestShiftLayerLPMK2:testWithShiftTheSecondSceneButtonIsTheClearButton()
@@ -240,10 +248,12 @@ function TestShiftLayerLPMK2:testShiftShowsTheButtonsOfTheShiftLayer()
     -- a track in Rec'n'Run mode, so that the quantise button is lit
     track1live = 1,
     scene2light = 4,
+    scene8light = 4,
   }
   local events = surface.deliver()
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
   lu.assertEquals(eventsAt(events, 79), { makeColourEvent(79, colours.red.dim) })
+  lu.assertEquals(eventsAt(events, 19), { makeColourEvent(19, colours.red.dim) })
 
   surface.holdShift(true)
   events = surface.deliver()
@@ -251,11 +261,12 @@ function TestShiftLayerLPMK2:testShiftShowsTheButtonsOfTheShiftLayer()
   lu.assertEquals(eventsAt(events, 79), { makeColourEvent(79, colours.white.dim) })
   lu.assertEquals(eventsAt(events, 69), { makeColourEvent(69, colours.white.dim) })
   lu.assertEquals(eventsAt(events, 59), { makeColourEvent(59, colours.white.dim) })
-  -- the function select buttons: live, which a song opens with, is chosen
+  -- none of the function select buttons is lit in its colour: live, which a
+  -- song opens with, is chosen
   for _, place in ipairs({ 49, 39, 29 }) do
     lu.assertEquals(eventsAt(events, place), { makeColourEvent(place, colours.white.dim) })
   end
-  lu.assertEquals(eventsAt(events, 19), { makeColourEvent(19, colours.cyan.vibrant) })
+  lu.assertEquals(eventsAt(events, 19), { makeColourEvent(19, colours.off) })
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.white.dim) })
 
   -- what changes on the Shift layer shows right away
@@ -285,7 +296,8 @@ function TestShiftLayerLPMK2:testShiftShowsTheFunctionButtons()
   events = surface.deliver()
   lu.assertEquals(eventsAt(events, 13), { makeColourEvent(13, colours.yellow.vibrant) })
   lu.assertEquals(eventsAt(events, 39), { makeColourEvent(39, colours.yellow.vibrant) })
-  lu.assertEquals(eventsAt(events, 19), { makeColourEvent(19, colours.white.dim) })
+  lu.assertEquals(eventsAt(events, 49), { makeColourEvent(49, colours.white.dim) })
+  lu.assertEquals(eventsAt(events, 29), { makeColourEvent(29, colours.white.dim) })
   surface.holdShift(false)
   events = surface.deliver()
   lu.assertEquals(eventsAt(events, 13), { makeColourEvent(13, colours.red.vibrant, pulsing) })

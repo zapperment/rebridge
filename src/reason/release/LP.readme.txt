@@ -405,8 +405,9 @@ While Mixer is held down:
     Pan                   clear button (double-tap: undo)
     Send A                duplicate button
     Send B                quantise button (double-tap: bake)
-    Stop, Mute, Solo      choose the function: stop, mute, solo
-    Record Arm            choose the function live
+    Stop, Mute, Solo      choose the function: stop, mute, solo;
+                          the lit one again: live
+    Record Arm            nothing
   Up arrow                Launchnik's record button, record mode on and
                           off: red while it is on, flashing red while
                           a track records (also without Mixer)

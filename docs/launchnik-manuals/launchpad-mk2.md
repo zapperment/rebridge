@@ -127,7 +127,7 @@ track you select. See [Tips for playing live](#tips-for-playing-live).
  ├───┼───┼───┼───┼───┼───┼───┼───┤
  │   │   │   │   │   │   │   │   │  ● Solo       scene 7   (Shift: SOLO)
  ├───┼───┼───┼───┼───┼───┼───┼───┤
- │   │   │   │   │   │   │   │   │  ● Record Arm scene 8   (Shift: LIVE)
+ │   │   │   │   │   │   │   │   │  ● Record Arm scene 8   (Shift: –)
  └───┴───┴───┴───┴───┴───┴───┴───┘
    (Shift: the bottom row of pads are the function buttons)
 ```
@@ -159,15 +159,16 @@ they do something else:
 | 5th round button (Stop) | Chooses the function **stop** |
 | 6th round button (Mute) | Chooses the function **mute** |
 | 7th round button (Solo) | Chooses the function **solo** |
-| 8th round button (Record Arm, the bottom one) | Chooses the function **live** |
+| The lit one of these three again | Chooses the function **live** |
+| 8th round button (Record Arm, the bottom one) | Nothing |
 | ▲ (up arrow) | Launchnik's record button |
 
 Launchnik has more buttons than the MK2, so a few of them live on this
 **Shift layer**. The captions printed on the round buttons, from the top
 Volume, Pan, Send A, Send B, Stop, Mute, Solo and Record Arm, are Novation's.
 Stop, Mute and Solo do what they say while you hold Mixer; for the others,
-go by position: Volume does nothing, Pan is clear, Send A duplicate, Send B
-quantise and Record Arm live.
+go by position: Pan is clear, Send A duplicate and Send B quantise, and
+Volume and Record Arm do nothing.
 
 ---
 
@@ -275,8 +276,8 @@ On the MK2:
 
 - the function buttons are the **bottom row of pads while you hold
   Mixer**;
-- you choose the function with the **lowest four round buttons while you
-  hold Mixer**.
+- you choose the function with the **round buttons Stop, Mute and Solo while
+  you hold Mixer**.
 
 Let go of Mixer and the bottom row launches clips again, whatever function
 you have chosen.
@@ -285,14 +286,15 @@ you have chosen.
 
 | Hold Mixer and press… | Function | Function buttons light… |
 |---|---|---|
-| 5th round button from the top | **Stop** | red |
-| 6th round button | **Mute** | yellow |
-| 7th round button | **Solo** | blue |
-| 8th round button (bottom) | **Live** | cyan |
+| Stop (5th round button from the top) | **Stop** | red |
+| Mute (6th round button) | **Mute** | yellow |
+| Solo (7th round button) | **Solo** | blue |
+| the lit one of the three again | **Live** | cyan |
 
 While you hold Mixer, the chosen function's round button lights in its
-colour; the other three are dim white. Pressing the lit one again chooses
-**live**, as on Launchnik's panel. A song always opens in live.
+colour; the other two are dim white. There is no button of its own for
+**live**: press the lit button again to choose it, as on Launchnik's panel.
+While live is chosen, all three are dim white. A song always opens in live.
 
 Choosing a function never changes what is playing. It only changes what the
 function buttons do.
@@ -589,9 +591,10 @@ With Launchnik Rec'n'Run you can record what you play on a MIDI keyboard
 into a clip, all from the Launchpad. Launchnik's README explains how to
 connect Rec'n'Run. On the Launchpad you need:
 
-- a **live** track (hold Mixer, press the 8th round button for the
-  function live, then the track's bottom pad, so that it lights bright
-  cyan).
+- a **live** track. Hold Mixer. If Stop, Mute or Solo is lit in its colour,
+  press it again to choose the function live; if all three are dim white,
+  live is chosen already. Then, still holding Mixer, press the track's
+  bottom pad, so that it lights bright cyan.
 
 With output A in Rec'n'Run mode, each clip records into the pattern of its
 row; in pattern mode, into the pattern the clip selects.
@@ -830,7 +833,7 @@ with Mixer      Record    –        –       –       –         –       �
 ROUND BUTTONS   launch scene 1–8 (top to bottom)
                 in clip picking: switch interval 16 / 8 / 4 / 2 / 1 bar, ½ bar, beat, immediate
 with Mixer      1st: –   2nd: CLEAR   3rd: DUPLICATE   4th: QUANTISE
-                5th: STOP   6th: MUTE   7th: SOLO   8th: LIVE
+                5th: STOP   6th: MUTE   7th: SOLO   8th: –
                 (pressing the lit one again: LIVE)
 
 PADS            launch clips (column = track, row = scene)
