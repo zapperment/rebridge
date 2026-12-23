@@ -1,6 +1,6 @@
 -- In its Session layout the surface sends, and takes for its lights, nearly
 -- what the codec knows every Launchpad's pads and buttons by (see
--- src/lpcommon/config/sixteenButtonControls.lua): notes 11 at the bottom
+-- src/lpmk2/config/controls.lua): notes 11 at the bottom
 -- left to 88 at the top right for the pads, and 19 to 89 for the scene
 -- buttons. It differs from the later Launchpads in two ways: the scene
 -- buttons send notes, as the pads do, and the buttons of the top row send

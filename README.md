@@ -95,7 +95,7 @@ The Launchpad codec controls the [Launchnik](https://github.com/zapperment/launc
 - *Session*, in the top row, stands for Launchnik's setup button and acts when it is released, as on the Launchpad Pro and the Launchpad MK2. It and the Novation logo show Launchnik's mode colour: white in launch mode, and a colour of its own for each step of setup mode. The surface's own *Setup* button, at the bottom left, does nothing.
 - The button with the arrow pointing left, beside Shift, stands for Launchnik's back button and lights up as it does: vibrant white in clip picking, vibrant green in clip editing, vibrant yellow in fill-in editing, vibrant red in landing editing, dark in launch mode, where it does nothing.
 - The button above the second column of pads stands for Launchnik's forward button and lights up as it does: vibrant red in clip editing and vibrant blue in fill-in editing of a launch button that holds a clip, dark otherwise. It leads on to fill-in editing and from there to landing editing, where the pads stand for the clip's landing. In fill-in editing and landing editing the pad in row 2, column 8 switches the one-bar pattern of the fill-in or landing on and off.
-- The arrow pointing down, at the top of the left-hand column, stands for Launchnik's fill-in button, as on the other Launchpads: holding it holds that button down. It is dim white, and vibrant orange while a fill-in plays. *Fixed Length* does nothing.
+- The arrow pointing down, second from the top in the left-hand column, stands for Launchnik's fill-in button, as on the other Launchpads: holding it holds that button down. It is dim white, and vibrant orange while a fill-in plays. *Fixed Length* does nothing.
 - The *Record* button at the bottom of the left-hand column (*Capture MIDI* with *Shift*) stands for Launchnik's record button and lights up as it does (Launchnik 1.0.0d55 or later): it switches record mode on and off, and is dim white while record mode is off, vibrant red while it is on, flashing red while a track is recording, and dark, doing nothing, while the switch interval is shorter than a bar. In record mode, launching a clip on a live track, with its pad or a scene button, records into it with Launchnik Rec'n'Run from the next switch point to the one after it, and the function buttons of live tracks are red in the live function, and flash while their track records. It does not switch Reason's recording on and off; *Play* still starts and stops the transport.
 - The *Duplicate* button stands for Launchnik's duplicate button. On a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d44 or later), a pad can only be copied onto a pad of the same track, and Launchnik tells Launchnik Rec'n'Run to copy the recording along with it.
 - In clear mode, on a track whose output A is in Launchnik's Rec'n'Run mode (Launchnik 1.0.0d46 or later), clearing a pad that holds a clip, or its scene, also tells Launchnik Rec'n'Run to erase the recording of the pad's pattern.
@@ -305,7 +305,7 @@ The Launchpad Mini \[MK3\] controls Launchnik with the same code, too. It has on
   - the button at the bottom right, *Stop Solo Mute*, steps through their functions, as in Ableton Live: stop, solo, mute and live. It lights in the colour of the one that is chosen: red, blue, yellow or cyan;
   - the *Up* arrow is Launchnik's record button. While record mode is on, it is red, and while a track records, it flashes red, also without Shift. The surface has no button for Reason's recording;
   - the other buttons are dark and do nothing.
-- The Novation logo shows Launchnik's mode colour.
+- *Session* and the Novation logo show Launchnik's mode colour.
 
 The user guide [Playing Launchnik with the Launchpad Mini \[MK3\]](docs/launchnik-manuals/launchpad-mini-mk3.md) describes it in full.
 
@@ -315,8 +315,14 @@ When adding the surface in Reason's settings (model “Launchpad Mini \[MK3\] fo
 
 The Launchpad X has the same pads and buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
-- *Note* and *Custom* stand for the clear and duplicate buttons.
-- *Capture MIDI* is Shift. While it is held, *Custom* is the quantise button, the lowest three of the buttons on the right choose the function of the function buttons (stop, solo and mute, from the top; pressing the one that is lit chooses live, in which none of them is), the upper five stay scene buttons, and the other buttons keep doing what they do without it.
+- *Capture MIDI* is Launchnik's record button: dim white while record mode is off, red while it is on, flashing red while a track records. *Up* only starts and stops Reason's transport. The surface has no button for Reason's recording.
+- *Custom* is Shift. While it is held:
+  - the buttons on the right are, from the top: nothing, the clear button, the duplicate button, the quantise button, the function select buttons for stop, mute and solo (pressing the one that is lit chooses live, in which none of them is), and nothing. Double-tap the clear or quantise button with Shift held for both taps;
+  - the pads of the bottom row are the function buttons of the eight tracks;
+  - the other buttons keep doing what they do without it.
+- *Note* does nothing and is dark.
+
+The user guide [Playing Launchnik with the Launchpad X](docs/launchnik-manuals/launchpad-x.md) describes it in full.
 
 The pads act however lightly they are pressed; their pressure is not used.
 
@@ -324,10 +330,10 @@ When adding the surface in Reason's settings (model “Launchpad X for Launchnik
 
 ## Launchpad Mini with Launchnik
 
-The Launchpad Mini (the original and the MK2, which differ only in looks) has its sixteen buttons in the same places as the Launchpad X, and controls Launchnik in the same way, with these differences:
+The Launchpad Mini (the original and the MK2, which differ only in looks) has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
 - *User 1* and *User 2* stand for the clear and duplicate buttons.
-- *Mixer* is Shift.
+- *Mixer* is Shift. While it is held, *User 2* is the quantise button, the lowest three of the buttons on the right choose the function of the function buttons (stop, solo and mute, from the top; pressing the one that is lit chooses live, in which none of them is), the upper five stay scene buttons, and the other buttons keep doing what they do without it.
 - It has no logo that lights up: the light of *Session*, the setup button, shows Launchnik's mode colour.
 - Its lights are red, green or both, which gives amber, so each of Launchnik's colours shows as the nearest of the three: red for red, purple, fuchsia and pink; amber for white, orange and yellow; green for lime, green, turquoise, cyan and the blues.
 - The launch button of a playing clip flashes between bright and dark instead of pulsing.
@@ -341,7 +347,7 @@ When adding the surface in Reason's settings (model “Launchpad Mini for Launch
 The Launchpad MK2 has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
 - *Mixer* is Shift.
-- With Shift held, the round buttons on the right are, from the top: nothing, the clear button, the duplicate button, the quantise button, and the function select buttons for stop, mute, solo and live. Double-tap the clear or quantise button with Shift held for both taps.
+- With Shift held, the round buttons on the right are, from the top: nothing, the clear button, the duplicate button, the quantise button, the function select buttons for stop, mute and solo (pressing the one that is lit chooses live, in which none of them is), and nothing. Double-tap the clear or quantise button with Shift held for both taps.
 - With Shift held, *Up* is Launchnik's record button. While record mode is on, *Up* is red, and while a track records, it flashes red, also without Shift. The surface has no button for Reason's recording.
 - *User 1* and *User 2* do nothing.
 - It has no logo that lights up: the light of *Session*, the setup button, shows Launchnik's mode colour.

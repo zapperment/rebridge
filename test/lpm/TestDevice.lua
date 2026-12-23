@@ -3,7 +3,6 @@ local lu = test.luaUnit
 local colours = require "src.lpcommon.lib.colour.config"
 local items = require "src.lpcommon.config.items"
 local launchnik = require "src.lpcommon.lib.launchnik._"
-local shared = require "src.lpcommon.config.sixteenButtonControls"
 local makeProcessSurface = require "src.lpcommon.remote.processMidi.surface"
 local device = require "src.lpm.device"
 local makeHarness = require "test.lpcommon.surfaceHarness"
@@ -39,14 +38,9 @@ end
 
 -- the top row, from the left: Up, Down, Left, Right, Session, User 1,
 -- User 2 and Mixer (see src/lpm/CONTEXT.md)
-function TestDeviceLPM:testHasTheControlsOfTheOtherSixteenButtonLaunchpads()
+function TestDeviceLPM:testTheTopRow()
   lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.clear, c.duplicate, c.shift },
     { 91, 92, 93, 94, 95, 96, 97, 98 })
-  for name, control in pairs(shared) do
-    if name ~= "logo" then
-      lu.assertEquals(c[name], control, name)
-    end
-  end
 end
 
 -- it has no logo that lights up

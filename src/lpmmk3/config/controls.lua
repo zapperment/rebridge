@@ -1,6 +1,6 @@
 -- The controls of the Launchpad Mini [MK3] in programmer mode. Its pads and
 -- buttons send the same numbers as those of the Launchpad X (see
--- src/lpcommon/config/sixteenButtonControls.lua), but its Shift layer (see
+-- src/lpx/config/controls.lua), but its Shift layer (see
 -- src/lpcommon/lib/surface/shiftLayer.lua) is laid out like that of the
 -- Launchpad MK2 (see src/lpmk2/config/controls.lua): with Shift held, the
 -- second, third and fourth scene buttons from the top are the clear,
@@ -30,9 +30,10 @@ return {
   clear = 115,
   duplicate = 116,
   quantise = 114,
-  -- the Session button; in programmer mode, holding it does not open the
-  -- surface's own setup
+  -- the Session button, which shows the mode colour, as the logo does; in
+  -- programmer mode, holding it does not open the surface's own setup
   setup = 95,
+  setupShowsMode = true,
   -- the Novation logo, which shows the mode colour
   logo = 99,
   -- Drums and Keys, which do nothing and are dark

@@ -136,10 +136,10 @@ most of them do something else:
 | ▼ (down arrow) | Fill-in button: press it to play fill-ins |
 | ◀ (left arrow) | Back button |
 | ▶ (right arrow) | Forward button |
-| Session | Setup button |
+| Session | Setup button; its light shows which mode Launchnik is in |
 | Drums, Keys | Nothing |
 | User | Shift: hold it to reach the buttons below |
-| The Novation logo (not a button) | Its light shows which mode Launchnik is in |
+| The Novation logo (not a button) | Shows the same colour as Session |
 
 **While you hold User:**
 
@@ -172,7 +172,7 @@ a time, and its pads light up like this:
 |---|---|
 | dark | The launch button is empty: there is no clip here. |
 | dim, in the clip's colour | The clip is there but not playing. |
-| flashing | You pressed it: it starts at the next switch point. |
+| flashing, in the clip's colour | You pressed it: it starts at the next switch point. |
 | bright and pulsing, in the clip's colour | The clip is playing. |
 
 How launching works:
@@ -234,8 +234,8 @@ Remember: when the transport stops, any clip still queued starts at once.
 
 The Mini has no button for Reason's own recording; use Reason's transport
 panel or your computer keyboard for that. User + ▲ is Launchnik's record
-button, for recording clips with Launchnik Rec'n'Run (see
-[Recording clips](#recording-clips)).
+button, for recording clips with Launchnik Rec'n'Run or
+Launchnik Lupo (see [Recording clips](#recording-clips)).
 
 ---
 
@@ -362,7 +362,7 @@ clips in setup mode (see below).
 Press **▼** (the down arrow):
 
 - Every track whose playing clip has a fill-in switches to it **at once**,
-  and its pad flashes in the fill-in's colour.
+  and its pad flashes in the fill-in's colour (white by default).
 - At the next switch point each track goes back to its clip, or on to the
   clip you launched in the meantime.
 
@@ -385,12 +385,14 @@ colour, their patterns and values, and their fill-ins, landings, intros
 and outros. The tracks go on playing while you work; only launching is off.
 
 The **Session** button is the setup button. It acts when you **let go** of
-it, and has no light of its own. While Reason uses the Launchpad, holding
-Session does not open the Launchpad's own settings.
+it. While Reason uses the Launchpad, holding Session does not open the
+Launchpad's own settings.
 
-The **Novation logo**, at the top right of the Launchpad, shows where you are:
+Its light shows where you are, and so does the **Novation logo**, at the top
+right of the Launchpad. (While you hold User, Session is dark; the logo stays
+lit.)
 
-| Logo | You are in… |
+| Session light and logo | You are in… |
 |---|---|
 | white | launch mode, the normal way of playing |
 | green | clip picking |
@@ -551,13 +553,13 @@ mode and it comes back as it was. To leave clear mode without clearing
 anything, press the clear button again (User + 2nd scene button), or Session
 or ◀ without User.
 
-On a track whose output A is in Rec'n'Run mode, Rec'n'Run deletes the clip's
-recording along with it.
+If a Launchnik Rec'n'Run or Launchnik Lupo is connected and CV output A is
+in Rec'n'Run mode, the recording is also deleted on the connected device.
 
 **Undo a recording:** hold User and double-tap the 2nd scene button in
-launch mode (the second tap within 0.4 seconds) to tell Launchnik Rec'n'Run
-to undo your last recording, as its UNDO button does. Double-tap again to
-undo the one before.
+launch mode (the second tap within 0.4 seconds) to tell a connected
+Launchnik Rec'n'Run or Launchnik Lupo to undo your last recording, as its
+UNDO button does. Double-tap again to undo the one before.
 
 > **Careful:** keep User held for **both** taps. Without User, the second
 > tap is a press of the scene button, and in clear mode that clears scene 2.
@@ -585,8 +587,8 @@ To leave without copying, press the duplicate button again (User + 3rd scene
 button), or Session or ◀ without User.
 
 On a track whose output A is in Rec'n'Run mode, you can only copy a clip to
-another pad of the same track, and Rec'n'Run copies its recording along
-with it.
+another pad of the same track, and a connected Rec'n'Run or Lupo device
+copies its recording along with it.
 
 ---
 
@@ -847,14 +849,14 @@ with User       1st: –   2nd: CLEAR   3rd: DUPLICATE   4th: QUANTISE
 PADS            launch clips (column = track, row = scene)
 with User       bottom row: function buttons of tracks 1–8
 
-DOUBLE-TAPS     User + 2nd scene button: undo last Rec'n'Run recording
+DOUBLE-TAPS     User + 2nd scene button: undo last recording
 (User held      User + 4th scene button: bake last recording
  for both)
 
 HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to clip picking
 ```
 
-| Logo | Mode |
+| Session light and logo | Mode |
 |---|---|
 | white | launch |
 | green | clip picking |

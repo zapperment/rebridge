@@ -59,11 +59,11 @@ require "test.lpmmk3.TestDevice"
 require "test.lpmmk3.TestShiftLayer"
 
 -- Launchpad X
-require "test.lpcommon.TestSixteenButtonDevice"(require "src.lpx.device", "LPX", "f0 00 20 29 02 0c")
-require "test.lpcommon.TestSixteenButtonShiftLayer"(require "src.lpx.device", "LPX")
+require "test.lpx.TestDevice"
+require "test.lpx.TestShiftLayer"
 
--- Launchpad Mini, which has the same controls
-require "test.lpcommon.TestSixteenButtonShiftLayer"(require "src.lpm.device", "LPM")
+-- Launchpad Mini
+require "test.lpm.TestShiftLayer"
 require "test.lpm.TestAddress"
 require "test.lpm.TestLedColour"
 require "test.lpm.TestMakeColourEvent"

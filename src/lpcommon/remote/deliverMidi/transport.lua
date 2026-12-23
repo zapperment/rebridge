@@ -16,9 +16,9 @@ local pulsing = const.colourBehaviour.pulsing
 -- meter; each change is delivered once
 --
 -- On a surface whose play button is Launchnik's record button with Shift
--- held (controls.playShowsRecording, all but the Launchpad Pros), the play
--- button shows the light of Launchnik's record button while record mode is on
--- or a track is recording, without Shift too.
+-- held (controls.playShowsRecording, all but the Launchpad Pros and the
+-- Launchpad X), the play button shows the light of Launchnik's record button
+-- while record mode is on or a track is recording, without Shift too.
 return function(device)
   local makeLight = surface.makeLight
   local playButton = device.controls.play

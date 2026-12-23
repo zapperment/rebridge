@@ -296,6 +296,31 @@ function TestShiftLayerLPMMK3:testShiftShowsTheButtonsOfTheShiftLayer()
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
 end
 
+-- Session, the setup button, shows the mode colour along with the logo; with
+-- User held it is dark, and then shows the mode chosen meanwhile
+function TestShiftLayerLPMMK3:testSessionShowsTheModeColour()
+  for _, step in ipairs({
+    { setup = press.setupLaunchMode, colour = colours.white.bright },
+    { setup = press.setupClipPicking, colour = colours.green.vibrant },
+    { setup = press.setupLaunchMode, colour = colours.white.bright },
+  }) do
+    surface.report { setup = step.setup }
+    local events = surface.deliver()
+    lu.assertEquals(eventsAt(events, 95), { makeColourEvent(95, step.colour) })
+    lu.assertEquals(eventsAt(events, 99), { makeColourEvent(99, step.colour) })
+  end
+
+  surface.holdShift(true)
+  lu.assertEquals(eventsAt(surface.deliver(), 95), { makeColourEvent(95, colours.off) })
+  surface.report { setup = press.setupClearMode }
+  local events = surface.deliver()
+  lu.assertEquals(eventsAt(events, 95), {})
+  lu.assertEquals(eventsAt(events, 99), { makeColourEvent(99, colours.red.vibrant) })
+
+  surface.holdShift(false)
+  lu.assertEquals(eventsAt(surface.deliver(), 95), { makeColourEvent(95, colours.red.vibrant) })
+end
+
 -- with User held, the bottom row shows the function buttons' lights and the
 -- function cycle button the function; letting go of User brings back the
 -- launch buttons' lights, whatever function is chosen
