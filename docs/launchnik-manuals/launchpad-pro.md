@@ -65,7 +65,7 @@ time, regardless of the time you hit the pad.
 
 The `readme.txt` inside the zip explains, step by step, where the files go
 on a Mac and on Windows. Install **all** the files in the zip, even though
-you only have the Pro model: one file lists every Launchpad model, and 
+you only have the Pro model: one file lists every Launchpad model, and
 Reason expects to find the codecs of all of them.
 
 ### Adding the Launchpad in Reason
@@ -75,7 +75,13 @@ Reason expects to find the codecs of all of them.
 2. Under "Remote keyboards and controllers", click **Add manually**.
 3. Choose manufacturer **Novation** and model **Launchpad Pro for
  Launchnik**.
-4. Set both the input and the output to **Launchpad Pro Standalone Port**.
+4. Set the input and the output to the Launchpad's **standalone** port:
+
+   | | On a Mac | On Windows |
+   |---|---|---|
+   | Input | Launchpad Pro Standalone Port | MIDIIN2 (Launchpad Pro) |
+   | Output | Launchpad Pro Standalone Port | MIDIOUT2 (Launchpad Pro) |
+
 5. Click **OK**.
 
 ### Connecting it to Launchnik
@@ -94,7 +100,7 @@ track you select. See [Tips for playing live](#tips-for-playing-live).
 
 ```
               ▲            ▼            ◀             ▶           {Session}    {Note}       {Device}     {User}
-              Play         Fill-in      Back          Forward     Setup        
+              Play         Fill-in      Back          Forward     Setup
             ┌────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┐
 Shift       │ 1          │ 2          │ 3          │ 4          │ 5          │ 6          │ 7          │ 8          │ ▶ Scene 1
             │            │            │            │            │            │            │            │            |
@@ -120,17 +126,17 @@ Duplicate   │            │            │            │            │     
 Record      │            │            │            │            │            │            │            │            │ ▶ Scene 8
             │            │            │            │            │            │            │            │            |
             └────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┘
-              {Rec.arm}    {Trk.sel.}                             {Volume}     {Pan}        {Sends}      
+              {Rec.arm}    {Trk.sel.}                             {Volume}     {Pan}        {Sends}
               Track 1      Track 2      Track 3      Track 4      Track 5      Track 6      Track 7      Track 8
 (with shift→)              (Live)       (Mute)       (Solo)                                              (Stop clip)
 
 ```
 
 The Launchpad Pro's buttons are printed with Novation's own captions. With Launchnik,
-in some cases they do something else, or have no effect. In the above diagram, those 
+in some cases they do something else, or have no effect. In the above diagram, those
 are printed in {curly braces} — they are just for orientation.
 
-One button — quantise — can be double tapped; the alternative function is printed in 
+One button — quantise — can be double tapped; the alternative function is printed in
 [square brackets].
 
 
@@ -143,7 +149,7 @@ One button — quantise — can be double tapped; the alternative function is pr
 | ◀ (left arrow)                       | Back button (in setup mode)                              |
 | ▶ (right arrow)                      | Forward button (in setup mode)                           |
 | Session                              | Setup mode; its light shows which mode Launchnik is in   |
-| Shift                                | Hold it to reach the functions listed below              |
+| Shift                                | Hold it to reach the jobs listed below                   |
 | Click                                | Switches Reason's metronome on and off                   |
 | Undo                                 | Undoes the last recording                                |
 | Delete                               | Clear button                                             |
@@ -152,26 +158,27 @@ One button — quantise — can be double tapped; the alternative function is pr
 | Record                               | Launchnik's record button                                |
 | The eight round buttons at the bottom | The function buttons of tracks 1 to 8                   |
 | Note, Device, User, Double           | Nothing                                                  |
+| The LED on the front edge (not a button) | Shows the same colour as Session                     |
 
 
-**While you hold shift:**
+**While you hold Shift:**
 
-Switch the bottom row of round buttons to one of four functions:
+| Button | What it does with Launchnik |
+|---|---|
+| Track Select | Chooses the function **live** |
+| Mute | Chooses the function **mute** |
+| Solo | Chooses the function **solo** |
+| Stop Clip | Chooses the function **stop** |
+| The lit one of these four again | Chooses the function **live** |
+| Record Arm, Volume, Pan, Sends | Nothing |
+| Delete | Clear button, clearing with patterns (see [Clearing clips](#clearing-clips)) |
+| Duplicate | Duplicate button, duplicating with patterns (see [Duplicating clips and scenes](#duplicating-clips-and-scenes)) |
+| A pad, in launch mode | Shows its clip on Launchnik's big display, on the left, without launching it or changing anything |
 
-- Tap the button Track Select to switch the bottom row to function “live”
-  and control which track routes live MIDI messages to connected devices
-- Tap the button *Mute* to switch the bottom row to function “mute”
-  and turn pattern playback from tracks off
-- Tap the button *Solo* to switch the bottom row to function "solo"
-  and switch tracks to solo mode
-- Tap the button *Stop Clip* to switch the bottom row to function "stop clip"
-  to stop tracks from playing patterns
-
-Tapping the button of the function that is already chosen switches back to
-"live". Record Arm, Volume, Pan and Sends do nothing while you hold Shift.
-
-Tap any of the 64 pads to show its current settings in Launchnik's big
-display on the left without actually changing anything.
+The function you choose is what the eight round buttons at the bottom do once
+you let go of Shift (see [Stop, mute, solo and live](#stop-mute-solo-and-live)).
+With Shift held in launch mode, empty pads and the scene buttons do nothing.
+The other buttons do the same with and without Shift.
 
 ---
 
@@ -245,12 +252,11 @@ position is. Before the start of the song, and with the interval set to
 | ▲      | Starts Reason's transport; when it is playing, stops it | dim green when stopped, bright pulsing green when playing |
 
 
-Remember: when the transport stops, any clip still queued will start at 
-once when you resume playing.
+Remember: when the transport stops, any clip still queued starts at once.
 
-The Launchpad Pro has no button for Reason's own recording; use Reason's 
+The Launchpad Pro has no button for Reason's own recording; use Reason's transport
 panel or your computer keyboard for that. The round button with the circle
-on the left is Launchnik's record button, for recording clips with Launchnik 
+on the left is Launchnik's record button, for recording clips with Launchnik
 Rec'n'Run or Launchnik Lupo (see [Recording clips](#recording-clips)).
 
 ### The metronome
@@ -275,7 +281,7 @@ On the Launchpad Pro:
 ### Choosing the function
 
 
-| Hold shift and press…                         | Function | Function buttons light… |
+| Hold Shift and press…                           | Function | Function buttons light… |
 | --------------------------------------------- | -------- | ----------------------- |
 | Stop Clip (8th round button from the left)    | **Stop** | red                     |
 | Mute (3rd round button from the left)         | **Mute** | yellow                  |
@@ -335,16 +341,14 @@ when you jump to another place in the song or a loop wraps round.
 
 ### Live
 
-In the live function, press a track's function button to make the track
-live, or not live.
-
 In the live function, the function buttons choose which tracks a MIDI
 keyboard plays through, for recording with Launchnik Rec'n'Run or for
-playing an instrument that understands Poly CV. 
+playing an instrument that understands Poly CV. Press a function button to
+make its track live (bright cyan) or not live (dim cyan). This happens at
+once, and any number of tracks can be live. In record mode the live tracks'
+buttons are red instead (see [Recording clips](#recording-clips)).
 
-The button is bright cyan while the track is live, dim cyan otherwise. In
-record mode the live tracks' buttons are red instead (see
-[Recording clips](#recording-clips)).
+Choosing another function leaves the live tracks live.
 
 ---
 
@@ -379,10 +383,11 @@ colour, their patterns and values, and their fill-ins, landings, intros
 and outros. The tracks go on playing while you work; only launching is off.
 
 The **Session** button is the setup button. It acts when you **let go** of
-it. Its light shows where you are:
+it. Its light shows where you are, and so does the LED on the front edge of
+the Launchpad:
 
 
-| Session light | You are in…                            |
+| Session light and LED | You are in…                    |
 | ------------- | -------------------------------------- |
 | white         | launch mode, the normal way of playing |
 | green         | clip picking                           |
@@ -403,7 +408,7 @@ Press **Session** again at any time to go straight back to launch mode.
 Press **Session**. Every pad flashes, in its clip's colour, or white if it
 is empty. Press the pad you want to set up.
 
-The round buttons on the right flash as well: they set the switch 
+The round buttons on the right flash as well: they set the switch
 interval. See [Changing the switch interval](#changing-the-switch-interval).
 
 ### Step 2: clip editing
@@ -500,7 +505,7 @@ Like Session, ◀ and ▶ act when you let go of them.
 The switch interval is how often Launchnik's switch points come.
 
 1. Press **Session** to enter clip picking.
-2. The round buttons on the right flash: the current length in green, 
+2. The round buttons on the right flash: the current length in green,
    the others in white.
 3. Press one to choose its length. Launchnik goes back to launch mode.
 
@@ -526,7 +531,7 @@ in clip picking if you are unsure.
 
 ## Clearing clips
 
-Press Delete (round button on the left) to enter **clear mode**. The 
+Press Delete (round button on the left) to enter **clear mode**. The
 button and Session turn red, and:
 
 - every pad with a clip flashes in its colour;
@@ -539,7 +544,7 @@ Then press:
 
 Launchnik goes back to launch mode. Clearing is one step in Reason's undo
 history, and a cleared clip keeps its settings: switch it on again in setup
-mode and it comes back as it was. Press the Delete button again, or the 
+mode and it comes back as it was. Press the Delete button again, or the
 Session button, or ◀ to leave clear mode without clearing anything.
 
 If a Launchnik Rec'n'Run or Launchnik Lupo is connected and CV output A is
@@ -554,9 +559,9 @@ pattern, clears nothing and only shows a hint on Launchnik's big display. A
 round button on the right clears its whole scene as usual. Tracks in
 Rec'n'Run mode work the same with or without Shift.
 
-**Undo a recording:** tap Undo (round button on the left) in launch mode 
-to tell a connected Launchnik Rec'n'Run or Launchnik Lupo to undo your 
-last recording, as its UNDO button does. Tap Undo again to undo the one 
+**Undo a recording:** tap Undo (round button on the left) in launch mode
+to tell a connected Launchnik Rec'n'Run or Launchnik Lupo to undo your
+last recording, as its UNDO button does. Tap Undo again to undo the one
 before.
 
 Undo lights dim white in launch mode while a track is live; otherwise it is dark, and a tap only shows a hint on
@@ -566,7 +571,7 @@ Launchnik's big display. In the other modes it does nothing.
 
 ## Duplicating clips and scenes
 
-Tap Duplicate (round button on the left) to enter **duplicate mode**. 
+Tap Duplicate (round button on the left) to enter **duplicate mode**.
 The button and Session turn fuchsia.
 
 1. **Pick the source.** Pads with clips flash in their colour, and scenes
@@ -584,7 +589,7 @@ Press the Duplicate button again, the Session button, or ◀ to
 leave without copying.
 
 On a track whose output A is in Rec'n'Run mode, you can only copy a clip to
-another pad of the same track, and a connected Rec'n'Run or Lupo device 
+another pad of the same track, and a connected Rec'n'Run or Lupo device
 copies its recording along with it.
 
 **Duplicating with patterns:** hold Shift and press Duplicate to enter
@@ -682,30 +687,33 @@ in Rec'n'Run mode or pattern mode. The quantise button is one of the round butto
 
 1. Press the Quantise button. The button and Session turn turquoise. Pads of live
    tracks whose clips have a Rec'n'Run pattern flash, and so do their scenes' round buttons.
-2. Press a pad to quantise its recording, or a round button on the right 
-   to quantise every one in a scene.
+2. Press a pad to quantise its recording, or a round button on the right
+   to quantise every one in its scene.
+
+To leave without quantising anything, press the Quantise button again,
+Session or ◀.
 
 Rec'n'Run keeps your notes as you played them and quantises them as it
 plays them back, so you can change your mind later. Remember to click a
 button on Rec'n'Run (such as KEEP) before you save the song.
 
-If no track is live, the button is dark and a press only shows a hint on
-Launchnik's big display. A pad of a live track whose output A is unipolar or
-bipolar, or whose clip selects no pattern, stays dark, and pressing it only
-shows a hint.
+If no track is live, the quantise button is dark and a press only shows a
+hint on Launchnik's big display. A pad of a live track whose output A is
+unipolar or bipolar, or whose clip selects no pattern, stays dark, and
+pressing it only shows a hint.
 
 ### Baking
 
-**Double-tap the quantise button** (round button on the left) in launch 
-mode (the second tap within 0.4 seconds) to bake the last recording: 
-Rec'n'Run fixes the notes recorded so far where their quantisation 
-puts them. You can then quantise the next overdub differently, for 
+**Double-tap the quantise button** (round button on the left) in launch
+mode (the second tap within 0.4 seconds) to bake the last recording:
+Rec'n'Run fixes the notes recorded so far where their quantisation
+puts them. You can then quantise the next overdub differently, for
 example kick drum on 1/4, then hi-hats on 1/8.
 
 ### Quantise setup: the default quantisation
 
 1. Press **Session** to enter clip picking.
-2. Push the Quantise button (round button on the left). Session and 
+2. Push the Quantise button (round button on the left). Session and
    Quantise button turn cyan.
 3. The top two rows of pads are now the settings:
 
@@ -724,7 +732,7 @@ Press the Session button to go back to launch mode.
 
 ## What the Launchpad Pro cannot do
 
-A few of Launchnik's features are only on the panel, or only on the bigger
+A few of Launchnik's features are only on the panel, or only on other
 Launchpads:
 
 - **Reason's recording.** The Launchpad has no button for switching Reason's own
@@ -744,14 +752,19 @@ Launchpad to the Launchnik with Reason's surface locking (in the Options
 menu, "Surface Locking…", choose the Launchpad and the Launchnik). It then
 controls that Launchnik whatever you select.
 
-**Watch the meter, not the clock.** The round buttons tell you how much
-time is left before the next switch point. Queue your next clips while the
+**Watch the meter, not the clock.** The round buttons on the right tell you how
+much time is left before the next switch point. Queue your next clips while the
 meter is green or yellow; anything pressed before the red light goes out
 makes it.
 
 **Prepare the change, then commit.** Queued clips flash until the switch
 point, so you can see what is coming. Got it wrong? Press another pad on
 the same track, or the playing pad to cancel.
+
+**Breaks without stress.** Choose mute or solo once, before the song
+(Shift + Mute or Solo). During the song, tap a track's function button: with
+mute it drops out, with solo all the others do. They come back by themselves
+at the next switch point, exactly on the downbeat.
 
 **Fill-ins on a single button.** With one-bar pattern on, press ▼ any time
 in the last interval before a change, and the fill always plays in the last
@@ -778,7 +791,8 @@ Launchnik version. After updating Launchnik, update the codecs too.
 locked to it?
 - Does the Launchnik hold any clips? A new one is empty.
 - In Settings > MIDI, is "Launchpad Pro for Launchnik" listed and active,
-with input and output set to "Launchpad Pro Standalone Port"?
+with its input and output set to the Launchpad's standalone port (see
+[Adding the Launchpad in Reason](#adding-the-launchpad-in-reason))?
 
 **"Launchpad Pro for Launchnik" is not in the list of models.**
 The codec files are not where Reason looks for them, or not all of them are
@@ -826,7 +840,7 @@ with Shift      show the clip in Launchnik's big display without launching it
 HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to clip picking
 ```
 
-| Session light | Mode |
+| Session light and LED | Mode |
 |---|---|
 | white | launch |
 | green | clip picking |
@@ -841,6 +855,6 @@ HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to 
 
 ---
 
-*The project maintainers are in no way associated with Novation or Reason
+*The project maintainer is in no way associated with Novation or Reason
 Studios. Company and product names are trademarks of Novation or Reason
 Studios.*

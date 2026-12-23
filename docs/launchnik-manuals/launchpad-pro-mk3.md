@@ -129,8 +129,8 @@ does is printed in [square brackets].
 | Button on the Launchpad Pro [MK3]       | What it does with Launchnik                                 |
 | --------------------------------------- | ----------------------------------------------------------- |
 | The 64 pads                             | Launchnik's launch buttons: column = track, row = scene     |
-| The eight round buttons on the right    | Launchnik's scene buttons, top to bottom                    |
-| Shift (top left)                        | Hold it and press a pad to show its clip without launching  |
+| The eight buttons on the right          | Launchnik's scene buttons, top to bottom                    |
+| Shift (top left)                        | Hold it for the jobs described under [Shift](#shift)        |
 | ◀ (top row)                             | Back button (in setup mode)                                 |
 | ▶ (top row)                             | Forward button (in setup mode)                              |
 | Clear                                   | Clear button; double-tap it to undo the last recording      |
@@ -148,8 +148,13 @@ does is printed in [square brackets].
 
 In launch mode, hold **Shift** and press a pad to show its clip on
 Launchnik's big display, on the left, without launching it or changing
-anything. The pads' lights stay as they are. With Shift held, empty pads and
-the scene buttons do nothing. Shift does nothing else.
+anything. The pads' lights stay as they are. With Shift held in
+launch mode, empty pads and the scene buttons do nothing.
+
+Shift + Clear and Shift + Duplicate clear and copy clips along with the
+recordings of their patterns (see [Clearing clips](#clearing-clips) and
+[Duplicating clips and scenes](#duplicating-clips-and-scenes)). The other
+buttons do the same with and without Shift.
 
 ---
 
@@ -187,8 +192,8 @@ come in together.
 
 ## Launching scenes and reading the interval meter
 
-A **scene** is a row of launch buttons. Press one of the eight round buttons
-on the right to launch its whole row at once:
+A **scene** is a row of launch buttons. Press one of the eight **scene
+buttons**, on the right of the grid, to launch its whole row at once:
 
 - every track with a clip in that row starts it;
 - every track with an empty pad in that row stops.
@@ -198,7 +203,7 @@ eight pads of the row.
 
 ### The interval meter
 
-The round buttons on the right do not show which scene is playing; the pads
+The scene buttons do not show which scene is playing; the pads
 do that. Instead, the eight of them together are the **interval meter**:
 they show how far the song has got towards the next switch point.
 
@@ -237,7 +242,7 @@ does depends on the **function** you have chosen: stop, mute, solo or live.
 On the Launchpad Pro [MK3]:
 
 - the function buttons are the **upper row of buttons beneath the grid**
-  (printed Track Select on the surface);
+  (Novation calls them Track Select);
 - you choose the function with the **lower row of buttons beneath the grid**:
   Mute, Solo and Stop Clip.
 
@@ -322,7 +327,8 @@ A **fill-in** is a short pattern that a clip plays instead of its own, such
 as a drum fill leading into the next section. You set up fill-ins for
 clips in setup mode (see below).
 
-Press **▼** (the arrow pointing down, at the top of the left-hand column):
+Press **▼** (the arrow pointing down, second from the top in the left-hand
+column):
 
 - Every track whose playing clip has a fill-in switches to it **at once**,
   and its pad flashes in the fill-in's colour (white by default).
@@ -352,7 +358,7 @@ bottom left, does nothing with Launchnik. Session acts when you **let go**
 of it. It and the **Novation logo**, at the top right of the Launchpad, show
 where you are:
 
-| Session light | You are in…                          |
+| Session light and logo | You are in…                 |
 | ----------- | -------------------------------------- |
 | white       | launch mode, the normal way of playing |
 | green       | clip picking                           |
@@ -372,7 +378,7 @@ Press **Session** again at any time to go straight back to launch mode.
 Press **Session**. Every pad flashes, in its clip's colour, or white if it is
 empty. Press the pad you want to set up.
 
-The round buttons on the right flash as well: they set the switch
+The scene buttons flash as well: they set the switch
 interval. See [Changing the switch interval](#changing-the-switch-interval).
 
 ### Step 2: clip editing
@@ -469,11 +475,11 @@ Like Session, ◀ and ▶ act when you let go of them.
 The switch interval is how often Launchnik's switch points come.
 
 1. Press **Session** to enter clip picking.
-2. The round buttons on the right flash: the current length in green, the
+2. The scene buttons flash: the current length in green, the
    others in white.
 3. Press one to choose its length. Launchnik goes back to launch mode.
 
-| Round button | Length                                                  |
+| Scene button | Length                                                  |
 | ------------ | ------------------------------------------------------- |
 | 1 (top)      | 16 bars                                                 |
 | 2            | 8 bars                                                  |
@@ -488,7 +494,7 @@ Press the green one to go back without changing anything. Switch points are
 always counted from the start of the song, so changing the length while the
 song plays just moves the next switch point.
 
-Nothing shows the length outside clip picking. Glance at the round buttons
+Nothing shows the length outside clip picking. Glance at the scene buttons
 in clip picking if you are unsure.
 
 ---
@@ -499,12 +505,12 @@ Press **Clear** (in the left-hand column) to enter **clear mode**. The
 button, Session and the logo turn red, and:
 
 - every pad with a clip flashes in its colour;
-- every round button on the right whose scene holds a clip flashes red.
+- every scene button whose scene holds a clip flashes red.
 
 Then press:
 
 - **a pad** to clear that clip. If it was playing, its track stops at once.
-- **a round button on the right** to clear its whole scene.
+- **a scene button** to clear its whole scene.
 
 Launchnik goes back to launch mode. Clearing is one step in Reason's undo
 history, and a cleared clip keeps its settings: switch it on again in setup
@@ -520,8 +526,8 @@ then also deletes, on the connected device, the recording of the pattern the
 clip selects. Only pads whose clip selects a pattern flash; pressing a pad of
 a track whose output A is unipolar or bipolar, or whose clip selects no
 pattern, clears nothing and only shows a hint on Launchnik's big display. A
-round button on the right clears its whole scene as usual. Tracks in
-Rec'n'Run mode work the same with or without Shift.
+scene button clears its whole scene as usual. Tracks in Rec'n'Run mode work
+the same with or without Shift.
 
 **Undo a recording:** double-tap **Clear** in launch mode (the second tap
 within 0.4 seconds) to tell a connected Launchnik Rec'n'Run or Launchnik
@@ -537,10 +543,10 @@ Press **Duplicate** (in the left-hand column) to enter **duplicate mode**.
 The button, Session and the logo turn fuchsia.
 
 1. **Pick the source.** Pads with clips flash in their colour, and scenes
-   with clips flash fuchsia. Press the pad or round button you want to
+   with clips flash fuchsia. Press the pad or scene button you want to
    copy.
 2. **Pick the destination.** Press where the copy goes: another pad, or
-   another round button if you copied a scene.
+   another scene button if you copied a scene.
 
 The destination becomes an exact copy of the source: colour, patterns,
 values, transitions, fill-in, landing, intro and outro. Whatever it held
@@ -560,9 +566,9 @@ connected device copies the recording of the pattern the clip selects onto
 the pattern of the destination's row; the copy then selects that pattern.
 Only pads whose clip has such a pattern flash as sources; pressing a pad of a
 track whose output A is unipolar or bipolar, or whose clip selects no
-pattern, only shows a hint on Launchnik's big display. A round button on the
-right copies its whole scene as usual. Tracks in Rec'n'Run mode work the same
-with or without Shift.
+pattern, only shows a hint on Launchnik's big display. A scene button
+copies its whole scene as usual. Tracks in Rec'n'Run mode work the same with
+or without Shift.
 
 ---
 
@@ -647,19 +653,22 @@ column.
 
 ### Quantising a clip
 
-1. Press Quantise. The button, Session and the logo turn turquoise. Pads of live
-   tracks whose clips have a Rec'n'Run pattern flash, and so do their scenes' round buttons.
-2. Press a pad to quantise its recording, or a round button on the right
-   to quantise every one in its scene.
+1. Press Quantise. The button, Session and the logo turn turquoise. Pads of
+   live tracks whose clips have a Rec'n'Run pattern flash, and so do the scene
+   buttons of their scenes.
+2. Press a pad to quantise its recording, or a scene button to quantise every
+   one in its scene.
+
+To leave without quantising anything, press Quantise again, Session or ◀.
 
 Rec'n'Run keeps your notes as you played them and quantises them as it
 plays them back, so you can change your mind later. Remember to click a
 button on Rec'n'Run (such as KEEP) before you save the song.
 
-If no track is live, the button is dark and a press only shows a hint on
-Launchnik's big display. A pad of a live track whose output A is unipolar or
-bipolar, or whose clip selects no pattern, stays dark, and pressing it only
-shows a hint.
+If no track is live, the quantise button is dark and a press only shows a
+hint on Launchnik's big display. A pad of a live track whose output A is
+unipolar or bipolar, or whose clip selects no pattern, stays dark, and
+pressing it only shows a hint.
 
 ### Baking
 
@@ -710,7 +719,7 @@ Launchpad to the Launchnik with Reason's surface locking (in the Options
 menu, "Surface Locking…", choose the Launchpad and the Launchnik). It then
 controls that Launchnik whatever you select.
 
-**Watch the meter, not the clock.** The round buttons on the right tell you
+**Watch the meter, not the clock.** The scene buttons tell you
 how much time is left before the next switch point. Queue your next clips
 while the meter is green or yellow; anything pressed before the red light
 goes out makes it.
@@ -721,8 +730,8 @@ the same track, or the playing pad to cancel.
 
 **Breaks without stress.** Choose mute or solo once, before the song, with
 the lower row beneath the grid. During the song, tap a track's function
-button to drop it out. It comes back by itself at the next switch point,
-exactly on the downbeat.
+button: with mute it drops out, with solo all the others do. They come back by
+themselves at the next switch point, exactly on the downbeat.
 
 **Fill-ins on a single button.** With one-bar pattern on, press ▼
 any time in the last interval before a change, and the fill always plays in
@@ -808,7 +817,7 @@ with Shift      show the clip in Launchnik's big display without launching it
 HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to clip picking
 ```
 
-| Session light | Mode |
+| Session light and logo | Mode |
 |---|---|
 | white | launch |
 | green | clip picking |
@@ -823,6 +832,6 @@ HOLD            ◀ (≥ 0.2 s) in fill-in/landing/intro/outro editing: back to 
 
 ---
 
-*The project maintainers are in no way associated with Novation or Reason
+*The project maintainer is in no way associated with Novation or Reason
 Studios. Company and product names are trademarks of Novation or Reason
 Studios.*

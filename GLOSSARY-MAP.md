@@ -16,8 +16,8 @@
   which has the pads and buttons of the Mini [MK3] under other captions,
   with a Shift layer of its own
 - [Launchpad Mini](./src/lpm/GLOSSARY.md): does the same with the
-  Launchpad Mini, which has the controls of the Launchpad X but numbers
-  them in its own way and has lights of three colours only
+  Launchpad Mini, which has a Shift layer of its own, numbers its buttons in
+  its own way and has lights of three colours only
 - [Launchpad MK2](./src/lpmk2/GLOSSARY.md): does the same with the Launchpad
   MK2, which has the buttons of the Mini and the colours of the later
   Launchpads, with a Shift layer of its own
@@ -35,8 +35,9 @@
   (`src/reason/codecs/novation/Launchpad for Launchnik.luacodec`) lists the
   models of all of them, so they are built, installed and released together,
   with one codec version (`src/lpcommon/config/constants.lua`).
-- **Launchpad Mini ↔ Launchpad X**: the same controls
-  (`src/lpcommon/config/sixteenButtonControls.lua`). The Mini's device
+- **Launchpad Mini ↔ the later Launchpads**: controls of its own
+  (`src/lpm/config/controls.lua`), with the clear and duplicate buttons in
+  its top row rather than on its Shift layer. The Mini's device
   turns its own numbers into the places the codec knows, and the codec's
   palette colours into red, amber and green (`src/lpm/lib/midi`).
 - **Launchpad MK2 ↔ Launchpad Mini**: the same buttons, without a logo that
@@ -44,6 +45,9 @@
   buttons on its Shift layer (`src/lpmk2/config/controls.lua`).
   The MK2's device turns the control changes of its top row into the places
   the codec knows (`src/lpmk2/lib/midi`); its colours are the codec's own.
+- **Launchpad X ↔ Launchpad MK2**: the same Shift layer
+  (`src/lpx/config/controls.lua`), except that the X has a button of its own
+  for Launchnik's record button. Shift is Custom on the X, Mixer on the MK2.
 - **Launchpad Mini [MK3] ↔ Launchpad X**: the same device, made by
   `src/lpcommon/sixteenButtonDevice.lua`, but for its name, the header of its
   system exclusive messages and its controls.

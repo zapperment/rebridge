@@ -45,7 +45,8 @@ function select buttons.
 _Avoid_: mode button, function select button
 
 **Setup button**:
-The Session button (CC 95). It acts when it is let go, and has no light.
+The Session button (CC 95). It acts when it is let go, and shows
+Launchnik's mode colour, as the logo does.
 _Avoid_: settings button, Session button (in prose about Launchnik)
 
 **Logo**:

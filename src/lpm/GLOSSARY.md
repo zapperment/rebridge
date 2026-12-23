@@ -1,11 +1,10 @@
 # Launchpad Mini
 
 Vocabulary of the Launchpad Mini remote codec for Reason. It drives
-Launchnik as the Launchpad X codec does, with the same controls
-(`src/lpcommon/config/sixteenButtonControls.lua`) under other captions, and
-uses the words of the Pro [MK3] glossary (`src/lppmk3/CONTEXT.md`) and of
-the Launchpad X glossary (`src/lpx/GLOSSARY.md`), which this one only adds
-to. The surface is programmed as the first Launchpad was, which sets it
+Launchnik as the codecs of the later Launchpads do, with controls of its own
+(`src/lpm/config/controls.lua`), and uses the words of the Pro [MK3] glossary
+(`src/lppmk3/GLOSSARY.md`) and of the Launchpad X glossary
+(`src/lpx/GLOSSARY.md`), which this one only adds to. The surface is programmed as the first Launchpad was, which sets it
 apart from the later ones in two ways: it numbers its pads and buttons
 differently, and its lights have three colours.
 
@@ -59,7 +58,19 @@ _Avoid_: settings button, Session button (in prose about Launchnik)
 The buttons printed User 1 (place 96) and User 2 (place 97). With Shift held, the duplicate button
 is the quantise button.
 
+**Function select button**:
+One of the lowest three scene buttons on the Shift layer: stop (place 39),
+solo (place 29) and mute (place 19). Pressing the one that is lit chooses
+live. The other scene buttons stay scene buttons on the Shift layer.
+_Avoid_: mode button
+
+**Record button**:
+The arrow pointing up on the Shift layer. It stands for Launchnik's record
+button, not for Reason's recording. While record mode is on or a track is
+recording, the arrow pointing up shows its light without Shift too.
+_Avoid_: transport record
+
 **Back button**, **Forward button**, **Fill-in button**, **Play button**,
-**Record button**, **Function button**, **Function select button**:
-As on the Launchpad X: the arrows of the top row, and pads and scene buttons
-on the Shift layer.
+**Function button**:
+As on the Launchpad X: the arrows of the top row, and the pads of the bottom
+row on the Shift layer.

@@ -2,7 +2,7 @@
 -- the codec does not know: the codec has every Launchpad's pads at the
 -- places 11 at the bottom left to 88 at the top right, the scene buttons at
 -- 19 to 89 and the top row at 91 to 98 (see
--- src/lpcommon/config/sixteenButtonControls.lua).
+-- src/lpm/config/controls.lua).
 --
 -- In its X-Y layout the surface sends, and takes for its lights, the note
 -- 16 x row + column for the pads, with row 0 at the top and the scene buttons

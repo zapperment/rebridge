@@ -23,6 +23,8 @@ function TestDeviceLPMMK3:testTheTopRow()
   lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.shift }, { 91, 92, 93, 94, 95, 98 })
   lu.assertEquals(c.unused, { 96, 97 })
   lu.assertEquals(c.logo, 99)
+  -- the setup button shows the mode colour as well as the logo
+  lu.assertTrue(c.setupShowsMode)
 end
 
 -- with Shift held, the scene buttons are, from the top: nothing, clear,

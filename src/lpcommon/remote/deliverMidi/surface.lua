@@ -9,8 +9,9 @@ local makeDeliverLaunchnik = require "src.lpcommon.remote.deliverMidi.launchnik"
 -- pads and buttons that show them on their way through the Shift layer.
 --
 -- On a surface whose setup button shows the mode colour as well as its logo
--- (controls.setupShowsMode, the Launchpad Pro), every light of the logo is
--- also one of the setup button.
+-- (controls.setupShowsMode, the Launchpad Pro, the Launchpad Pro [MK3], the
+-- Launchpad Mini [MK3] and the Launchpad X), every light of the logo is also
+-- one of the setup button.
 return function(device)
   local controls = device.controls
   local mirrorLogo = controls.setupShowsMode == true and controls.setup ~= controls.logo

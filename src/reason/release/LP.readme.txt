@@ -208,7 +208,8 @@ The Launchpad Mini [MK3] has only sixteen buttons, so Launchnik's buttons
 are on buttons with a different caption, and some of them on pads and
 buttons while the User button is held down:
 
-  Session                 Launchnik's setup button (acts when let go)
+  Session                 Launchnik's setup button (acts when let go);
+                          shows Launchnik's mode colour
   Left / Right arrows     back and forward buttons
   Up arrow                play (Reason's transport)
   Down arrow              fill-in button (held for as long as it is)
@@ -247,10 +248,12 @@ Launchpad X
 ===========
 
 The 8x8 pads stand for Launchnik's launch buttons, and the buttons around
-them for its scene, setup, back, forward, fill-in, clear and duplicate
-buttons. The Launchpad X has few buttons, so Launchnik's function buttons
-are on the pads of the bottom row while the Capture MIDI button is held
-down.
+them for its scene, setup, back, forward, fill-in and record buttons. The
+Launchpad X has few buttons, so Launchnik's function buttons, its clear,
+duplicate and quantise buttons and its function select buttons are on pads
+and buttons while the Custom button is held down. A user guide for musicians
+is at
+https://github.com/zapperment/rebridge/blob/main/docs/launchnik-manuals/launchpad-x.md
 
 Ports
 -----
@@ -267,34 +270,38 @@ Set the ports to the Launchpad's MIDI port, not its DAW port:
 Buttons
 -------
 
-The Launchpad X has only sixteen buttons, so Launchnik's buttons are on
-buttons with a different caption, and some of them on pads and buttons
-while the Capture MIDI button is held down:
-
-  Session                 Launchnik's setup button (acts when let go)
+  Session                 Launchnik's setup button (acts when let go);
+                          shows Launchnik's mode colour
   Left / Right arrows     back and forward buttons
   Up arrow                play (Reason's transport)
   Down arrow              fill-in button (held for as long as it is)
-  Note                    clear button
-  Custom                  duplicate button
-  Capture MIDI            Shift: hold it down for the following
+  Note                    nothing
+  Custom                  Shift: hold it down for the following
+  Capture MIDI            Launchnik's record button, record mode on and
+                          off: red while it is on, flashing red while
+                          a track records
   scene buttons (right)   Launchnik's scene buttons
   Novation logo           Launchnik's mode colour
 
-While Capture MIDI is held down:
+While Custom is held down:
 
   pads of the bottom row  function buttons of the eight tracks
-  lowest three scene buttons
-                          choose the function of the function buttons:
-                          stop, solo and mute, from the top
-  Up arrow                Launchnik's record button, record mode on and
-                          off: red while it is on, flashing red while
-                          a track records (also without Capture MIDI)
-  Custom                  quantise button
+  scene buttons, from the top:
+    Volume                nothing
+    Pan                   clear button (double-tap: undo)
+    Send A                duplicate button
+    Send B                quantise button (double-tap: bake)
+    Stop Clip, Mute, Solo
+                          choose the function: stop, mute, solo;
+                          the lit one again: live
+    Record Arm            nothing
 
-The pads of the bottom row and the three scene buttons show the lights of
-those buttons for as long as Capture MIDI is held down, and what they showed
-before once it is let go.
+The pads and buttons show the lights of those buttons for as long as Custom
+is held down, and what they showed before once it is let go.
+
+For a double-tap, keep Custom held down for both taps: without it, the
+second tap is a press of the scene button, which in clear mode clears the
+scene.
 
 The pads act however lightly they are pressed; their pressure is not used.
 
