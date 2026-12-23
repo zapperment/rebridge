@@ -45,14 +45,14 @@ _Avoid_: Mixer button (in prose about Launchnik), modifier
 As on the Mini [MK3], but with some other controls: the pads of the bottom row
 are the function buttons; the scene buttons, printed Volume, Pan, Send A,
 Send B, Stop, Mute, Solo and Record Arm from the top, are nothing, the
-clear button, the duplicate button, the quantise button, and the function
-select buttons for stop, mute, solo and live; the arrow pointing up is the
-record button. The top scene button is dark on the Shift layer.
+clear button, the duplicate button, the quantise button, the function select
+buttons for stop, mute and solo, and nothing; the arrow pointing up is the
+record button. The top and bottom scene buttons are dark on the Shift layer.
 
 **Function select button**:
-One of the lowest four scene buttons on the Shift layer, for stop, mute, solo
-and live from the top. As on Launchnik's panel, pressing the one that is lit
-chooses live.
+One of the fifth, sixth and seventh scene buttons from the top on the Shift
+layer, for stop, mute and solo. As on Launchnik's panel, pressing the one that
+is lit chooses live, in which all three are dim white.
 _Avoid_: mode button
 
 **Setup button**:

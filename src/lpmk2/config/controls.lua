@@ -8,8 +8,8 @@ local press = require "src.lpcommon.lib.launchnik.press"
 -- Its buttons are in the places of those of the Launchpad Mini [MK3], but its
 -- Shift layer (see src/lpcommon/lib/surface/shiftLayer.lua) is laid out in its
 -- own way: with Shift held, the scene buttons are, from the top, nothing,
--- the clear, duplicate and quantise buttons, and the function select buttons
--- for stop, mute, solo and live, and Up is Launchnik's record button; the
+-- the clear, duplicate and quantise buttons, the function select buttons for
+-- stop, mute and solo, and nothing, and Up is Launchnik's record button; the
 -- pads of the bottom row are the function buttons. Controls on the Shift
 -- layer have numbers that no pad or button of the surface sends.
 return {
@@ -40,13 +40,13 @@ return {
   unused = { 96, 97 },
   -- with Shift held, the pads of the bottom row are the function buttons
   firstFunctionButton = 101,
-  -- with Shift held, the lowest four scene buttons are the function select
-  -- buttons, for stop, mute, solo and live from the top
+  -- with Shift held, the fifth, sixth and seventh scene buttons from the top
+  -- are the function select buttons, for stop, mute and solo; pressing the one
+  -- that is lit chooses live, as on the Launchpad Pro [MK3]
   functionSelectButtons = {
     [111] = press.functionStop,
     [112] = press.functionMute,
     [113] = press.functionSolo,
-    [117] = press.functionLive,
   },
   shiftLayer = {
     [11] = 101,
@@ -64,7 +64,8 @@ return {
     [49] = 111,
     [39] = 112,
     [29] = 113,
-    [19] = 117,
+    -- Record Arm, kept free for another use, as on the Launchpad Pro [MK3]
+    [19] = false,
     [91] = 110,
   },
 }
