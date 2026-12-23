@@ -28,8 +28,6 @@ function TestDeviceLPP:testButtonsAreThoseOfTheUserGuide()
   -- the left-hand column below Shift: Click, Undo, Delete, Quantise,
   -- Duplicate and Record
   lu.assertEquals({ c.click, c.undo, c.clear, c.quantise, c.duplicate, c.launchnikRecord }, { 70, 60, 50, 40, 30, 10 })
-  -- there is no button for Reason's recording
-  lu.assertNil(c.record)
   -- Double, Note, Device and User do nothing
   lu.assertEquals(c.unused, { 20, 96, 97, 98 })
   lu.assertEquals(c.logo, 99)

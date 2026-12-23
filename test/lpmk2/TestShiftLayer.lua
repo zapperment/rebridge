@@ -269,12 +269,6 @@ function TestShiftLayerLPMK2:testShiftShowsTheButtonsOfTheShiftLayer()
   lu.assertEquals(eventsAt(events, 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
 end
 
--- Reason's recording lights nothing
-function TestShiftLayerLPMK2:testReasonsRecordingLightsNothing()
-  surface.report { recordButton = 1 }
-  lu.assertEquals(surface.deliver(), {})
-end
-
 -- with Mixer held, the bottom row shows the function buttons' lights and the
 -- function select buttons the function; letting go of Mixer brings back the
 -- launch buttons' lights, whatever function is chosen

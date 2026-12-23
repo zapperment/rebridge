@@ -1,9 +1,10 @@
 # Launchpad X
 
 Vocabulary of the Launchpad X remote codec for Reason. It drives Launchnik
-as the Launchpad Mini [MK3] codec does: the two surfaces have the same pads
-and buttons in the same places (`src/lpcommon/config/sixteenButtonControls.lua`),
-and only the captions of three buttons differ. It uses the words of the Pro
+as the Launchpad Mini [MK3] codec does. The two surfaces have the same pads
+and buttons in the same places, but the clear and duplicate buttons of the X
+are in its top row rather than on the Shift layer
+(`src/lpcommon/config/sixteenButtonControls.lua`). It uses the words of the Pro
 [MK3] glossary (`src/lppmk3/CONTEXT.md`), which this one only adds to.
 
 ## Language
@@ -58,6 +59,8 @@ The buttons printed Note (CC 96) and Custom (CC 97). With Shift held, the duplic
 is the quantise button.
 
 **Play button**, **Record button**:
-The button with the arrow pointing up (CC 91): the play button, and on the
-Shift layer the record button. They start and stop Reason's transport and
-switch its recording on and off.
+The button with the arrow pointing up (CC 91): the play button, which starts
+and stops Reason's transport, and on the Shift layer the record button. That
+one stands for Launchnik's record button, not for Reason's recording, which
+the surface cannot switch. While record mode is on or a track is recording,
+the arrow pointing up shows the record button's light without Shift too.

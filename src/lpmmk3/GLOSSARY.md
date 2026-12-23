@@ -27,18 +27,22 @@ _Avoid_: User button (in prose about Launchnik), modifier
 The controls that pads and buttons stand for while Shift is held, and whose
 lights they show for as long as it is. Letting go of Shift brings back what
 they showed before. A pad or button pressed on one layer is let go of on
-that layer, whatever Shift does in between.
+that layer, whatever Shift does in between. A button that stands for nothing
+on the Shift layer (the first, fifth, sixth and seventh scene buttons, the arrows pointing
+down, left and right, and Session) is dark and does nothing while Shift is
+held.
 _Avoid_: shift mode, second layer, page
 
 **Function button**:
 One of the pads of the bottom row (notes 11 to 18) on the Shift layer. Without
 Shift, those pads are the launch buttons of row 8.
 
-**Function select button**:
-One of the lowest three scene buttons on the Shift layer: stop (CC 39), solo
-(CC 29) and mute (CC 19), in the order of the caption of the lowest one.
-Without Shift, they are scene buttons.
-_Avoid_: mode button
+**Function cycle button**:
+The lowest scene button (CC 19), captioned Stop Solo Mute, on the Shift
+layer. Each press chooses the next function: stop, solo, mute, live, and stop
+again. It lights in the colour of the function chosen. The surface has no
+function select buttons.
+_Avoid_: mode button, function select button
 
 **Setup button**:
 The Session button (CC 95). It acts when it is let go, and has no light.
@@ -53,11 +57,17 @@ The buttons with the arrows pointing left (CC 93) and right (CC 94).
 **Fill-in button**:
 The button with the arrow pointing down (CC 92).
 
-**Clear button**, **Duplicate button**:
-The buttons printed Drums (CC 96) and Keys (CC 97). With Shift held, the duplicate button
-is the quantise button.
+**Clear button**, **Duplicate button**, **Quantise button**:
+The second (CC 79), third (CC 69) and fourth (CC 59) scene buttons from the
+top, on the Shift layer, as on the Launchpad MK2. A double-tap of the clear
+button or of the quantise button is two taps with Shift held for both: a
+second tap without Shift is a press of the scene button.
 
 **Play button**, **Record button**:
-The button with the arrow pointing up (CC 91): the play button, and on the
-Shift layer the record button. They start and stop Reason's transport and
-switch its recording on and off.
+The button with the arrow pointing up (CC 91): the play button, which starts
+and stops Reason's transport, and on the Shift layer the record button. That
+one stands for Launchnik's record button, not for Reason's recording, which
+the surface cannot switch. While record mode is on or a track is recording,
+the arrow pointing up shows the record button's light without Shift too.
+
+The buttons printed Drums and Keys do nothing and are dark.

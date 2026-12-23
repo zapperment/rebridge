@@ -142,8 +142,8 @@ white while record mode is off, vibrant red while it is on, flashing red
 while a track is recording, dark while the length is under one bar.
 While no track is live, switching record mode on also makes Launchnik show
 an alert box. In record mode, a press of a pad of a live track in launch mode
-picks the record clip of that track. It does not switch Reason's recording; the other Launchpads but the
-Launchpad MK2 keep a button for that.
+picks the record clip of that track. It does not switch Reason's recording; none of the
+Launchpads has a button for that.
 _Avoid_: Capture MIDI button (in prose about Launchnik), transport record
 
 **Duplicate button**:

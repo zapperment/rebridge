@@ -45,7 +45,7 @@ return function(device, suffix, sysexHeader)
     lu.assertEquals(c.functionSelectButtons[layer[39]], press.functionStop)
     lu.assertEquals(c.functionSelectButtons[layer[29]], press.functionSolo)
     lu.assertEquals(c.functionSelectButtons[layer[19]], press.functionMute)
-    lu.assertEquals(layer[91], c.record)
+    lu.assertEquals(layer[91], c.launchnikRecord)
     lu.assertEquals(layer[c.duplicate], c.quantise)
     local count = 0
     for _ in pairs(layer) do
@@ -75,7 +75,7 @@ return function(device, suffix, sysexHeader)
     for row = 1, 8 do
       use(row * 10 + 9)
     end
-    local onShiftLayer = { c.record }
+    local onShiftLayer = { c.launchnikRecord }
     for control = c.firstFunctionButton, c.firstFunctionButton + 7 do
       table.insert(onShiftLayer, control)
     end

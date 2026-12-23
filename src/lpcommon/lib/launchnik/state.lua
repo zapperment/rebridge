@@ -22,6 +22,8 @@ function state.reset()
   -- the colours last delivered to the function select buttons, by their
   -- control, which are dark to begin with
   state.functionSelectColours = {}
+  -- the same for the function cycle button, on surfaces that have one
+  state.functionCycleColour = 0
   -- the kind of change, "mute" or "solo", that a function button held down on
   -- the surface has made, by track, so that letting go of it lets go of the
   -- same button of Launchnik

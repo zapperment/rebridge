@@ -3,7 +3,6 @@ local items = {
   deviceName = { output = "text" },
   playButton = { input = "button", output = "value", min = 0, max = 127 },
   stopButton = { input = "button", output = "value", min = 0, max = 127 },
-  recordButton = { input = "button", output = "value", min = 0, max = 127 },
   -- Reason's metronome, which a surface with a button for it switches on
   -- and off
   clickButton = { input = "button", output = "value", min = 0, max = 127 },

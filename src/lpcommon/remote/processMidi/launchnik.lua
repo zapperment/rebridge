@@ -124,6 +124,8 @@ return function(device)
   local firstFunctionButton = controls.firstFunctionButton
   local lastFunctionButton = firstFunctionButton + 7
   local functionSelectButtons = controls.functionSelectButtons
+  -- on surfaces with one button that steps through the functions instead
+  local functionCycleButton = controls.functionCycle
   -- whether a pad pressed with Shift held is a show press: only on surfaces
   -- that have a Shift button of their own
   local shiftShows = controls.shiftShows == true
@@ -264,6 +266,10 @@ return function(device)
     end
     if isButton and functionSelectButtons[control] then
       write(input, press.functionSelectButton(state["function"], functionSelectButtons[control]))
+      return true
+    end
+    if functionCycleButton and isButton and control == functionCycleButton then
+      write(input, press.functionCycleButton(state["function"]))
       return true
     end
     -- a second tap soon after the one that entered clear mode is a

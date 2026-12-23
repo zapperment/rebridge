@@ -883,6 +883,23 @@ local function functionSelectButton(current, button)
   return { kind = "function", value = button == current and functionLive or button }
 end
 
+-- the function that follows each one as the function cycle button steps
+-- through them, in the order of its caption on the Launchpad Mini [MK3],
+-- Stop Solo Mute, and then live
+local nextFunctions = {
+  [functionStop] = functionSolo,
+  [functionSolo] = functionMute,
+  [functionMute] = functionLive,
+  [functionLive] = functionStop,
+}
+
+-- a press of the function cycle button, on a surface with one button for all
+-- of the functions (the Launchpad Mini [MK3]), while current is chosen:
+-- chooses the function that follows it
+local function functionCycleButton(current)
+  return { kind = "function", value = nextFunctions[current] or functionStop }
+end
+
 -- in launch mode, a scene button means what the eight launch buttons of its
 -- scene mean, track by track: the selections, then the relaunch presses; in clip picking it chooses the length of the
 -- switch interval it stands for, immediate at the bottom and sixteen bars at
@@ -1277,6 +1294,7 @@ return {
   stopButton = stopButton,
   functionButton = functionButton,
   functionSelectButton = functionSelectButton,
+  functionCycleButton = functionCycleButton,
   sceneButton = sceneButton,
   setupButton = setupButton,
   clearButton = clearButton,

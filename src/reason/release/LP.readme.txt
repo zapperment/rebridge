@@ -183,9 +183,11 @@ Launchpad Mini [MK3]
 ====================
 
 The 8x8 pads stand for Launchnik's launch buttons, and the buttons around
-them for its scene, setup, back, forward, fill-in, clear and duplicate
-buttons. The Mini has few buttons, so Launchnik's function buttons are on
-the pads of the bottom row while the User button is held down.
+them for its scene, setup, back, forward and fill-in buttons. The Mini has
+few buttons, so Launchnik's function buttons, its clear, duplicate, quantise
+and record buttons and the choice of their function are on pads and buttons
+while the User button is held down. A user guide for musicians is at
+https://github.com/zapperment/rebridge/blob/main/docs/launchnik-manuals/launchpad-mini-mk3.md
 
 Ports
 -----
@@ -210,8 +212,7 @@ buttons while the User button is held down:
   Left / Right arrows     back and forward buttons
   Up arrow                play (Reason's transport)
   Down arrow              fill-in button (held for as long as it is)
-  Drums                   clear button
-  Keys                    duplicate button
+  Drums, Keys             nothing
   User                    Shift: hold it down for the following
   scene buttons (right)   Launchnik's scene buttons
   Novation logo           Launchnik's mode colour
@@ -219,15 +220,24 @@ buttons while the User button is held down:
 While User is held down:
 
   pads of the bottom row  function buttons of the eight tracks
-  lowest three scene buttons
-                          choose the function of the function buttons:
-                          stop, solo and mute, from the top
-  Up arrow                record (Reason's transport)
-  Keys                    quantise button
+  scene buttons, from the top:
+    2nd                   clear button (double-tap: undo the last recording)
+    3rd                   duplicate button
+    4th                   quantise button (double-tap: bake)
+    bottom                (Stop Solo Mute) steps through the functions of
+                          the function buttons: stop (red), solo (blue),
+                          mute (yellow) and live (cyan)
+  Up arrow                Launchnik's record button, record mode on and
+                          off: red while it is on, flashing red while
+                          a track records (also without User)
+  all other buttons       nothing
 
-The pads of the bottom row and the three scene buttons show the lights of
-those buttons for as long as User is held down, and what they showed before
-once it is let go.
+The pads and buttons show the lights of those buttons for as long as User is
+held down, and what they showed before once it is let go. Buttons that do
+nothing meanwhile are dark.
+
+For a double-tap, keep User held down for both taps: without it, the second
+tap is a press of the scene button, which in clear mode clears the scene.
 
 While Reason uses the Launchpad, holding Session does not open the
 Launchpad's own setup page.
@@ -277,7 +287,9 @@ While Capture MIDI is held down:
   lowest three scene buttons
                           choose the function of the function buttons:
                           stop, solo and mute, from the top
-  Up arrow                record (Reason's transport)
+  Up arrow                Launchnik's record button, record mode on and
+                          off: red while it is on, flashing red while
+                          a track records (also without Capture MIDI)
   Custom                  quantise button
 
 The pads of the bottom row and the three scene buttons show the lights of
@@ -331,7 +343,9 @@ While Mixer is held down:
   lowest three scene buttons
                           choose the function of the function buttons:
                           stop, solo and mute, from the top
-  Up arrow                record (Reason's transport)
+  Up arrow                Launchnik's record button, record mode on and
+                          off: red while it is on, flashing red while
+                          a track records (also without Mixer)
   User 2                  quantise button
 
 The pads of the bottom row and the three scene buttons show the lights of

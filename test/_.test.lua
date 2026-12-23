@@ -54,20 +54,22 @@ require "test.lpp.TestMidiChannel"
 require "test.lpp.TestLeftHandColumn"
 require "test.lpp.TestProcessSetupButton"
 
--- Launchpad Mini [MK3] and Launchpad X
-for _, entry in ipairs(require "test.lpcommon.sixteenButtonDevices") do
-  require "test.lpcommon.TestSixteenButtonDevice"(entry.device, entry.suffix, entry.sysexHeader)
-  require "test.lpcommon.TestSixteenButtonShiftLayer"(entry.device, entry.suffix)
-end
+-- Launchpad Mini [MK3]
+require "test.lpmmk3.TestDevice"
+require "test.lpmmk3.TestShiftLayer"
 
--- Launchpad Mini, which has the same controls as those two
+-- Launchpad X
+require "test.lpcommon.TestSixteenButtonDevice"(require "src.lpx.device", "LPX", "f0 00 20 29 02 0c")
+require "test.lpcommon.TestSixteenButtonShiftLayer"(require "src.lpx.device", "LPX")
+
+-- Launchpad Mini, which has the same controls
 require "test.lpcommon.TestSixteenButtonShiftLayer"(require "src.lpm.device", "LPM")
 require "test.lpm.TestAddress"
 require "test.lpm.TestLedColour"
 require "test.lpm.TestMakeColourEvent"
 require "test.lpm.TestDevice"
 
--- Launchpad MK2, which has them too
+-- Launchpad MK2
 require "test.lpmk2.TestShiftLayer"
 require "test.lpmk2.TestAddress"
 require "test.lpmk2.TestMakeColourEvent"

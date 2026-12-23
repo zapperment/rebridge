@@ -7,9 +7,6 @@ return function(hostItems)
     if hostItemIndex == items.playButton.index then
       local changedItem = remote.get_item_state(hostItemIndex)
       state.set("transport.playing", changedItem.is_enabled and changedItem.value > 0)
-    elseif hostItemIndex == items.recordButton.index then
-      local changedItem = remote.get_item_state(hostItemIndex)
-      state.set("transport.recording", changedItem.is_enabled and changedItem.value > 0)
     elseif hostItemIndex == items.clickButton.index then
       local changedItem = remote.get_item_state(hostItemIndex)
       state.set("transport.click", changedItem.is_enabled and changedItem.value > 0)

@@ -1,7 +1,9 @@
 local press = require "src.lpcommon.lib.launchnik.press"
 
--- The controls, in programmer mode, of the Launchpads that have sixteen
--- buttons around their pads: the Launchpad Mini [MK3] and the Launchpad X.
+-- The controls of the Launchpad X in programmer mode, which the Launchpad Mini
+-- shares (see sixteenButtonControlsWithoutLogo.lua). The Launchpad Mini [MK3]
+-- and the Launchpad MK2 have the same buttons, but controls of their own (see
+-- src/lpmmk3/config/controls.lua and src/lpmk2/config/controls.lua).
 -- The pads send notes 11 at the bottom left to 88 at the top right, the
 -- scene buttons to their right the control change that continues the
 -- numbering of the pads in their row, and the buttons of the top row control
@@ -19,10 +21,14 @@ return {
   -- the buttons with the arrows pointing left and right
   back = 93,
   forward = 94,
-  -- the button with the arrow pointing up; with Shift held it is the record
-  -- button
+  -- the button with the arrow pointing up, Reason's play button; with Shift
+  -- held it is Launchnik's record button. The surfaces have no button for
+  -- Reason's recording
   play = 91,
-  record = 110,
+  launchnikRecord = 110,
+  -- while record mode is on or a track is recording, Up shows the light of
+  -- Launchnik's record button without Shift too
+  playShowsRecording = true,
   -- the button with the arrow pointing down
   fillIn = 92,
   -- the sixth and seventh buttons of the top row; with Shift held, the

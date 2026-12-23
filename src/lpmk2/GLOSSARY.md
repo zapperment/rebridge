@@ -1,9 +1,8 @@
 # Launchpad MK2
 
 Vocabulary of the Launchpad MK2 remote codec for Reason. It drives Launchnik
-as the Launchpad Mini [MK3] codec does, but with controls of its own: its
-Shift layer has room for Launchnik's record button and a function select
-button for live. It uses the words of the Pro [MK3] glossary (`src/lppmk3/GLOSSARY.md`) and of
+as the Launchpad Mini [MK3] codec does, with a similar Shift layer, which
+has function select buttons instead of a function cycle button. It uses the words of the Pro [MK3] glossary (`src/lppmk3/GLOSSARY.md`) and of
 the Mini [MK3] glossary (`src/lpmmk3/GLOSSARY.md`), which this one only adds
 to. The surface has the palette of the later Launchpads and the buttons of
 the Launchpad Mini (`src/lpm/GLOSSARY.md`).
@@ -43,7 +42,7 @@ The Mixer button, the last of the top row (place 98). It has no light.
 _Avoid_: Mixer button (in prose about Launchnik), modifier
 
 **Shift layer**:
-As on the Mini [MK3], but with other controls: the pads of the bottom row
+As on the Mini [MK3], but with some other controls: the pads of the bottom row
 are the function buttons; the scene buttons, printed Volume, Pan, Send A,
 Send B, Stop, Mute, Solo and Record Arm from the top, are nothing, the
 clear button, the duplicate button, the quantise button, and the function

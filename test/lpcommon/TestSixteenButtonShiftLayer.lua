@@ -13,7 +13,8 @@ local makeHarness = require "test.lpcommon.surfaceHarness"
 -- (control change 98) held as Shift, the pads of the bottom row (notes 11 to
 -- 18) are the function buttons, the lowest three scene buttons (control
 -- changes 39, 29 and 19) the function select buttons for stop, solo and
--- mute, and Up (control change 91), the play button, is the record button.
+-- mute, and Up (control change 91), the play button, is Launchnik's record
+-- button.
 return function(device, suffix)
   local TestShiftLayer = {}
   _G["TestSixteenButtonShiftLayer" .. suffix] = TestShiftLayer
@@ -29,6 +30,23 @@ return function(device, suffix)
   -- (0 to 2) in the colour with the given number, counted from 0
   local function light(colour, brightness)
     return colour * 3 + brightness + 1
+  end
+
+  -- the events among those given that go to the place given
+  local function eventsAt(events, place)
+    -- the status and number of its messages: some surfaces tell the
+    -- behaviours apart by the status, others a pad from a button
+    local addresses = {}
+    for _, behaviour in pairs(const.colourBehaviour) do
+      addresses[string.sub(makeColourEvent(place, colours.off, behaviour), 1, 5)] = true
+    end
+    local found = {}
+    for _, event in ipairs(events) do
+      if addresses[string.sub(event, 1, 5)] then
+        table.insert(found, event)
+      end
+    end
+    return found
   end
 
   function TestShiftLayer:setUp()
@@ -107,15 +125,18 @@ return function(device, suffix)
     lu.assertEquals(surface.handledInputs()[1], { time_stamp = 0, item = items.track1selection.index, value = 4 })
   end
 
-  function TestShiftLayer:testUpIsPlayAndWithShiftRecord()
+  -- the surface has no button for Reason's recording
+  function TestShiftLayer:testUpIsPlayAndWithShiftLaunchniksRecordButton()
     lu.assertTrue(surface.button(91, 127))
     lu.assertTrue(surface.button(91, 0))
     lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
     remote.clearMocks()
+    state.recordState = press.recordOff
+    state.live[1] = true
     surface.holdShift(true)
     lu.assertTrue(surface.button(91, 127))
-    lu.assertTrue(surface.button(91, 0))
-    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordButton.index, value = 1 } })
+    surface.button(91, 0)
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordmode.index, value = 1 } })
   end
 
   -- the duplicate button is the quantise button while Shift is held
@@ -132,22 +153,53 @@ return function(device, suffix)
     lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode } })
   end
 
-  -- Up shows whether Reason is playing and, while Shift is held, whether it
-  -- is recording
-  function TestShiftLayer:testUpShowsPlayingAndWithShiftRecording()
-    surface.report { playButton = 1, recordButton = 0 }
-    lu.assertEquals(surface.deliver(), { makeColourEvent(91, colours.green.vibrant, pulsing) })
-    surface.report { recordButton = 1 }
-    lu.assertEquals(surface.deliver(), {})
-    -- the duplicate button shows the quantise button meanwhile, last
+  -- Up shows whether Reason is playing and, while Shift is held, the light of
+  -- Launchnik's record button
+  function TestShiftLayer:testUpShowsPlayingAndWithShiftTheRecordButton()
+    surface.report { setup = 0, playButton = 1, recordstate = press.recordOff }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
     surface.holdShift(true)
-    local events = surface.deliver()
-    lu.assertEquals(events[#events - 1], makeColourEvent(91, colours.red.vibrant, pulsing))
-    lu.assertEquals(events[#events], makeColourEvent(97, colours.off))
+    lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.white.dim) })
+    -- the length is under one bar
+    surface.report { recordstate = press.recordInactive }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.off) })
     surface.holdShift(false)
-    events = surface.deliver()
-    lu.assertEquals(events[#events - 1], makeColourEvent(91, colours.green.vibrant, pulsing))
-    lu.assertEquals(events[#events], makeColourEvent(97, colours.off))
+    lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
+  end
+
+  -- while record mode is on, Up is static red, and while a track records, it
+  -- flashes red, without Shift too; then it shows the play button again
+  function TestShiftLayer:testUpShowsRecordModeAndRecordingWithoutShift()
+    local red = { makeColourEvent(91, colours.red.vibrant) }
+    local flashingRed = {
+      makeColourEvent(91, colours.red.dim),
+      makeColourEvent(91, colours.red.vibrant, flashing),
+    }
+    surface.report { setup = 0, playButton = 1, recordstate = press.recordOff }
+    surface.deliver()
+
+    surface.report { recordmode = 1, recordstate = press.recordOn }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), red)
+    surface.report { recordstate = press.recordRecording }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
+    surface.holdShift(true)
+    lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
+    surface.holdShift(false)
+    lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
+
+    surface.report { recordstate = press.recordOn }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), red)
+    surface.report { recordmode = 0, recordstate = press.recordOff }
+    lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
+  end
+
+  -- without Shift, Up stays Reason's play button in record mode
+  function TestShiftLayer:testUpPlaysInRecordMode()
+    surface.report { setup = 0, recordmode = 1, recordstate = press.recordOn }
+    remote.clearMocks()
+    surface.button(91, 127)
+    surface.button(91, 0)
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
   end
 
   -- while Shift is held, the bottom row shows the lights of the function
@@ -193,7 +245,7 @@ return function(device, suffix)
       makeColourEvent(19, colours.white.dim),
       makeColourEvent(29, colours.white.dim),
       makeColourEvent(39, colours.red.vibrant),
-      -- Reason is not recording
+      -- the length is under one bar, as no record state is reported
       makeColourEvent(91, colours.off),
       -- the duplicate button is the quantise button, dim white in launch
       -- mode
