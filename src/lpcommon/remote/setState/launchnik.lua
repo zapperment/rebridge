@@ -1,3 +1,4 @@
+local const = require "src.lpcommon.config.constants"
 local items = require "src.lpcommon.config.items"
 local launchnik = require "src.lpcommon.lib.launchnik._"
 
@@ -112,8 +113,11 @@ local function setState(hostItems)
           state.changedSceneLights[item.launchnik.scene] = true
         end
       elseif kind == "light" then
-        if value ~= state.lights[item.launchnik.index] then
-          state.lights[item.launchnik.index] = value
+        -- the light itself, and what recording does to the clip on top of it
+        local light = value % const.launchButtonLightCount
+        state.recordLights[item.launchnik.index] = math.floor(value / const.launchButtonLightCount)
+        if light ~= state.lights[item.launchnik.index] then
+          state.lights[item.launchnik.index] = light
           state.changedLights[item.launchnik.index] = true
         end
       end

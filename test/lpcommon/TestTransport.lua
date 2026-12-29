@@ -96,6 +96,17 @@ return function(device, suffix)
     lu.assertTrue(stateManager:hasChanged "transport.playing")
   end
 
+  -- Launchnik's record button is not one of the transport
+  function TestTransport:testLeavesLaunchniksRecordButtonAlone()
+    lu.assertFalse(pressButton(c.launchnikRecord, 127))
+    lu.assertEquals(#remote.mock "handle_input".calls, 0)
+  end
+
+  -- a device with rules of its own for its lights has tests of its own
+  if device.lightsOf then
+    return
+  end
+
   function TestTransport:testPlayButtonIsDimAndStaticWhenStopped()
     reportPlaying(true)
     state.update "transport.playing"
@@ -118,11 +129,5 @@ return function(device, suffix)
 
   function TestTransport:testDeliversNothingWhenTransportUnchanged()
     lu.assertEquals(deliverTransport(), {})
-  end
-
-  -- Launchnik's record button is not one of the transport
-  function TestTransport:testLeavesLaunchniksRecordButtonAlone()
-    lu.assertFalse(pressButton(c.launchnikRecord, 127))
-    lu.assertEquals(#remote.mock "handle_input".calls, 0)
   end
 end

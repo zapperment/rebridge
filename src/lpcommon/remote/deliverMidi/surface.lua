@@ -2,6 +2,7 @@ local const = require "src.lpcommon.config.constants"
 local surface = require "src.lpcommon.lib.surface._"
 local makeDeliverTransport = require "src.lpcommon.remote.deliverMidi.transport"
 local makeDeliverLaunchnik = require "src.lpcommon.remote.deliverMidi.launchnik"
+local makeDeliverOwnLights = require "src.lpcommon.remote.deliverMidi.ownLights"
 
 -- makes what the codec calls regularly, once for each of its ports, to update
 -- the remote surface (Launchpad) given (see src/lppmk3/device.lua); the other
@@ -12,10 +13,23 @@ local makeDeliverLaunchnik = require "src.lpcommon.remote.deliverMidi.launchnik"
 -- (controls.setupShowsMode, the Launchpad Pro, the Launchpad Pro [MK3], the
 -- Launchpad Mini [MK3] and the Launchpad X), every light of the logo is also
 -- one of the setup button.
+--
+-- A device with rules of its own for its lights (device.lightsOf, the
+-- Launchpad Mini) gets those instead (see ownLights.lua).
 return function(device)
   local controls = device.controls
   local mirrorLogo = controls.setupShowsMode == true and controls.setup ~= controls.logo
   local shiftLayer = surface.makeShiftLayer(device)
+  if device.lightsOf then
+    local deliverOwnLights = makeDeliverOwnLights(device)
+    return function(port)
+      if port ~= const.ports.surface then
+        return {}
+      end
+      return shiftLayer.deliver(deliverOwnLights())
+    end
+  end
+
   local deliverTransport = makeDeliverTransport(device)
   local deliverLaunchnik = makeDeliverLaunchnik(device)
 

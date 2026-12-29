@@ -777,4 +777,19 @@ return function(device, suffix)
       lu.assertEquals(deliverLaunchnik(), { makeColourEvent(c.launchnikRecord, colours.off) })
     end
   end
+
+  -- what recording does to a clip comes on top of its light, which these
+  -- surfaces show as it is
+  function TestLaunchnikLights:testTheLightOfARecordedClipStaysAsItIs()
+    -- red and vibrant, then the same while the clip is armed and recorded
+    local light = 1 * 3 + 1 + 1
+    report { setup = 0, track1clip1light = light }
+    deliverLaunchnik()
+    for _, recording in ipairs { state.recordLightArmed, state.recordLightRecording, state.recordLightNone } do
+      report { track1clip1light = light + const.launchButtonLightCount * recording }
+      lu.assertEquals(state.lights[0], light)
+      lu.assertEquals(state.recordLights[0], recording)
+      lu.assertEquals(deliverLaunchnik(), {})
+    end
+  end
 end

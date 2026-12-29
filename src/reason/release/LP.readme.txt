@@ -314,10 +314,12 @@ Launchpad Mini
 
 The original Launchpad Mini and the MK2 differ only in looks. The 8x8 pads
 stand for Launchnik's launch buttons, and the buttons around them for its
-scene, setup, back, forward, fill-in, clear and duplicate buttons. The
-Launchpad has few buttons, so Launchnik's function buttons are on the pads
-of the bottom row while the Mixer button is held down. Its lights are red,
-green and amber only, so Launchnik's colours show as the nearest of those.
+scene, setup, back, forward and fill-in buttons. The Launchpad has few
+buttons, so Launchnik's function buttons, its clear, duplicate, quantise and
+record buttons and its function select buttons are on pads and buttons while
+the Mixer button is held down, as on the Launchpad MK2. A user guide for
+musicians is at
+https://github.com/zapperment/rebridge/blob/main/docs/launchnik-manuals/launchpad-mini.md
 
 Ports
 -----
@@ -330,48 +332,51 @@ Set both ports to the Launchpad, which has only one:
 Buttons
 -------
 
-The Launchpad Mini has only sixteen buttons, so Launchnik's buttons are
-on buttons with a different caption, and some of them on pads and buttons
-while the Mixer button is held down:
-
   Session                 Launchnik's setup button (acts when let go);
-                          its light shows Launchnik's mode colour
+                          dim in launch mode, bright in all others
   Left / Right arrows     back and forward buttons
   Up arrow                play (Reason's transport)
   Down arrow              fill-in button (held for as long as it is)
-  User 1                  clear button
-  User 2                  duplicate button
   Mixer                   Shift: hold it down for the following
   scene buttons (right)   Launchnik's scene buttons
+  User 1, User 2          nothing
 
 While Mixer is held down:
 
   pads of the bottom row  function buttons of the eight tracks
-  lowest three scene buttons
-                          choose the function of the function buttons:
-                          stop, solo and mute, from the top
+  scene buttons, from the top:
+    Volume                nothing
+    Pan                   clear button (double-tap: undo)
+    Send A                duplicate button
+    Send B                quantise button (double-tap: bake)
+    Stop, Mute, Solo      choose the function: stop, mute, solo;
+                          the lit one again: live
+    Record Arm            nothing
   Up arrow                Launchnik's record button, record mode on and
                           off: red while it is on, flashing red while
-                          a track records (also without Mixer)
-  User 2                  quantise button
+                          a track records (also without Mixer,
+                          then dim while Reason is stopped)
 
-The pads of the bottom row and the three scene buttons show the lights of
-those buttons for as long as Mixer is held down, and what they showed
-before once it is let go.
+The pads and buttons show the lights of those buttons for as long as Mixer
+is held down, and what they showed before once it is let go.
+
+For a double-tap, keep Mixer held down for both taps: without it, the
+second tap is a press of the scene button, which in clear mode clears the
+scene. The Launchpad has no button for Reason's recording.
 
 Lights
 ------
 
-The Launchpad's lights are red, green or both, which gives amber. Each of
-Launchnik's colours shows as the nearest of the three:
+The Launchpad's lights are red, green or both, which gives amber, so they do
+not show Launchnik's colours. Their colour says what they mean:
 
-  red                     red, purple, fuchsia and pink
-  amber                   white, orange and yellow
-  green                   lime, green, turquoise, cyan and the blues
+  amber    clips, and buttons that can be pressed; bright: playing, chosen
+  red      recording, clearing, stopping; dim: a switch that is off
+  green    transport, duplicating, muting; bright: a switch that is on
 
-A dim light is dim, a vibrant one bright, as on Launchnik's panel. The
-launch button of a playing clip, which pulses on the newer Launchpads,
-flashes between bright and dark.
+A flashing light alternates between bright and dark. The pad of a clip
+flashes red while the clip is queued for recording, and is bright red while
+it is being recorded.
 
 
 Launchpad MK2

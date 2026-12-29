@@ -1,6 +1,6 @@
 local test = require "test.lib._"
 local lu = test.luaUnit
-local colours = require "src.lpcommon.lib.colour.config"
+local colours = require "src.lpm.config.colours"
 local items = require "src.lpcommon.config.items"
 local launchnik = require "src.lpcommon.lib.launchnik._"
 local makeProcessSurface = require "src.lpcommon.remote.processMidi.surface"
@@ -37,16 +37,17 @@ function TestDeviceLPM:testResetsTheSurfaceAndHasItFlash()
 end
 
 -- the top row, from the left: Up, Down, Left, Right, Session, User 1,
--- User 2 and Mixer (see src/lpm/CONTEXT.md)
+-- User 2 and Mixer (see src/lpm/GLOSSARY.md); User 1 and User 2 do nothing
 function TestDeviceLPM:testTheTopRow()
-  lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.clear, c.duplicate, c.shift },
-    { 91, 92, 93, 94, 95, 96, 97, 98 })
+  lu.assertEquals({ c.play, c.fillIn, c.back, c.forward, c.setup, c.shift },
+    { 91, 92, 93, 94, 95, 98 })
+  lu.assertEquals(c.unused, { 96, 97, 98 })
 end
 
 -- it has no logo that lights up
-function TestDeviceLPM:testTheSetupButtonShowsTheModeColour()
+function TestDeviceLPM:testTheSetupButtonStandsInForTheLogo()
   lu.assertEquals(c.logo, c.setup)
-  lu.assertNotNil(makeColourEvent(c.logo, colours.white.bright))
+  lu.assertNotNil(makeColourEvent(c.logo, colours.amber.dim))
 end
 
 function TestDeviceLPM:testAPadLaunchesItsClip()
@@ -97,31 +98,22 @@ function TestDeviceLPM:testOtherMidiIsLeftAlone()
   lu.assertEquals(surface.handledInputs(), {})
 end
 
--- the launch button of a playing clip, which pulses on the later
--- Launchpads, flashes between bright and dark; one that flashes on
--- Launchnik's panel flashes between dim and bright
+-- the whole way from what Launchnik reports to the MIDI the surface gets
 function TestDeviceLPM:testLightsAreInTheSurfacesColours()
   surface.report {
     setup = 0,
-    -- red and vibrant
+    -- red and vibrant: the clip is playing
     track1clip1light = 1 * 3 + 1 + 1,
-    -- green and flashing
+    -- green and flashing: the clip is queued
     track2clip1light = 5 * 3 + 2 + 1,
   }
   local events = surface.deliver()
-  lu.assertEquals({ events[1], events[2], events[3] }, {
-    "90 00 0B",
-    "90 01 1C",
-    "90 01 30",
+  lu.assertItemsEquals(events, {
+    "90 00 3F",
+    "90 01 3B",
+    -- Session and the play button
+    "B0 6C 1D",
+    "B0 68 1C",
   })
-  -- the mode colour of launch mode, white, on Session
-  lu.assertItemsEquals({ "B0 6C 3F" }, (function()
-    local found = {}
-    for _, event in ipairs(events) do
-      if string.sub(event, 1, 5) == "B0 6C" then
-        table.insert(found, event)
-      end
-    end
-    return found
-  end)())
+  lu.assertEquals(surface.deliver(), {})
 end

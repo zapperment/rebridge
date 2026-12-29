@@ -7,6 +7,12 @@ local outputCount = 6
 
 local state = {}
 
+-- what recording does to the clip of a launch button (state.recordLights):
+-- nothing, it is queued for recording (armed), or it is being recorded into
+state.recordLightNone = 0
+state.recordLightArmed = 1
+state.recordLightRecording = 2
+
 -- puts everything back to what a new device has, with nothing to deliver
 function state.reset()
   -- 0 = launch mode, 1 = clip picking, 2..65 = clip editing, 66..129 =
@@ -113,6 +119,11 @@ function state.reset()
   -- unipolar, 2 = pattern
   state.cvModes = {}
   state.lights = {}
+  state.recordLights = {}
+  -- what every control last showed, by control, on surfaces with rules of
+  -- their own for their lights (see remote/deliverMidi/ownLights.lua), which
+  -- is dark to begin with
+  state.shownLights = {}
   state.changedLights = {}
   -- whether each track is live, by track, 1..8
   state.live = {}
@@ -193,6 +204,7 @@ function state.reset()
     state.fillInSetUp[index] = false
     state.landingSetUp[index] = false
     state.lights[index] = 0
+    state.recordLights[index] = state.recordLightNone
   end
   -- when the surface's back button went down, so that letting it go can
   -- tell a hold from a click

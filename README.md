@@ -332,11 +332,12 @@ When adding the surface in Reason's settings (model “Launchpad X for Launchnik
 
 The Launchpad Mini (the original and the MK2, which differ only in looks) has its sixteen buttons in the same places as the Launchpad Mini \[MK3\], and controls Launchnik in much the same way, with these differences:
 
-- *User 1* and *User 2* stand for the clear and duplicate buttons.
-- *Mixer* is Shift. While it is held, *User 2* is the quantise button, the lowest three of the buttons on the right choose the function of the function buttons (stop, solo and mute, from the top; pressing the one that is lit chooses live, in which none of them is), the upper five stay scene buttons, and the other buttons keep doing what they do without it.
-- It has no logo that lights up: the light of *Session*, the setup button, shows Launchnik's mode colour.
-- Its lights are red, green or both, which gives amber, so each of Launchnik's colours shows as the nearest of the three: red for red, purple, fuchsia and pink; amber for white, orange and yellow; green for lime, green, turquoise, cyan and the blues.
-- The launch button of a playing clip flashes between bright and dark instead of pulsing.
+- The layout is that of the Launchpad MK2, described below: *Mixer* is Shift, *User 1* and *User 2* do nothing, and with Shift held, the round buttons on the right are the clear, duplicate and quantise buttons and choose the function (stop, mute, solo or live).
+- Its lights are red, green or both, which gives amber, so they do not show Launchnik's colours. Their colour says what they mean instead: amber for clips and for buttons that can be pressed, bright for what plays or is chosen; red for recording, clearing and stopping, and for switches that are off; green for the transport, duplicating and muting, and for switches that are on. A flashing light alternates between bright and dark.
+- The pad of a clip flashes red while the clip is queued for recording, and is red while it is being recorded. *Up* is red in record mode, dim while the transport is stopped, and flashes red while a clip is being recorded.
+- *Session*, the setup button, is dim in launch mode and bright in every other mode.
+
+The user guide [Playing Launchnik with the Launchpad Mini and Mini MK2](docs/launchnik-manuals/launchpad-mini.md) describes it in full.
 
 The surface is programmed as the first Launchpad was, so that one and the Launchpad S may work with this codec too; this has not been tried.
 

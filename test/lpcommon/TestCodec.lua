@@ -55,7 +55,9 @@ return function(device, suffix)
 
   function TestCodec:testDeliversToTheSurfacePortOnly()
     launchnik.state.mapped = true
-    local logo = device.midi.makeColourEvent(device.controls.logo, colours.white.bright)
+    -- white, or on a device with rules of its own for its lights, dim amber
+    local launchMode = device.lightsOf and require "src.lpm.config.colours".amber.dim or colours.white.bright
+    local logo = device.midi.makeColourEvent(device.controls.logo, launchMode)
     lu.assertEquals(codec.deliverMidi(1024, const.ports.surface + 2), {})
     local delivered = false
     for _, event in ipairs(codec.deliverMidi(1024, const.ports.surface)) do

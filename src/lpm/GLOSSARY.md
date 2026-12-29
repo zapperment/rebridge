@@ -1,12 +1,13 @@
 # Launchpad Mini
 
 Vocabulary of the Launchpad Mini remote codec for Reason. It drives
-Launchnik as the codecs of the later Launchpads do, with controls of its own
-(`src/lpm/config/controls.lua`), and uses the words of the Pro [MK3] glossary
-(`src/lppmk3/GLOSSARY.md`) and of the Launchpad X glossary
-(`src/lpx/GLOSSARY.md`), which this one only adds to. The surface is programmed as the first Launchpad was, which sets it
-apart from the later ones in two ways: it numbers its pads and buttons
-differently, and its lights have three colours.
+Launchnik as the Launchpad MK2 codec does, with the same controls and Shift
+layer (`src/lpm/config/controls.lua`), and uses the words of the Pro [MK3]
+glossary (`src/lppmk3/GLOSSARY.md`) and of the Launchpad MK2 glossary
+(`src/lpmk2/GLOSSARY.md`), which this one only adds to. The surface is
+programmed as the first Launchpad was, which sets it apart from the later
+ones in two ways: it numbers its pads and buttons differently, and its
+lights have three colours.
 
 ## Language
 
@@ -34,43 +35,35 @@ The surface's way of numbering its pads that the addresses above belong to,
 and the one it starts with. The codec resets the surface to it.
 
 **LED colour**:
-What a light of the surface can show: red, green, or both, which gives
-amber, each element at one of three brightnesses. Every colour of the codec
-becomes the nearest of red, amber and green (`lib/midi/ledColour.lua`).
-_Avoid_: palette (which is that of the later Launchpads)
+What a light of the surface can show: red, green or amber, which is both,
+each **dim** or **vibrant**. The three are too few to stand for Launchnik's
+colours, so an LED colour says what a light means instead: amber for clips
+and for buttons that can be pressed, red for recording, clearing and
+stopping, green for the transport, duplicating and muting; and a switch is
+dim red while off and vibrant green while on.
+_Avoid_: palette (which is that of the later Launchpads), yellow, orange
 
 **Flashing**:
-The surface showing two copies of its lights in turn. A flashing light is
-written to one copy only, so it alternates with what the LED showed; a
-pulsing one, which the surface cannot show, alternates with dark.
-_Avoid_: blinking, double-buffering (in prose about Launchnik)
+Said of a light that alternates between vibrant and dark. The surface keeps
+two copies of its lights and shows them in turn. No light of it pulses.
+_Avoid_: blinking, pulsing, double-buffering (in prose about Launchnik)
 
-**Shift**:
-The Mixer button, the last of the top row (place 98).
-_Avoid_: Mixer button (in prose about Launchnik), modifier
+**Shift**, **Shift layer**, **Function select button**, **Clear button**,
+**Duplicate button**, **Quantise button**, **Record button**, **Back button**,
+**Forward button**, **Fill-in button**, **Function button**:
+As on the Launchpad MK2, in the same places. In clear mode, duplicate mode
+and quantise mode, all scene buttons show their scenes and the pads of the
+bottom row their clips on the Shift layer too, and the function select buttons
+and function buttons do nothing there.
 
 **Setup button**:
-The Session button (place 95). It acts when it is let go. The surface has no
-logo that lights up, so its light shows Launchnik's mode colour.
-_Avoid_: settings button, Session button (in prose about Launchnik)
+The Session button (place 95). It acts when it is let go. It is dim in
+launch mode and vibrant in every other mode; it does not tell which one.
+_Avoid_: settings button, Session button (in prose about Launchnik), mode
+colour (which it cannot show)
 
-**Clear button**, **Duplicate button**:
-The buttons printed User 1 (place 96) and User 2 (place 97). With Shift held, the duplicate button
-is the quantise button.
-
-**Function select button**:
-One of the lowest three scene buttons on the Shift layer: stop (place 39),
-solo (place 29) and mute (place 19). Pressing the one that is lit chooses
-live. The other scene buttons stay scene buttons on the Shift layer.
-_Avoid_: mode button
-
-**Record button**:
-The arrow pointing up on the Shift layer. It stands for Launchnik's record
-button, not for Reason's recording. While record mode is on or a track is
-recording, the arrow pointing up shows its light without Shift too.
-_Avoid_: transport record
-
-**Back button**, **Forward button**, **Fill-in button**, **Play button**,
-**Function button**:
-As on the Launchpad X: the arrows of the top row, and the pads of the bottom
-row on the Shift layer.
+**Play button**:
+The arrow pointing up. It starts and stops Reason's transport. In record mode
+and while a track is recording it is red instead of green, but unlike the
+record button it is dim while the transport is stopped, unless a clip is
+queued for recording.

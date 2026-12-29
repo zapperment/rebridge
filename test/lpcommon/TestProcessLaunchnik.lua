@@ -123,7 +123,7 @@ return function(device, suffix)
       lu.assertEquals({ selection.min, selection.max }, { 0, 8 })
       for row = 1, 8 do
         local clip = "track" .. track .. "clip" .. row
-        lu.assertEquals({ items[clip .. "light"].min, items[clip .. "light"].max }, { 0, 42 })
+        lu.assertEquals({ items[clip .. "light"].min, items[clip .. "light"].max }, { 0, 128 })
         -- whether there is a clip, fill-in, landing, intro or outro, its colour
         -- and one-bar pattern, all in one item
         for _, kind in ipairs({ "", "fillin", "landing", "intro", "outro" }) do
