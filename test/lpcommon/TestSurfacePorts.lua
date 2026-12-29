@@ -6,6 +6,7 @@ local state = require "src.lpcommon.lib.state._"
 local colours = require "src.lpcommon.lib.colour.config"
 local makeProcessSurface = require "src.lpcommon.remote.processMidi.surface"
 local makeDeliverSurface = require "src.lpcommon.remote.deliverMidi.surface"
+local launchnik = require "src.lpcommon.lib.launchnik._"
 local surface = require "src.lpcommon.lib.surface._"
 local defineItemIndices = require "test.lpcommon.defineItemIndices"
 local receiveMidi = require "test.lpcommon.receiveMidi"
@@ -23,6 +24,9 @@ return function(device, suffix)
 
   local c = device.controls
 
+  -- a device with rules of its own for its lights has colours of its own
+  local dimGreen = device.lightsOf and require "src.lpm.config.colours".green.dim or colours.green.dim
+
   -- a port that is not the surface's
   local otherPort = const.ports.log
 
@@ -37,7 +41,7 @@ return function(device, suffix)
   -- the transport's lights as the surface gets them from the start: the play
   -- button's
   local function transportEvents()
-    return { makeColourEvent(c.play, colours.green.dim) }
+    return { makeColourEvent(c.play, dimGreen) }
   end
 
   -- makes the play button count as changed, as it does when the codec is
@@ -51,6 +55,7 @@ return function(device, suffix)
   function TestSurfacePorts:setUp()
     remote.clearMocks()
     defineItemIndices()
+    launchnik.state.reset()
     state.setShifted(false)
     surface.makeShiftLayer(device).reset()
     markTransportAsChanged()

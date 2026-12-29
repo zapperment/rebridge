@@ -285,6 +285,12 @@ local function isDuplicateMode(setup)
   return (setup >= setupSourcePicking and setup < setupQuantiseMode) or (setup >= setupSourcePickingWithPatterns and setup < setupCount)
 end
 
+-- whether a setup state is clear mode, duplicate mode or quantise mode, in
+-- which the scene buttons stand for the scenes there is something to do with
+local function actsOnScenes(setup)
+  return isClearMode(setup) or isDuplicateMode(setup) or setup == setupQuantiseMode
+end
+
 -- whether a setup state is source picking, with or without patterns
 local function isSourcePicking(setup)
   return setup == setupSourcePicking or setup == setupSourcePickingWithPatterns
@@ -1278,6 +1284,7 @@ return {
   isOutroEditing = isOutroEditing,
   pickedButton = pickedButton,
   isDuplicateMode = isDuplicateMode,
+  actsOnScenes = actsOnScenes,
   sourceButton = sourceButton,
   sourceScene = sourceScene,
   copyButton = copyButton,

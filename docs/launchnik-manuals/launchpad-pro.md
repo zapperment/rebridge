@@ -2,8 +2,8 @@
 
 This guide shows you how to play Launchnik live in Reason with a Novation Launchpad Pro: launching clips and scenes, dropping tracks out and back in, firing fill-ins, and setting up clips, all without touching the mouse.
 
-It describes the remote codecs for Launchnik, version 1.0.0d55, which work
-with Launchnik 1.0.0d55 and only that version. While Launchnik is in
+It describes the remote codecs for Launchnik, version 1.0.0d56, which work
+with Launchnik 1.0.0d56 and only that version. While Launchnik is in
 pre-release, the codecs and Launchnik have to match exactly.
 
 ---
@@ -39,8 +39,8 @@ each: an 8 × 8 grid. The Launchpad Pro also has an 8 × 8 grid, so each pad
 **is** the launch button in the same place on Launchnik's panel:
 
 - pressing a pad does what clicking that launch button does;
-- each pad lights up in the same colour, and in the same way, as its launch
-button.
+- each pad lights up in the same colour as its launch button; the pad of a clip
+  that is playing pulses as well.
 
 The panel and the Launchpad always match. Change something with the mouse
 and the Launchpad shows it; press a pad and the panel shows it.
@@ -56,7 +56,7 @@ time, regardless of the time you hit the pad.
 ### What you need
 
 - Reason 14 or later, the stand-alone application (not Reason Rack Plugin)
-- Launchnik, version 1.0.0d55 exactly
+- Launchnik, version 1.0.0d56 exactly
 - a Launchpad Pro, connected by USB
 - the zip "Launchpad remote codecs for Launchnik", from
 [https://github.com/zapperment/rebridge/releases/tag/lp-latest](https://github.com/zapperment/rebridge/releases/tag/lp-latest)
@@ -322,8 +322,8 @@ track, for example to drop the drums out for a break:
   again.
 - You can mute several tracks at once.
 
-The button is dim yellow while the track is muted and bright yellow while
-it plays.
+The button is dim yellow while the track is muted and bright yellow while it
+is not. It is dark if the track has no clips.
 
 ### Solo
 
@@ -333,11 +333,14 @@ track. Every other track goes silent at once:
 - Like mutes, solos end by themselves at the next switch point.
 - You can solo several tracks at once.
 
-The button is bright blue while the track is soloed, dim blue otherwise.
+The button is bright blue while the track is soloed, dim blue otherwise, and
+dark if the track has no clips.
 
 Mutes and solos only silence the outputs that select patterns. Outputs
 that send values, such as filter sweeps, carry on. A mute or solo also ends
-when you jump to another place in the song or a loop wraps round.
+when you jump to another place in the song or a loop wraps round. With the
+switch interval set to "immediate" there are no switch points, so mutes and
+solos last until you press the button again.
 
 ### Live
 
@@ -373,6 +376,8 @@ Many fill-ins are set to **one-bar pattern**: the fill-in's pattern plays
 only in the last bar before the switch point, even if you press ▼ earlier.
 Press it any time during the interval, and the fill still lands right
 before the switch point.
+
+With the switch interval set to "immediate", ▼ does nothing.
 
 ---
 
@@ -430,6 +435,7 @@ Launchnik's back panel:
 | Pattern     | Patterns 1–7 (dim orange, the chosen one bright)                               | Pattern 8      |
 | Unipolar    | Values 0 to 100: the chosen one bright cyan, those to its left dim             | The transition |
 | Bipolar     | Values −100 to +100: the chosen one bright fuchsia, those between it and 0 dim | The transition |
+| Rec'n'Run (output A only) | The pattern of the pad's row, bright yellow, the others dim yellow; it cannot be changed | Pattern 8 |
 
 Some extra tricks:
 
@@ -564,8 +570,8 @@ to tell a connected Launchnik Rec'n'Run or Launchnik Lupo to undo your
 last recording, as its UNDO button does. Tap Undo again to undo the one
 before.
 
-Undo lights dim white in launch mode while a track is live; otherwise it is dark, and a tap only shows a hint on
-Launchnik's big display. In the other modes it does nothing.
+Undo lights dim white in launch mode while a track is live; otherwise it is
+dark, and a tap only shows a hint on Launchnik's big display. In the other modes it does nothing.
 
 ---
 
@@ -654,6 +660,8 @@ Good to know while recording:
 - **Record several tracks at once.** Launch clips on several live tracks,
   or press a scene button: it records on all live tracks and launches the
   clips of the others.
+- **Start with the song stopped.** The clip is launched at once, and the
+  recording starts at the first switch point after you start the song.
 - **Switch record mode off early.** The recording that is running finishes
   at its switch point. A clip still waiting to record is only launched.
 - **End a recording at once.** Make its track not live (press its function
@@ -722,6 +730,9 @@ example kick drum on 1/4, then hi-hats on 1/8.
 | Row 1 | Triplets on/off | The grid: 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar | OFF / ON / AUTO |
 | Row 2 |                 | The shuffle: 53%, 56%, 60%, 65%, 70%, 75%  | Shuffle on/off  |
 
+While pad 8 of row 1 is OFF, all the other pads are dark and do nothing, and
+so do the shuffle amounts while shuffle is off.
+
 Pad 8 of row 1 steps through OFF (dim red), ON (bright green) and AUTO
 (bright orange). With AUTO, new recordings are quantised by themselves once
 they are over. ◀, or the Quantise button, takes you back to clip picking.
@@ -740,6 +751,8 @@ Launchpads:
 - **Names, patches and output modes.** Track, clip and scene names, loading
   and saving patches, and the CV output modes on the back panel can only be
   changed with the mouse.
+- **Velocity and pressure.** The Launchpad's pads sense how hard you press
+  them, but Launchnik does not use that: they act however lightly you press.
 
 ---
 
@@ -807,8 +820,10 @@ In Settings > MIDI, untick the Launchpad's Active box and tick it again, or
 restart Reason.
 
 **A clip keeps flashing and never starts.**
-The song is not playing through a switch point. Start the transport, or
-check your loop (see [Tips for playing live](#tips-for-playing-live)).
+The song never plays through a switch point. If you use a loop, check where it
+starts and how long it is (see [Tips for playing live](#tips-for-playing-live)).
+If the song is stopped, start it: a clip that waits to be recorded into, or
+plays its fill-in, goes on flashing until the next switch point.
 
 ---
 

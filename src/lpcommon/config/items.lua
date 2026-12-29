@@ -1,3 +1,5 @@
+local const = require "src.lpcommon.config.constants"
+
 local items = {
   deviceType = { output = "text" },
   deviceName = { output = "text" },
@@ -102,8 +104,10 @@ for track = 1, 8 do
   for row = 1, 8 do
     local clip = "track" .. track .. "clip" .. row
     local index = (track - 1) * 8 + (row - 1)
-    -- 0 = unlit, then dim, vibrant and flashing for each of the 14 colours
-    items[clip .. "light"] = { output = "value", min = 0, max = 42, launchnik = { kind = "light", index = index } }
+    -- 0 = unlit, then dim, vibrant and flashing for each of the 14 colours;
+    -- all of them once more while the clip is queued for recording, and once
+    -- more while it is being recorded into
+    items[clip .. "light"] = { output = "value", min = 0, max = 3 * const.launchButtonLightCount - 1, launchnik = { kind = "light", index = index } }
     -- whether there is a clip, fill-in, landing, intro or outro, its colour
     -- and one-bar pattern, all in one item (see Launchnik's ADR 0008), for
     -- example track1clip1switches and track1clip1fillinswitches

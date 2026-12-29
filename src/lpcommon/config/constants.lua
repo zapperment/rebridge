@@ -9,13 +9,16 @@ return tbl.merge(const, {
   -- changes only when the codecs change. The version in the codec definitions
   -- (src/reason/codecs/novation/Launchpad for Launchnik*.luacodec) follows it,
   -- with dN as the third number
-  softwareVersion = "1.0.0d55",
+  softwareVersion = "1.0.0d56",
   -- the MIDI ports of the codec: the Launchpad itself and, in the dev version
   -- only, the log
   ports = {
     surface = 1,
     log = 2,
   },
+  -- how many lights a launch button has: unlit, then dim, vibrant and flashing
+  -- for each of Launchnik's 14 colours
+  launchButtonLightCount = 43,
   colourBehaviour = {
     static = 1,
     flashing = 2,

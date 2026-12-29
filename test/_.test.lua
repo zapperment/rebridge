@@ -37,8 +37,12 @@ require "test.lpcommon.TestMakeChannelColourEvent"
 require "test.lpcommon.TestShiftLayer"
 require "test.lpcommon.TestStateShift"
 for _, entry in ipairs(require "test.lpcommon.devices") do
-  for _, name in ipairs({ "TestCodec", "TestLaunchnikLights", "TestPadsOff", "TestProcessLaunchnik", "TestProcessShift", "TestSurfaceInput", "TestSurfacePorts", "TestTransport" }) do
+  for _, name in ipairs({ "TestCodec", "TestPadsOff", "TestProcessLaunchnik", "TestProcessShift", "TestSurfaceInput", "TestSurfacePorts", "TestTransport" }) do
     require("test.lpcommon." .. name)(entry.device, entry.suffix)
+  end
+  -- a device with rules of its own for its lights has tests of its own
+  if not entry.device.lightsOf then
+    require "test.lpcommon.TestLaunchnikLights"(entry.device, entry.suffix)
   end
 end
 
@@ -65,7 +69,7 @@ require "test.lpx.TestShiftLayer"
 -- Launchpad Mini
 require "test.lpm.TestShiftLayer"
 require "test.lpm.TestAddress"
-require "test.lpm.TestLedColour"
+require "test.lpm.TestLights"
 require "test.lpm.TestMakeColourEvent"
 require "test.lpm.TestDevice"
 

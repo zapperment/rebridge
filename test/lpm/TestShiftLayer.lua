@@ -1,52 +1,40 @@
 local test = require "test.lib._"
 local lu = test.luaUnit
-local const = require "src.lpcommon.config.constants"
 local items = require "src.lpcommon.config.items"
-local colours = require "src.lpcommon.lib.colour.config"
 local launchnik = require "src.lpcommon.lib.launchnik._"
 local device = require "src.lpm.device"
 local makeHarness = require "test.lpcommon.surfaceHarness"
 
--- The Shift layer of the Launchpad Mini, which has only the top row and the
--- scene buttons around its grid. With Mixer (place 98) held as Shift, the pads
--- of the bottom row (11 to 18) are the function buttons, the lowest three
--- scene buttons (39, 29 and 19) the function select buttons for stop, solo
--- and mute, Up (91), the play button, is Launchnik's record button, and User 2
--- (97), the duplicate button, the quantise button.
+-- The Shift layer of the Launchpad Mini (see src/lpm/GLOSSARY.md): with
+-- Mixer (place 98) held, the pads of the bottom row are the function buttons;
+-- the scene buttons are, from the top, nothing (89), the clear button (79),
+-- the duplicate button (69), the quantise button (59) and the function select
+-- buttons for stop (49), mute (39) and solo (29), and nothing (19); Up (91)
+-- is Launchnik's record button. User 1 (96) and User 2 (97) do nothing.
+-- Without Mixer, the bottom row and the scene buttons are always what they
+-- are on the other Launchpads.
 TestShiftLayerLPM = {}
 
 local state = launchnik.state
 local press = launchnik.press
-local makeColourEvent = device.midi.makeColourEvent
 local surface = makeHarness(device)
-local pulsing = const.colourBehaviour.pulsing
-local flashing = const.colourBehaviour.flashing
 
--- the light of a launch button or function button: dim, vibrant or flashing
--- (0 to 2) in the colour with the given number, counted from 0
-local function light(colour, brightness)
-  return colour * 3 + brightness + 1
+local function setTime(ms)
+  remote.mock "get_time_ms":impl(function()
+    return ms
+  end)
 end
 
--- the events among those given that go to the place given
-local function eventsAt(events, place)
-  -- the status and number of its messages: some surfaces tell the
-  -- behaviours apart by the status, others a pad from a button
-  local addresses = {}
-  for _, behaviour in pairs(const.colourBehaviour) do
-    addresses[string.sub(makeColourEvent(place, colours.off, behaviour), 1, 5)] = true
-  end
-  local found = {}
-  for _, event in ipairs(events) do
-    if addresses[string.sub(event, 1, 5)] then
-      table.insert(found, event)
-    end
-  end
-  return found
+-- presses the button at the place given and lets go of it
+local function tap(place)
+  local handled = surface.button(place, 127)
+  surface.button(place, 0)
+  return handled
 end
 
 function TestShiftLayerLPM:setUp()
   surface.reset()
+  setTime(0)
 end
 
 function TestShiftLayerLPM:tearDown()
@@ -65,240 +53,211 @@ function TestShiftLayerLPM:testWithShiftTheBottomRowIsTheFunctionButtons()
   surface.holdShift(true)
   lu.assertTrue(surface.pad(13, 127))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.track3mute.index, value = 1 } })
+end
+
+function TestShiftLayerLPM:testWithShiftTheFunctionSelectButtonsChooseTheFunction()
+  for place, func in pairs({ [49] = press.functionStop, [39] = press.functionMute, [29] = press.functionSolo }) do
+    surface.reset()
+    state["function"] = func == press.functionStop and press.functionMute or press.functionStop
+    surface.holdShift(true)
+    lu.assertTrue(tap(place))
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = func } })
+  end
+end
+
+-- the function buttons are on the bottom row only while Mixer is held, also
+-- after a function has been chosen
+function TestShiftLayerLPM:testTheBottomRowIsTheFunctionButtonsOnlyWithShift()
+  state.present[press.buttonIndex(3, 1)] = true
+  state.present[press.buttonIndex(3, 8)] = true
+  state["function"] = press.functionStop
+  surface.holdShift(true)
+  tap(39)
+  surface.holdShift(false)
+  state["function"] = press.functionMute
   remote.clearMocks()
-  lu.assertTrue(surface.pad(13, 0))
+  surface.pad(13, 127)
+  lu.assertEquals(surface.handledInputs()[1], { time_stamp = 0, item = items.track3selection.index, value = 8 })
+end
+
+-- the lit function select button chooses live, as on Launchnik's panel
+function TestShiftLayerLPM:testTheLitFunctionSelectButtonChoosesLive()
+  for place, func in pairs({ [49] = press.functionStop, [39] = press.functionMute, [29] = press.functionSolo }) do
+    surface.reset()
+    state["function"] = func
+    surface.holdShift(true)
+    lu.assertTrue(tap(place))
+    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = press.functionLive } })
+  end
+end
+
+-- in clear mode, duplicate mode and quantise mode the function select buttons
+-- show their scenes and the function buttons their clips instead, and do
+-- nothing while Shift stays held
+function TestShiftLayerLPM:testTheFunctionsDoNothingWhileScenesAndClipsShow()
+  for _, setup in ipairs({ press.setupClearMode, press.setupSourcePicking, press.setupFirstClipDestinationPicking, press.setupFirstSceneDestinationPicking, press.setupQuantiseMode }) do
+    for _, place in ipairs({ 49, 39, 29, 11, 13, 18 }) do
+      surface.reset()
+      state["function"] = press.functionMute
+      for track = 1, 8 do
+        for row = 1, 8 do
+          state.present[press.buttonIndex(track, row)] = true
+        end
+      end
+      state.setup = setup
+      surface.holdShift(true)
+      lu.assertTrue(tap(place))
+      lu.assertEquals(surface.handledInputs(), {})
+    end
+  end
+end
+
+-- a mute button held down while clear mode is entered is let go of
+function TestShiftLayerLPM:testAHeldMuteButtonIsLetGoOfInClearMode()
+  state.present[press.buttonIndex(3, 1)] = true
+  state["function"] = press.functionMute
+  surface.holdShift(true)
+  surface.pad(13, 127)
+  state.setup = press.setupClearMode
+  remote.clearMocks()
+  surface.pad(13, 0)
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.track3mute.index, value = 0 } })
 end
 
--- the pads of the other rows stay launch buttons
-function TestShiftLayerLPM:testWithShiftTheOtherRowsAreLaunchButtons()
-  state.present[press.buttonIndex(3, 7)] = true
-  surface.holdShift(true)
-  surface.pad(23, 127)
-  lu.assertEquals(surface.handledInputs()[1], { time_stamp = 0, item = items.track3selection.index, value = 7 })
+-- without Shift, every scene button launches its scene
+function TestShiftLayerLPM:testWithoutShiftTheSceneButtonsLaunchScenes()
+  for scene = 1, 8 do
+    surface.reset()
+    for track = 1, 8 do
+      state.present[press.buttonIndex(track, scene)] = true
+    end
+    surface.button((9 - scene) * 10 + 9, 127)
+    lu.assertEquals(surface.handledInputs()[1], { time_stamp = 0, item = items.track1selection.index, value = scene })
+  end
 end
 
--- a function button is let go of as one, even if Shift is let go of first
-function TestShiftLayerLPM:testLettingGoOfShiftDoesNotKeepAFunctionButtonHeld()
-  state.present[press.buttonIndex(3, 1)] = true
-  state["function"] = press.functionSolo
-  surface.holdShift(true)
-  surface.pad(13, 127)
-  surface.holdShift(false)
-  remote.clearMocks()
-  lu.assertTrue(surface.pad(13, 0))
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.track3solo.index, value = 0 } })
-end
-
-function TestShiftLayerLPM:testWithShiftTheLowestSceneButtonsChooseTheFunction()
-  surface.holdShift(true)
-  for control, func in pairs({ [39] = press.functionStop, [29] = press.functionSolo, [19] = press.functionMute }) do
-    remote.clearMocks()
-    lu.assertTrue(surface.button(control, 127))
-    lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items["function"].index, value = func } })
-    remote.clearMocks()
-    surface.button(control, 0)
+-- the top and the bottom one, Volume and Record Arm
+function TestShiftLayerLPM:testWithShiftTheTopAndBottomSceneButtonsDoNothing()
+  for place, scene in pairs({ [89] = 1, [19] = 8 }) do
+    surface.reset()
+    for track = 1, 8 do
+      state.present[press.buttonIndex(track, scene)] = true
+    end
+    state["function"] = press.functionStop
+    surface.holdShift(true)
+    tap(place)
     lu.assertEquals(surface.handledInputs(), {})
   end
 end
 
--- without Shift they are scene buttons, as the other five always are
-function TestShiftLayerLPM:testSceneButtons()
-  for track = 1, 8 do
-    state.present[press.buttonIndex(track, 8)] = true
-    state.present[press.buttonIndex(track, 4)] = true
-  end
-  surface.button(19, 127)
-  local inputs = surface.handledInputs()
-  lu.assertEquals(inputs[1], { time_stamp = 0, item = items.track1selection.index, value = 8 })
+function TestShiftLayerLPM:testWithShiftTheSecondSceneButtonIsTheClearButton()
+  surface.holdShift(true)
+  lu.assertTrue(tap(79))
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupClearMode } })
+end
 
-  surface.reset()
+function TestShiftLayerLPM:testWithShiftTheThirdSceneButtonIsTheDuplicateButton()
+  surface.holdShift(true)
+  lu.assertTrue(tap(69))
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupSourcePicking } })
+end
+
+function TestShiftLayerLPM:testWithShiftTheFourthSceneButtonIsTheQuantiseButton()
+  state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
+  surface.holdShift(true)
+  lu.assertTrue(tap(59))
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode } })
+end
+
+-- in clip picking, the quantise button leads to quantise setup
+function TestShiftLayerLPM:testWithShiftTheFourthSceneButtonOpensQuantiseSetup()
+  state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
+  state.setup = press.setupClipPicking
+  surface.holdShift(true)
+  tap(59)
+  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseSetup } })
+end
+
+-- a double-tap with Shift held for both taps: the first enters clear mode,
+-- the second leaves it and tells Launchnik to undo
+function TestShiftLayerLPM:testADoubleTapOfTheClearButtonUndoes()
+  surface.holdShift(true)
+  tap(79)
+  state.setup = press.setupClearMode
+  setTime(150)
+  remote.clearMocks()
+  tap(79)
+  lu.assertEquals(surface.handledInputs(), {
+    { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode },
+    { time_stamp = 0, item = items.duplicate.index, value = press.undoOf(0) },
+  })
+end
+
+function TestShiftLayerLPM:testADoubleTapOfTheQuantiseButtonBakes()
+  state.cvModes[1][1] = press.cvModeRecNRun
+  state.live[1] = true
+  surface.holdShift(true)
+  tap(59)
+  state.setup = press.setupQuantiseMode
+  setTime(150)
+  remote.clearMocks()
+  tap(59)
+  local inputs = surface.handledInputs()
+  lu.assertEquals(inputs[1], { time_stamp = 0, item = items.setup.index, value = press.setupLaunchMode })
+  lu.assertEquals(inputs[2], { time_stamp = 0, item = items.duplicate.index, value = press.bakeOf(0) })
+end
+
+-- a second tap without Shift is a press of the scene button: in clear mode,
+-- it clears the scene
+function TestShiftLayerLPM:testASecondTapWithoutShiftClearsTheScene()
   for track = 1, 8 do
-    state.present[press.buttonIndex(track, 4)] = true
+    state.present[press.buttonIndex(track, 2)] = true
   end
   surface.holdShift(true)
-  surface.button(59, 127)
-  lu.assertEquals(surface.handledInputs()[1], { time_stamp = 0, item = items.track1selection.index, value = 4 })
-end
-
--- Session, the setup button, shows the mode colour, with and without Shift
-function TestShiftLayerLPM:testSessionShowsTheModeColour()
-  for _, step in ipairs({
-    { setup = press.setupLaunchMode, colour = colours.white.bright },
-    { setup = press.setupClipPicking, colour = colours.green.vibrant },
-    { setup = press.setupClearMode, colour = colours.red.vibrant, shifted = true },
-  }) do
-    surface.holdShift(step.shifted == true)
-    surface.report { setup = step.setup }
-    local events = surface.deliver()
-    lu.assertEquals(eventsAt(events, 95), { makeColourEvent(95, step.colour) })
+  tap(79)
+  surface.holdShift(false)
+  state.setup = press.setupClearMode
+  setTime(150)
+  remote.clearMocks()
+  tap(79)
+  local cleared = false
+  for _, input in ipairs(surface.handledInputs()) do
+    if input.item == items.track1clip2switches.index then
+      cleared = true
+    end
   end
+  lu.assertTrue(cleared)
 end
 
--- the surface has no button for Reason's recording
+-- Up is Reason's play button and, with Shift held, Launchnik's record button;
+-- the surface has none for Reason's recording
 function TestShiftLayerLPM:testUpIsPlayAndWithShiftLaunchniksRecordButton()
-  lu.assertTrue(surface.button(91, 127))
-  lu.assertTrue(surface.button(91, 0))
+  lu.assertTrue(tap(91))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
   remote.clearMocks()
   state.recordState = press.recordOff
   state.live[1] = true
   surface.holdShift(true)
-  lu.assertTrue(surface.button(91, 127))
-  surface.button(91, 0)
+  lu.assertTrue(tap(91))
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.recordmode.index, value = 1 } })
 end
 
--- the duplicate button is the quantise button while Shift is held
-function TestShiftLayerLPM:testDuplicateWithShiftIsQuantise()
-  lu.assertTrue(surface.button(97, 127))
-  surface.button(97, 0)
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupSourcePicking } })
-  remote.clearMocks()
-  state.cvModes[1][1] = press.cvModeRecNRun
-  state.live[1] = true
-  surface.holdShift(true)
-  lu.assertTrue(surface.button(97, 127))
-  surface.button(97, 0)
-  lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.setup.index, value = press.setupQuantiseMode } })
+function TestShiftLayerLPM:testUserButtonsDoNothing()
+  for _, shifted in ipairs({ false, true }) do
+    surface.reset()
+    surface.holdShift(shifted)
+    tap(96)
+    tap(97)
+    lu.assertEquals(surface.handledInputs(), {})
+  end
 end
 
--- Up shows whether Reason is playing and, while Shift is held, the light of
--- Launchnik's record button
-function TestShiftLayerLPM:testUpShowsPlayingAndWithShiftTheRecordButton()
-  surface.report { setup = 0, playButton = 1, recordstate = press.recordOff }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
-  surface.holdShift(true)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.white.dim) })
-  -- the length is under one bar
-  surface.report { recordstate = press.recordInactive }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.off) })
-  surface.holdShift(false)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
-end
-
--- while record mode is on, Up is static red, and while a track records, it
--- flashes red, without Shift too; then it shows the play button again
-function TestShiftLayerLPM:testUpShowsRecordModeAndRecordingWithoutShift()
-  local red = { makeColourEvent(91, colours.red.vibrant) }
-  local flashingRed = {
-    makeColourEvent(91, colours.red.dim),
-    makeColourEvent(91, colours.red.vibrant, flashing),
-  }
-  surface.report { setup = 0, playButton = 1, recordstate = press.recordOff }
-  surface.deliver()
-
-  surface.report { recordmode = 1, recordstate = press.recordOn }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), red)
-  surface.report { recordstate = press.recordRecording }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
-  surface.holdShift(true)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
-  surface.holdShift(false)
-  lu.assertEquals(eventsAt(surface.deliver(), 91), flashingRed)
-
-  surface.report { recordstate = press.recordOn }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), red)
-  surface.report { recordmode = 0, recordstate = press.recordOff }
-  lu.assertEquals(eventsAt(surface.deliver(), 91), { makeColourEvent(91, colours.green.vibrant, pulsing) })
-end
-
--- without Shift, Up stays Reason's play button in record mode
+-- without Mixer, Up stays Reason's play button in record mode
 function TestShiftLayerLPM:testUpPlaysInRecordMode()
   surface.report { setup = 0, recordmode = 1, recordstate = press.recordOn }
   remote.clearMocks()
-  surface.button(91, 127)
-  surface.button(91, 0)
+  tap(91)
   lu.assertEquals(surface.handledInputs(), { { time_stamp = 0, item = items.playButton.index, value = 1 } })
-end
-
--- while Shift is held, the bottom row shows the lights of the function
--- buttons and the lowest three scene buttons those of the function select
--- buttons; letting go of Shift brings back what they showed
-function TestShiftLayerLPM:testShiftShowsTheFunctionButtonsAndFunctionSelectButtons()
-  -- in stop function, whose function buttons are red
-  state["function"] = launchnik.press.functionStop
-  surface.report {
-    setup = 0,
-    track1clip8light = light(1, 1),
-    track2clip8light = light(2, 2),
-    scene8light = light(0, 0),
-    track1functionlight = 2,
-    track3functionlight = 3,
-    -- a track in Rec'n'Run mode, so that the quantise button is lit
-    track1live = 1,
-  }
-  -- the launch buttons, the scene button, and nothing of the Shift layer
-  local events = surface.deliver()
-  lu.assertEquals({ events[1], events[2], events[3], events[4] }, {
-    makeColourEvent(11, colours.red.vibrant, pulsing),
-    makeColourEvent(12, colours.orange.dim),
-    makeColourEvent(12, colours.orange.vibrant, flashing),
-    makeColourEvent(19, colours.white.dim),
-  })
-  for index = 5, #events do
-    lu.assertNotStrContains(events[index], "B0 0D ")
-  end
-
-  surface.holdShift(true)
-  lu.assertEquals(surface.deliver(), {
-    makeColourEvent(11, colours.red.vibrant),
-    makeColourEvent(12, colours.off),
-    makeColourEvent(13, colours.red.dim),
-    makeColourEvent(13, colours.red.vibrant, flashing),
-    makeColourEvent(14, colours.off),
-    makeColourEvent(15, colours.off),
-    makeColourEvent(16, colours.off),
-    makeColourEvent(17, colours.off),
-    makeColourEvent(18, colours.off),
-    -- mute, solo and stop, which is chosen
-    makeColourEvent(19, colours.white.dim),
-    makeColourEvent(29, colours.white.dim),
-    makeColourEvent(39, colours.red.vibrant),
-    -- the length is under one bar, as no record state is reported
-    makeColourEvent(91, colours.off),
-    -- the duplicate button is the quantise button, dim white in launch
-    -- mode
-    makeColourEvent(97, colours.white.dim),
-  })
-  lu.assertEquals(surface.deliver(), {})
-
-  -- what changes on the Shift layer shows right away, the launch buttons
-  -- beneath it wait
-  surface.report { ["function"] = press.functionMute, track1clip8light = light(1, 0) }
-  events = surface.deliver()
-  lu.assertEquals(events, {
-    makeColourEvent(11, colours.yellow.vibrant),
-    makeColourEvent(12, colours.off),
-    makeColourEvent(13, colours.yellow.dim),
-    makeColourEvent(13, colours.yellow.vibrant, flashing),
-    makeColourEvent(14, colours.off),
-    makeColourEvent(15, colours.off),
-    makeColourEvent(16, colours.off),
-    makeColourEvent(17, colours.off),
-    makeColourEvent(18, colours.off),
-    -- stop is no longer chosen, mute is
-    makeColourEvent(39, colours.white.dim),
-    makeColourEvent(19, colours.yellow.vibrant),
-  })
-
-  surface.holdShift(false)
-  lu.assertEquals(surface.deliver(), {
-    makeColourEvent(11, colours.red.dim),
-    makeColourEvent(12, colours.orange.dim),
-    makeColourEvent(12, colours.orange.vibrant, flashing),
-    makeColourEvent(13, colours.off),
-    makeColourEvent(14, colours.off),
-    makeColourEvent(15, colours.off),
-    makeColourEvent(16, colours.off),
-    makeColourEvent(17, colours.off),
-    makeColourEvent(18, colours.off),
-    makeColourEvent(19, colours.white.dim),
-    makeColourEvent(29, colours.off),
-    makeColourEvent(39, colours.off),
-    makeColourEvent(91, colours.off),
-    -- the duplicate button, dim white in launch mode
-    makeColourEvent(97, colours.white.dim),
-  })
-  lu.assertEquals(surface.deliver(), {})
 end

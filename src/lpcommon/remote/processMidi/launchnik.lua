@@ -126,6 +126,10 @@ return function(device)
   local functionSelectButtons = controls.functionSelectButtons
   -- on surfaces with one button that steps through the functions instead
   local functionCycleButton = controls.functionCycle
+  -- whether the function select buttons and the function buttons show scenes
+  -- and clips instead in clear mode, duplicate mode and quantise mode, where
+  -- pressing them does nothing
+  local clipsShowWithShift = controls.clipsShowWithShift == true
   -- whether a pad pressed with Shift held is a show press: only on surfaces
   -- that have a Shift button of their own
   local shiftShows = controls.shiftShows == true
@@ -169,6 +173,11 @@ return function(device)
       return true
     end
     if isButton and control >= firstFunctionButton and control <= lastFunctionButton then
+      -- letting go still counts: the button may have been pressed before the
+      -- mode was entered
+      if value > 0 and clipsShowWithShift and press.actsOnScenes(state.setup) then
+        return true
+      end
       processFunctionButton(input, control - firstFunctionButton + 1, value > 0)
       return true
     end
@@ -265,6 +274,9 @@ return function(device)
       return true
     end
     if isButton and functionSelectButtons[control] then
+      if clipsShowWithShift and press.actsOnScenes(state.setup) then
+        return true
+      end
       write(input, press.functionSelectButton(state["function"], functionSelectButtons[control]))
       return true
     end
